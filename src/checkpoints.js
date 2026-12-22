@@ -48,7 +48,7 @@ export function snapshot(game) {
     perks: [...game.perks],
   }
 }
-const slot = arena => 'outbreak-run-v1-' + arena
+const slot = arena => 'jobpocalypse-run-v1-' + arena
 export function checkpoint(arena, data) {
   try {
     if (data === null) localStorage.removeItem(slot(arena))

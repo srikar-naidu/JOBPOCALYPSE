@@ -1,7 +1,7 @@
 {
-  "name": "outbreak",
+  "name": "jobpocalypse",
   "version": "1.2.0",
-  "description": "OUTBREAK - offline first-person zombie survival",
+  "description": "JOBPOCALYPSE - offline first-person job market survival",
   "scripts": {
     "build": "node build.mjs"
   },

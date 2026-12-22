@@ -888,7 +888,7 @@ export async function buildOffice(scene) {
     } else if (kind < 0.62) {
       // Crumpled / loose office papers
       const g = new T.PlaneGeometry(range(0.18, 0.28), range(0.24, 0.34))
-      g.applyEuler(new T.Euler(-half + range(-0.04, 0.04), range(0, PI), 0))
+      g.applyMatrix4(new T.Matrix4().makeRotationFromEuler(new T.Euler(-half + range(-0.04, 0.04), range(0, PI), 0)))
       g.translate(px, 0.012 + rand() * 0.008, pz)
       batch(g, rand() > 0.3 ? 0x9aa09a : 0x7b715c, matFloor, false)
     } else {
@@ -896,7 +896,7 @@ export async function buildOffice(scene) {
       const lx = rand() > 0.45 ? range(-17, 17) : px
       const lz = rand() > 0.45 ? range(-18, -9) : pz
       const g = new T.PlaneGeometry(range(0.10, 0.22), range(0.08, 0.16))
-      g.applyEuler(new T.Euler(-half, range(0, PI), 0))
+      g.applyMatrix4(new T.Matrix4().makeRotationFromEuler(new T.Euler(-half, range(0, PI), 0)))
       g.translate(lx, 0.011, lz)
       batch(g, rand() > 0.5 ? 0x3b3326 : 0x262420, matFloor, false)
     }

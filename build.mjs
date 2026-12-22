@@ -18,7 +18,7 @@ const notices = ['three', '@fontsource/barlow-condensed', '@fontsource/vazirmatn
 const page = text('src/shell.html')
   .replace('@version', JSON.parse(text('package.json')).version)
   .replace('/*STYLES*/', () => text('src/theme.css'))
-  .replace(/@brand\((icon|outbreak)\)/g, (_, name) => asset('assets/brand/' + name + '.svg', 'image/svg+xml'))
+  .replace(/@brand\((icon|jobpocalypse)\)/g, (_, name) => asset('assets/brand/' + name + '.svg', 'image/svg+xml'))
   .replace('@touchIcon', () => asset('assets/brand/icon.png', 'image/png'))
   .replace(/@file\((.*?)\)/g, (_, name) => asset('assets/' + name + '.webp', 'image/webp'))
   .replace(/@font\(([^,]+),([^)]+)\)/g, (_, family, script) =>

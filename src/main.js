@@ -30,14 +30,14 @@ const opts = {
   records: {},
 }
 try {
-  Object.assign(opts, JSON.parse(localStorage.getItem('outbreak-v1') || '{}'))
+  Object.assign(opts, JSON.parse(localStorage.getItem('jobpocalypse-v1') || '{}'))
 } catch {}
 if (!Object.hasOwn(arenas, opts.arena)) opts.arena = 'office'
 opts.records.alpine ??= opts.best
 opts.records.office ??= 0
 const save = () => {
   try {
-    localStorage.setItem('outbreak-v1', JSON.stringify(opts))
+    localStorage.setItem('jobpocalypse-v1', JSON.stringify(opts))
   } catch {}
 }
 let state = 'menu',

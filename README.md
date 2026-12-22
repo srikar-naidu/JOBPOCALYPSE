@@ -115,5 +115,5 @@ npm run build
 
 ## Branding & Licenses
 
-- Brand icons and vector logos live in [assets/brand](./assets/brand) (`icon.svg`, `icon.png`, `outbreak.svg`, `outbreak.ico`).
+- Brand icons and vector logos live in [assets/brand](./assets/brand) (`icon.svg`, `icon.png`, `jobpocalypse.svg`, `jobpocalypse.ico`).
 - Character mesh attributions are documented in [undead-LICENSE.txt](./assets/undead-LICENSE.txt), and third-party licenses (Three.js, Barlow Condensed) are embedded at the bottom of `index.html`.

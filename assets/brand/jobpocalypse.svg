@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1960" height="560" viewBox="0 0 980 280">
+  <title>JOBPOCALYPSE — JOB MARKET SURVIVAL</title>
+  <defs>
+    <linearGradient id="ice" x2="0" y2="1">
+      <stop stop-color="#ffffff"/>
+      <stop offset=".55" stop-color="#eef3f4"/>
+      <stop offset="1" stop-color="#b4c8cf"/>
+    </linearGradient>
+    <linearGradient id="crimson" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#ff5338"/>
+      <stop offset=".55" stop-color="#ed2818"/>
+      <stop offset="1" stop-color="#a81209"/>
+    </linearGradient>
+    <pattern id="wear" patternUnits="userSpaceOnUse" width="140" height="120" patternTransform="rotate(-8)">
+      <path fill="#fff" d="M0 0h140v120H0z"/>
+      <path fill="#1d252a" d="m10 26 4-4 3 3-3 7-6 2 2-5Zm18-6 4-5-3 8Zm98 48 3-4 4 2-2 6-7 3Zm-66 15-2 16-2-7Zm32 12 2-4 2 4-4 4Z"/>
+      <path fill="#909496" d="m44 22 2 28-3-9Zm56 20 5-2-4 6Zm18-26 3 9-4-1ZM14 98l6-8-3 12Z"/>
+      <path stroke="#464646" stroke-linecap="round" stroke-dasharray="1 10 2 26 1 18" stroke-width="2" d="m6 12 108 82M68 4l12 108M18 102l86-82"/>
+    </pattern>
+    <mask id="grunge"><path fill="url(#wear)" d="M0 0h980v225H0z"/></mask>
+    <!-- Narrow geometric line-art glyphs for offline subtitle -->
+    <path id="J" d="M11 0v15l-3 4H3l-3-4"/>
+    <path id="O" d="M0 4 3 0h6l3 4v11l-3 4H3l-3-4Z"/>
+    <path id="B" d="M0 0h8l3 3v4L8 9H0m8 0 4 3v4l-3 3H0V0"/>
+    <path id="M" d="M0 19V0l7 12 7-12v19"/>
+    <path id="A" d="M0 19 6 0l6 19M2 13h8"/>
+    <path id="R" d="M0 19V0h9l3 3v5l-3 3H0m7 0 6 8"/>
+    <path id="K" d="M0 0v19M11 0 0 10l12 9"/>
+    <path id="E" d="M11 0H0v19h11M0 9h9"/>
+    <path id="T" d="M0 0h12M6 0v19"/>
+    <path id="S" d="M11 2 9 0H3L0 3v4l11 5v4l-3 3H2l-2-2"/>
+    <path id="U" d="M0 0v16l3 3h6l3-3V0"/>
+    <path id="V" d="m0 0 6 19 6-19"/>
+    <path id="I" d="M6 0v19"/>
+    <path id="L" d="M0 0v19h11"/>
+  </defs>
+
+  <g mask="url(#grunge)">
+    <!-- Left Briefcase + Tie Emblem matching icon.svg -->
+    <g transform="translate(8 20) scale(1.92)">
+      <path fill="none" stroke="#ff3722" stroke-width="3.2" stroke-linecap="square"
+            d="M14 26V14h12M86 26V14H74M14 74v12h12M86 74v12H74"/>
+      <path fill="#f3f6f5" fill-rule="evenodd"
+            d="M36 22h28l4 4v8h12a6 6 0 0 1 6 6v36a6 6 0 0 1-6 6H20a6 6 0 0 1-6-6V40a6 6 0 0 1 6-6h12v-8l4-4Zm4 6v6h20v-6H40ZM22 42v32h56V42H22Z"/>
+      <path fill="#07121a" d="M22 51h56v4H22Z"/>
+      <path fill="#ff3722" d="M45 36h10l-3 10 5 18-7 13-7-13 5-18Z"/>
+    </g>
+
+    <!-- JOBPOCALYPSE bold condensed stencil wordmark -->
+    <g transform="translate(216 40) scale(.96 1) skewX(-3)" fill="url(#ice)" fill-rule="evenodd">
+      <!-- J -->
+      <path d="M28 0h22v144l-14 16H12L0 146v-36h22v24h6Z"/>
+      <!-- O -->
+      <path d="M72 0h34l12 14v132l-12 14H72l-12-14V14Zm10 24v112h14V24Z"/>
+      <!-- B -->
+      <path d="M128 0h42l12 12v56l-8 10 8 10v60l-12 12h-42Zm22 22v44h10V22Zm0 64v52h10V86Z"/>
+      <!-- P -->
+      <path d="M194 0h44l12 12v64l-12 12h-22v72h-22Zm22 22v44h12V22Z"/>
+      <!-- O -->
+      <path d="M270 0h34l12 14v132l-12 14h-34l-12-14V14Zm10 24v112h14V24Z"/>
+      <!-- C -->
+      <path d="M338 0h40l12 14v36h-22V24h-18v112h18v-28h22v38l-12 14h-40l-12-14V14Z"/>
+      <!-- A -->
+      <path d="M412 0h28l18 160h-22l-3-36h-14l-3 36h-22Zm8 102h12l-6-68Z"/>
+      <!-- L -->
+      <path d="M468 0h22v136h26v24h-48Z"/>
+      <!-- Y -->
+      <path d="M518 0h24l12 58L566 0h24l-25 90v70h-22V90Z"/>
+      <!-- P -->
+      <path d="M598 0h44l12 12v64l-12 12h-22v72h-22Zm22 22v44h12V22Z"/>
+      <!-- S -->
+      <path d="M674 0h38l12 12v34h-22V22h-16v40l36 22v64l-12 12h-36l-12-12v-36h22v26h16V98l-36-22V12Z"/>
+      <!-- E -->
+      <path d="M736 0h50v24h-28v44h22v24h-22v44h28v24h-50Z"/>
+    </g>
+
+    <!-- Shadow cut under crimson slash -->
+    <path fill="#07121a" d="m452 214 96-114-8 5 110-100-98 110 10-4Z"/>
+  </g>
+
+  <!-- Crimson tactical slash across the wordmark -->
+  <path fill="url(#crimson)" d="m438 228 84-96-7 4 62-60-8 4L674 2 572 104l14-6-68 64 9-3Z"/>
+
+  <!-- Bottom subtitle: JOB MARKET SURVIVAL -->
+  <g fill="none" stroke="#eef3f4" stroke-linejoin="bevel" stroke-width="3.2" stroke-linecap="square" transform="translate(222 246)">
+    <path stroke-width="2" opacity=".7" d="M-202 9h172m732 0h54"/>
+    <use href="#J" x="0"/><use href="#O" x="30"/><use href="#B" x="62"/>
+    <use href="#M" x="116"/><use href="#A" x="152"/><use href="#R" x="184"/><use href="#K" x="216"/><use href="#E" x="248"/><use href="#T" x="280"/>
+    <use href="#S" x="334"/><use href="#U" x="366"/><use href="#R" x="398"/><use href="#V" x="430"/><use href="#I" x="460"/><use href="#V" x="488"/><use href="#A" x="520"/><use href="#L" x="552"/>
+  </g>
+</svg>

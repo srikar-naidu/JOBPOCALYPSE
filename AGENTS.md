@@ -1,4 +1,4 @@
-# OUTBREAK Development Workflow
+# JOBPOCALYPSE Development Workflow
 
 Commit and push every project change to both the local repository and GitHub (`origin`).
 
