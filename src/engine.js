@@ -54,6 +54,43 @@ const gates = [
 ]
 const mark2 = n => String(n).padStart(2, '0')
 
+// ── Corporate wave spawn table ────────────────────────────────────────────────
+// Returns the total enemy count for a given wave number.
+// Every 5th wave spawns 1 boss + standard quota.
+// Wave formula: applications scale fastest; employees from wave 2; HR from wave 4.
+function waveCount(wave) {
+  if (wave % 5 === 0) {
+    // Boss wave: 1 boss + reduced quota.
+    return 1 + waveApplications(wave) + waveEmployees(wave) + waveHR(wave)
+  }
+  return waveApplications(wave) + waveEmployees(wave) + waveHR(wave)
+}
+function waveApplications(w) {
+  // Wave 1: 5, Wave 2: 10, Wave 3: 15, Wave 4: 20, Wave 5: 25, +5 per wave.
+  return 5 + (w - 1) * 5
+}
+function waveEmployees(w) {
+  if (w < 2) return 0
+  // Wave 2: 2, Wave 3: 5, Wave 4: 7, Wave 5: 10, then +3 per wave.
+  return w === 2 ? 2 : w === 3 ? 5 : w === 4 ? 7 : 10 + (w - 5) * 3
+}
+function waveHR(w) {
+  if (w < 4) return 0
+  // Wave 4: 1, Wave 5: 2, then +1 per wave.
+  return w === 4 ? 1 : 2 + (w - 5)
+}
+// Given a wave and the spawn order index (0-based), return the kind string.
+// Boss always occupies order 0 on wave%5===0 waves (handled in spawn() separately).
+function selectKind(wave, order) {
+  const bossBump = wave % 5 === 0 ? 1 : 0  // first slot already used by boss
+  const adj = order - bossBump              // adjusted index among non-boss enemies
+  const apps = waveApplications(wave)
+  const emps = waveEmployees(wave)
+  if (adj < apps) return 'application'
+  if (adj < apps + emps) return 'employee'
+  return 'hr'
+}
+
 export class Game {
   constructor(audio, opts, input, end, reward) {
     this.audio = audio
@@ -280,18 +317,20 @@ export class Game {
     if (!continuing && this.wave > 1) this.grenades = min(4, this.grenades + 2)
     if (this.wave > 1) this.saved = checkpoint(this.arena, snapshot(this))
     this.boss = null
-    this.count = 4 + this.wave * 3
+    // Corporate wave counts: applications swarm early; employees and HR join later.
+    this.count = waveCount(this.wave)
     this.waiting = this.count
     this.intermission = 0
     this.spawnTimer = 1.6
     this.roundTimer = 2.2
-    set('round', this.wave % 5 === 0 ? 'Warden Incoming' : 'Wave ' + fa(this.wave))
+    set('round', this.wave % 5 === 0 ? 'The Hiring Manager Approaches' : 'Wave ' + fa(this.wave))
     for (let i = 0; i < min(3 + Math.floor(this.wave / 3), 6); i++) this.spawn()
     this.audio.play(this.wave % 5 === 0 ? 'boss' : 'wave', 0, 0.76)
   }
   spawn() {
     let x, z
-    const order = 4 + this.wave * 3 - this.waiting
+    const totalThisWave = waveCount(this.wave)
+    const order = totalThisWave - this.waiting
     const boss = this.wave % 5 === 0 && order === 0
     const fixed = this.world.starts || starts
     if (boss && dist(this.p, { x: 0, z: -12 }) > 9) {
@@ -316,15 +355,17 @@ export class Game {
       const list = outside.length ? outside : gatesOpen
       ;[x, z] = list[Math.floor(random() * list.length)]
     }
-    const kind = boss
-      ? 'boss'
-      : this.wave >= 3 && order % 8 === 0
-        ? 'brute'
-        : this.wave >= 2 && order % 3 === 1
-          ? 'runner'
-          : 'walker'
-    const brute = kind === 'brute',
-      runner = kind === 'runner'
+
+    // ── Corporate kind selection ──────────────────────────────────────────────
+    // Wave quota breakdown uses the new spawn table.
+    // Boss spawns first on every 5th wave; remaining enemies fill the quota in
+    // order: applications first, then employees, then HR managers.
+    const kind = boss ? 'boss' : selectKind(this.wave, order)
+
+    const isApplication = kind === 'application'
+    const isHR = kind === 'hr'
+    const isBoss = kind === 'boss'
+
     let e = this.pool.find(v => v.kind === kind && !v.active)
     if (!e) {
       e = { ...createUndead(kind, this.serial), kind }
@@ -333,15 +374,21 @@ export class Game {
       this.pool.push(e)
     }
     this.serial++
-    const scale = boss ? 1.4 : brute ? 1.19 : runner ? 0.95 : 1 + random() * 0.048
+
+    // Scale: boss is imposing, HR is slightly larger, applications are fluttering A4 sheets.
+    const scale = isBoss ? 1.4 : isHR ? 1.14 : isApplication ? 0.9 + random() * 0.1 : 1 + random() * 0.048
     e.root.scale.setScalar(scale)
-    e.root.position.set(x, 0, z)
+    // Applications hover slightly above the ground as flying documents.
+    const spawnY = isApplication ? 1.1 + random() * 0.5 : 0
+    e.root.position.set(x, spawnY, z)
     Object.assign(e, {
       pos: e.root.position,
       active: true,
       scale,
-      hp: (brute ? 245 : runner ? 65 : 92) * (1 + 0.135 * (this.wave - 1)),
-      speed: min(3.9, (brute ? 0.91 : runner ? 2.36 : 1.06) + random() * 0.31 + this.wave * 0.093),
+      // HP: application=low, employee=medium, hr=high, boss=very high.
+      hp: (isBoss ? 1 : isHR ? 220 : isApplication ? 38 : 90) * (1 + 0.135 * (this.wave - 1)),
+      // Speed: applications are fast and swarming; employees moderate; HR slower but deliberate.
+      speed: min(3.9, (isBoss ? 2.2 : isHR ? 1.08 : isApplication ? 2.42 : 1.06) + random() * 0.31 + this.wave * 0.093),
       attack: 0,
       swung: false,
       hit: 0,
@@ -351,8 +398,10 @@ export class Game {
       cool: 0,
       charge: 0,
       slow: 0,
+      // HR managers also have a ranged attack cooldown.
+      throwCD: isHR ? 2.5 + random() * 1.5 : 0,
     })
-    if (boss) {
+    if (isBoss) {
       this.boss = e
       e.hp = e.max = 1500 + 155 * (this.wave - 5)
       e.speed = 2.2
@@ -360,17 +409,96 @@ export class Game {
     }
     e.shadow.scale.setScalar(scale)
     e.shadow.position.set(x, 0.023, z)
-    e.root.rotation.y = Math.atan2(this.p.x - x, this.p.z - z)
+    // Applications face a random direction (swarm); others face the player.
+    if (!isApplication) e.root.rotation.y = Math.atan2(this.p.x - x, this.p.z - z)
+    else e.root.rotation.y = random() * PI * 2
     this.scene.add(e.root, e.shadow)
     this.enemies.push(e)
     this.waiting--
     e.update(0, e.phase)
   }
+  // ── HR Manager document projectile system ──────────────────────────────────
+  launchDocument(e) {
+    // Create a flying paper sheet from the HR manager toward the player.
+    const geo = new THREE.PlaneGeometry(0.44, 0.56, 2, 2)
+    const mat = new THREE.MeshStandardMaterial({
+      color: 0xf4f0e8,
+      side: THREE.DoubleSide,
+      roughness: 0.9,
+      emissive: new THREE.Color(0xc01010),
+      emissiveIntensity: 0.18,
+    })
+    const mesh = new THREE.Mesh(geo, mat)
+    // Start position: HR manager's chest height.
+    const startPos = e.pos.clone()
+    startPos.y = 1.4
+    mesh.position.copy(startPos)
+    this.scene.add(mesh)
+    // Direction toward player.
+    const dx = this.p.x - e.pos.x
+    const dz = this.p.z - e.pos.z
+    const dist2d = Math.hypot(dx, dz)
+    const speed = 8 + random() * 3
+    const proj = {
+      mesh,
+      vx: (dx / dist2d) * speed,
+      vy: 1.8 + random() * 0.8,
+      vz: (dz / dist2d) * speed,
+      life: 2.8,
+      damage: 18 + this.wave * 2,
+      hit: false,
+    }
+    this.docProjectiles = this.docProjectiles || []
+    this.docProjectiles.push(proj)
+    this.audio.play('groan', 0, 0.4)
+  }
+  stepDocProjectiles(dt) {
+    if (!this.docProjectiles) return
+    const p = this.p
+    this.docProjectiles = this.docProjectiles.filter(proj => {
+      proj.life -= dt
+      if (proj.life <= 0 || proj.hit) {
+        this.scene.remove(proj.mesh)
+        proj.mesh.geometry.dispose()
+        proj.mesh.material.dispose()
+        return false
+      }
+      proj.vy -= 9 * dt
+      proj.mesh.position.x += proj.vx * dt
+      proj.mesh.position.y += proj.vy * dt
+      proj.mesh.position.z += proj.vz * dt
+      // Spin for visual effect.
+      proj.mesh.rotation.x += dt * 8
+      proj.mesh.rotation.z += dt * 5
+      // Check hit against player.
+      const dx = proj.mesh.position.x - p.x
+      const dz = proj.mesh.position.z - p.z
+      const dy = proj.mesh.position.y - (p.y + 1.2)
+      if (Math.hypot(dx, dz) < 0.52 && Math.abs(dy) < 0.9) {
+        proj.hit = true
+        // Fake an enemy reference for pain().
+        this.pain({ kind: 'hr', pos: proj.mesh.position }, proj.damage)
+        this.debris(proj.mesh.position, false, 12)
+        this.scene.remove(proj.mesh)
+        proj.mesh.geometry.dispose()
+        proj.mesh.material.dispose()
+        return false
+      }
+      // Hit ground.
+      if (proj.mesh.position.y < 0.08) {
+        this.scene.remove(proj.mesh)
+        proj.mesh.geometry.dispose()
+        proj.mesh.material.dispose()
+        return false
+      }
+      return true
+    })
+  }
   retire(e) {
     this.scene.remove(e.root, e.shadow)
     e.active = false
   }
-  pain(e, amount = e.kind === 'boss' ? 52 : e.kind === 'brute' ? 45 : e.kind === 'runner' ? 21 : 28) {
+  pain(e, amount = e.kind === 'boss' ? 52 : e.kind === 'hr' ? 38 : e.kind === 'application' ? 12 : 24) {
     if (this.invincible > 0 || this.ending) return
     this.health = max(0, this.health - Math.round(amount * (this.perks.has('armor') ? 0.75 : 1)))
     this.hitBearing = Math.atan2(e.pos.x - this.p.x, this.p.z - e.pos.z)
@@ -420,7 +548,7 @@ export class Game {
         continue
       }
       const d = dist(p, e.pos),
-        brute = e.kind === 'brute'
+        brute = e.kind === 'hr' || e.kind === 'boss'
       e.hit = max(0, e.hit - dt * 4.9)
       e.cool -= dt
       e.groan -= dt
@@ -434,7 +562,7 @@ export class Game {
         )
         this.audio.play(d < 3 ? 'snarl' : 'groan', pan, min(0.89, 3.8 / (d + 2)))
       }
-      const reach = (e.kind === 'boss' ? 1.91 : brute ? 1.64 : 1.29) + p.y * 0.45
+      const reach = (e.kind === 'boss' ? 1.91 : brute ? 1.64 : e.kind === 'application' ? 0.95 : 1.29) + p.y * 0.45
       const open = this.nav.sweep(e.pos, p.x - e.pos.x, p.z - e.pos.z, 0, max(p.y, 0.1))
       if (e.kind === 'boss' && this.slam(e, dt, d, open)) continue
       if (d < reach && open && e.cool <= 0 && !e.attack) {
@@ -442,7 +570,7 @@ export class Game {
         e.swung = false
       }
       if (e.attack) {
-        e.attack += dt / (brute ? 1.07 : 0.86)
+        e.attack += dt / (brute ? 1.07 : e.kind === 'application' ? 0.56 : 0.86)
         if (e.attack >= 0.56 && !e.swung) {
           e.swung = true
           if (d < reach + 0.38 && open) this.pain(e)
@@ -453,6 +581,22 @@ export class Game {
         }
       }
       e.slow = max(0, e.slow - dt)
+      // ── HR Manager ranged attack (thrown document projectile) ────────────────
+      if (e.kind === 'hr' && e.throwCD !== undefined) {
+        e.throwCD = max(0, e.throwCD - dt)
+        const inRange = d < 12 && d > 2.5
+        const open = this.nav.sweep(e.pos, p.x - e.pos.x, p.z - e.pos.z, 0, max(p.y, 0.1))
+        if (e.throwCD <= 0 && inRange && open && !e.attack) {
+          e.throwCD = 3.5 + random() * 2.5
+          this.launchDocument(e)
+        }
+      }
+      // ── Application hover above ground ───────────────────────────────────────
+      if (e.kind === 'application' && e.hp > 0) {
+        const targetY = 1.1 + 0.22 * sin(this.time * 3.4 + e.phase)
+        e.pos.y += (targetY - e.pos.y) * min(1, dt * 6)
+        e.shadow.position.set(e.pos.x, 0.023, e.pos.z)
+      }
       const speed =
         (1 - e.hit * (e.kind === 'boss' ? 0.15 : 0.64)) * e.speed * (e.attack ? 0.21 : 1) * (e.slow ? 0.5 : 1)
       let vx = dir.x * speed,
@@ -805,7 +949,7 @@ export class Game {
       this.kills++
       this.count--
       if (head) this.heads++
-      const reward = boss ? 1000 : (head ? 150 : knife ? 130 : 100) + (e.kind === 'brute' ? 100 : 0)
+      const reward = boss ? 1000 : (head ? 150 : knife ? 130 : 100) + (e.kind === 'hr' ? 100 : 0)
       this.points += reward
       if (this.perks.has('drain') && !this.ending) this.health = min(this.maxHealth, this.health + 6)
       if (head && this.perks.has('marksman')) {
@@ -813,7 +957,7 @@ export class Game {
         inv.rounds = min(guns[this.gun].mag, inv.rounds + 2)
       }
       this.scoreTimer = 0.92
-      set('bonus', (boss ? 'Warden Defeated' : head ? 'Headshot' : knife ? 'Knife Kill' : 'Kill') + '  +' + reward)
+      set('bonus', (boss ? 'Hiring Manager Defeated' : head ? 'Headshot' : knife ? 'Knife Strike' : 'Eliminated') + '  +' + reward)
       if (this.kills % 9 === 0) this.drop(e.pos)
     }
     const plasma = bullet && this.gun === 'plasma'
@@ -1153,7 +1297,7 @@ export class Game {
       const k = min(7, 142 / max(0.01, d))
       c.beginPath()
       c.fillStyle =
-        e.kind === 'boss' ? '#ff5a14' : e.kind === 'brute' ? '#ffae32' : e.slow ? '#a4efff' : '#ff3929'
+        e.kind === 'boss' ? '#ff5a14' : e.kind === 'hr' ? '#ffae32' : e.slow ? '#a4efff' : e.kind === 'application' ? '#ff9bbb' : '#ff3929'
       c.arc((e.pos.x - this.p.x) * k, (e.pos.z - this.p.z) * k, e.kind === 'boss' ? 11 : 7, 0, 2 * PI)
       c.fill()
       if (e.kind === 'boss') {
@@ -1258,7 +1402,7 @@ export class Game {
       'left',
       this.intermission
         ? 'Next wave in ' + Math.ceil(this.intermission).toLocaleString('en-US') + 's'
-        : this.count.toLocaleString('en-US') + (this.count === 1 ? ' zombie' : ' zombies')
+        : this.count.toLocaleString('en-US') + (this.count === 1 ? ' enemy' : ' enemies')
     )
     $('health').style.color = this.health <= 32 ? '#ff4a38' : 'white'
     $('health').lastElementChild.firstElementChild.style.width = (100 * this.health) / this.maxHealth + '%'
@@ -1380,6 +1524,7 @@ export class Game {
     this.ordnance(dt)
     this.supplies(dt)
     this.particlesStep(dt)
+    this.stepDocProjectiles(dt)
     this.fx.step(dt, this.time, this.boss)
     this.rescueStep(dt)
     this.world.update(dt, this.time, this.camera, this.audio, this.opts.quality)
