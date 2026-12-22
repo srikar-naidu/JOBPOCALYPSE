@@ -1,0 +1,17 @@
+{
+  "name": "outbreak",
+  "version": "1.2.0",
+  "description": "OUTBREAK - offline first-person zombie survival",
+  "scripts": {
+    "build": "node build.mjs"
+  },
+  "type": "module",
+  "dependencies": {
+    "@fontsource/barlow-condensed": "^5.3.1",
+    "@fontsource/vazirmatn": "^5.3.1",
+    "esbuild": "^0.28.2",
+    "three": "^0.180.0"
+  },
+  "license": "UNLICENSED",
+  "private": true
+}
