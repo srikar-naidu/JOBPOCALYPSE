@@ -351,48 +351,37 @@ export async function buildOffice(scene) {
   scene.background = new T.Color(0x162126)
   scene.fog = new T.FogExp2(0x1d2d33, 0.032)
 
-  // Cool overcast daylight from windows + dark muddy floor bounce
-  const hemi = new T.HemisphereLight(0x88aab4, 0x1a1e1c, 1.05)
+  // Cool overcast daylight from windows + dark muddy floor bounce (lean light count for smooth 60 FPS)
+  const hemi = new T.HemisphereLight(0x88aab4, 0x1a1e1c, 1.25)
   scene.add(hemi)
 
   // Primary directional "sun" coming through the back-right windows
-  const sun = new T.DirectionalLight(0xaecad4, 2.0)
+  const sun = new T.DirectionalLight(0xaecad4, 2.2)
   sun.position.set(16, 11, -24)
   sun.castShadow = true
   Object.assign(sun.shadow.camera, { left: -24, right: 24, bottom: -24, top: 24, near: 0.5, far: 65 })
-  sun.shadow.mapSize.set(2048, 2048)
+  sun.shadow.mapSize.set(1024, 1024)
   sun.shadow.normalBias = 0.03
   sun.shadow.bias = -0.0004
   sun.shadow.autoUpdate = false
   sun.shadow.needsUpdate = true
   scene.add(sun)
 
-  // Cold misty window bounce lights along back wall (creates photo-accurate rim/backlighting)
-  const backGlowPositions = [-11, -3.5, 4, 11.5]
-  for (const wx of backGlowPositions) {
-    const wl = new T.PointLight(0x8eb3bf, 4.2, 22, 1.35)
-    wl.position.set(wx, 2.4, -15.5)
-    scene.add(wl)
-  }
+  // Just 2 wide window-bounce fill lights (down from 10) for identical mood at much higher FPS
+  const backFill = new T.PointLight(0x8eb3bf, 6.5, 34, 1.15)
+  backFill.position.set(0, 2.6, -15.2)
+  scene.add(backFill)
 
-  // Right-wall double-hung window daylight spill
-  for (const wz of [-10, 0, 10]) {
-    const rl = new T.PointLight(0x85a9b5, 3.0, 18, 1.4)
-    rl.position.set(15.2, 2.4, wz)
-    scene.add(rl)
-  }
+  const rightFill = new T.PointLight(0x85a9b5, 4.5, 28, 1.2)
+  rightFill.position.set(15.2, 2.5, 0)
+  scene.add(rightFill)
 
-  // Subtle dying overhead fluorescent tube lights (flicker in update loop)
+  // Single subtle flickering overhead fluorescent light near player start
   const fluoLights = []
-  const addFluo = (x, z, intensity = 1.1) => {
-    const fl = new T.PointLight(0xbfd4d8, intensity, 13, 1.6)
-    fl.position.set(x, 3.7, z)
-    scene.add(fl)
-    fluoLights.push({ light: fl, base: intensity, timer: range(0.3, 4.5) })
-  }
-  addFluo(0, 8.5, 0.9)
-  addFluo(-9, -4, 0.8)
-  addFluo(9, -6, 0.7)
+  const fl = new T.PointLight(0xbfd4d8, 1.0, 14, 1.5)
+  fl.position.set(0, 3.7, 7.5)
+  scene.add(fl)
+  fluoLights.push({ light: fl, base: 1.0, timer: range(0.5, 3.8) })
 
   // ── Materials ─────────────────────────────────────────────────────────────
   const surfaces = new Surfaces('stone')
@@ -909,10 +898,8 @@ export async function buildOffice(scene) {
     // Glowing retro monitor indicator on top
     addBox(x, 1.18, z - 0.04, 0.56, 0.36, 0.36, 0x1a1e20, matPlastic, false, false)
     const screenColor = new T.Color(color).getHex()
+    // Emissive screen carries the glow without adding extra real-time point lights per station
     addBox(x, 1.18, z + 0.15, 0.46, 0.26, 0.03, screenColor, matEmissive, false, false)
-    const pt = new T.PointLight(screenColor, 1.2, 5.5, 1.5)
-    pt.position.set(x, 1.35, z + 0.38)
-    scene.add(pt)
     stations.push({ x, z, id, color })
   }
 

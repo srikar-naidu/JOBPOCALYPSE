@@ -66,26 +66,25 @@ function waveCount(wave) {
   return waveApplications(wave) + waveEmployees(wave) + waveHR(wave)
 }
 function waveApplications(w) {
-  // Brutal early & late waves: R1=14, R2=22, R3=30, R4=40, R5=55, +12 per wave after.
-  if (w === 1) return 14
-  if (w === 2) return 22
-  if (w === 3) return 30
-  if (w === 4) return 40
-  return 55 + (w - 5) * 12
+  // Intense, fast, lag-free quotas: R1=10, R2=14, R3=18, R4=22, R5=26.
+  if (w === 1) return 10
+  if (w === 2) return 14
+  if (w === 3) return 18
+  if (w === 4) return 22
+  return 26 + (w - 5) * 6
 }
 function waveEmployees(w) {
-  // Employees join immediately in Round 1 so initial rounds are intense too.
   if (w === 1) return 2
-  if (w === 2) return 4
-  if (w === 3) return 7
-  if (w === 4) return 10
-  return 14 + (w - 5) * 4
+  if (w === 2) return 3
+  if (w === 3) return 4
+  if (w === 4) return 5
+  return 6 + (w - 5) * 2
 }
 function waveHR(w) {
   if (w < 3) return 0
   if (w === 3) return 1
   if (w === 4) return 2
-  return 4 + (w - 5) * 2
+  return 2 + (w - 5)
 }
 // Given a wave and the spawn order index (0-based), return the kind string.
 // Boss always occupies order 0 on wave%5===0 waves (handled in spawn() separately).
@@ -211,7 +210,7 @@ export class Game {
     const w = innerWidth,
       h = innerHeight,
       q = this.opts.quality
-    const ratio = min(devicePixelRatio, [0.8, 1, 1.5][q], Math.sqrt([745000, 1800000, 3400000][q] / (w * h)))
+    const ratio = min(devicePixelRatio, [0.75, 1, 1.25][q], Math.sqrt([640000, 1450000, 2600000][q] / (w * h)))
     this.renderer.setPixelRatio(ratio)
     this.renderer.setSize(w, h, false)
     this.optics.resize(this.renderer, q)
@@ -345,11 +344,11 @@ export class Game {
     this.count = waveCount(this.wave)
     this.waiting = this.count
     this.intermission = 0
-    this.spawnTimer = 0.35
+    this.spawnTimer = 0.45
     this.roundTimer = 1.6
     set('round', this.wave % 5 === 0 ? 'FINAL INTERVIEW INCOMING' : 'Hiring Round ' + fa(this.wave))
-    // Fast opening burst without freezing the frame (remaining flood spawns rapidly every ~0.2-0.45s).
-    const initial = min(this.waiting, min(6 + this.wave, 10))
+    // Keep initial burst lean so wave start never stutters; replacements stream in immediately.
+    const initial = min(this.waiting, min(4 + Math.floor(this.wave / 2), 6))
     for (let i = 0; i < initial; i++) this.spawn()
     this.audio.play(this.wave % 5 === 0 ? 'boss' : 'wave', 0, 0.76)
   }
@@ -649,11 +648,9 @@ export class Game {
       e.update(dt, e.phase, e.attack, e.hit)
     }
     this.enemies = this.enemies.filter(e => e.active)
-    if (this.waiting && this.enemies.length < 24 && (this.spawnTimer -= dt) <= 0) {
-      // Spawn up to 2 enemies when falling behind, throttled cleanly to prevent frame hangs.
-      const batchSize = this.enemies.length < 8 && this.waiting > 1 ? 2 : 1
-      for (let i = 0; i < batchSize && this.waiting && this.enemies.length < 24; i++) this.spawn()
-      this.spawnTimer = max(0.16, 0.50 - this.wave * 0.065)
+    if (this.waiting && this.enemies.length < 10 && (this.spawnTimer -= dt) <= 0) {
+      this.spawn()
+      this.spawnTimer = max(0.32, 0.72 - this.wave * 0.08)
     }
     if (!this.count) {
       if (!this.intermission) {
@@ -964,7 +961,7 @@ export class Game {
     const boss = e.kind === 'boss'
     const dead = (e.hp -= this.instant > 0 && !boss ? 1e6 : amount * (1 + this.power * 0.48)) <= 0
     if (bullet && !boss && this.perks.has('frost')) e.slow = 2
-    this.debris(point, true, dead ? (chained ? 8 : 16) : 6)
+    this.debris(point, true, dead ? (chained ? 4 : 8) : 3)
     this.markHit(dead, head)
     if (dead && !chained) this.audio.play(head ? 'head' : 'death', 0, bullet ? 0.63 : 1)
     else if (!bullet && !chained) this.audio.play('hit', 0, 0.75)
