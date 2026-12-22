@@ -9,7 +9,7 @@
     <meta name="theme-color" content="#061018" />
     <link rel="icon" type="image/svg+xml" sizes="any" href="@brand(icon)" />
     <link rel="apple-touch-icon" sizes="180x180" href="@touchIcon" />
-    <title>JOBPOCALYPSE | Corporate Survival Shooter</title>
+    <title>JOBPOCALYPSE | Job Market Survival</title>
     <style>
       /*STYLES*/
     </style>
@@ -85,11 +85,11 @@
       <div class="art"></div>
       <canvas id="wind"></canvas>
       <div class="menu">
-        <h1><img src="@brand(outbreak)" alt="JOBPOCALYPSE — CORPORATE SURVIVAL SHOOTER" /></h1>
+        <h1><img src="@brand(outbreak)" alt="JOBPOCALYPSE — JOB MARKET SURVIVAL" /></h1>
         <nav>
           <button id="start" class="primary">
             <svg><use href="#next" /></svg>
-            <span>Start Game</span>
+            <span>Enter the Job Market</span>
           </button>
           <button id="mapSelect">
             <svg><use href="#map" /></svg>
@@ -98,7 +98,7 @@
           </button>
           <button data-panel="help">
             <svg><use href="#pad" /></svg>
-            Game Guide
+            Survival Guide
           </button>
           <button data-panel="settings">
             <svg><use href="#gear" /></svg>
@@ -134,7 +134,7 @@
       <div id="top">
         <div>
           <span id="wave">01</span>
-          Wave
+          Hiring Round
         </div>
         <small id="left"></small>
       </div>
@@ -218,7 +218,7 @@
           <svg><use href="#frag" /></svg>
         </button>
         <button id="change">Swap</button>
-        <button id="knife">Knife</button>
+        <button id="knife">Strike</button>
         <button id="inspect">Inspect</button>
         <button id="load">Reload</button>
         <button id="use">Buy</button>
@@ -257,13 +257,13 @@
           </div>
           <button id="practice">
             <svg><use href="#aim" /></svg>
-            Practice Range · Steel Targets
+            Target Range · Resume Accuracy Drill
           </button>
-          <button id="fresh" hidden>Restart from Wave 1</button>
+          <button id="fresh" hidden>Restart from Hiring Round 1</button>
         </div>
         <div id="confirm" hidden>
-          <p>Starting over will erase your saved progress for this map. Your best wave record will be kept.</p>
-          <button class="primary" id="newRun">Start from Wave 1</button>
+          <p>Starting over will erase your saved progress for this location. Your best hiring round record will be kept.</p>
+          <button class="primary" id="newRun">Start from Hiring Round 1</button>
           <button class="return">Back</button>
         </div>
         <div id="rewards" hidden>
@@ -319,17 +319,17 @@
             prize replaces the one you are holding.
           </p>
           <p>
-            You start Wave 1 with a pistol and a knife. Press V or the Knife button for melee attacks. You receive
-            grenades starting on Wave 2.
+            You enter Hiring Round 1 with a pistol and a knife. Press V or the Knife button for melee. You receive
+            grenades starting on Round 2.
           </p>
           <p>
-            Choose a perk at the end of odd-numbered waves. Every five waves, the Hiring Manager enters the arena — a
-            towering corporate executive in a power suit. Step out of the red ring or jump before its slam. HR Managers
-            throw document projectiles from range; take cover or close the gap quickly.
+            Choose a Career Booster at the end of odd-numbered rounds. Every five rounds, the Hiring Manager arrives
+            for the Final Interview. Step out of the red ring or jump before the slam. HR Managers throw document
+            projectiles from range — close the gap or take cover.
           </p>
           <p>
-            After Wave 5, stay inside the cyan ring for 12 seconds for helicopter extraction. Fight outside the ring
-            to push for a higher record. From Wave 2 onward, the game saves at the start of each wave.
+            After Round 5, stay inside the cyan ring for 12 seconds for extraction — your OFFER IS RECEIVED.
+            Fight outside to push for a higher record. From Round 2 onward the game saves your progress.
           </p>
           <div id="keys">
             <label>
@@ -370,34 +370,33 @@
             </label>
           </div>
           <p class="mobileHelp">
-            Move with your left thumb and aim by dragging on the right side of the screen. Hold the bullet button to
-            fire.
+            Move with your left thumb and aim by dragging on the right side of the screen. Hold the fire button to shoot.
           </p>
           <p>
-            Squares on the radar mark buy stations:
-            <em style="color:#60f3fd">Ammo</em>,
+            Squares on the radar mark career supply stations:
+            <em style="color:#60f3fd">Reload Ammo</em>,
             <em style="color:#ff9441">Damage Upgrade</em>,
             <em style="color:#e5b2ff">Shotgun</em>, and
-            <em style="color:#5bffab">Health Boost</em>.
+            <em style="color:#5bffab">Confidence Boost</em>.
           </p>
           <button class="return primary">Back</button>
         </div>
         <div id="pause" hidden>
           <p id="runInfo"></p>
           <div id="owned"></div>
-          <button id="resume" class="primary">Resume</button>
-          <button data-panel="help">Game Guide</button>
+          <button id="resume" class="primary">Resume Job Hunt</button>
+          <button data-panel="help">Survival Guide</button>
           <button data-panel="settings">Settings</button>
-          <button class="quit">Main Menu</button>
+          <button class="quit">Abandon Application</button>
         </div>
         <div id="results" hidden>
           <p id="summary"></p>
           <label>
-            Wave
+            Hiring Round
             <b id="last"></b>
           </label>
           <label>
-            Kills
+            Applications Rejected
             <b id="total"></b>
           </label>
           <label>
@@ -405,11 +404,11 @@
             <b id="heads"></b>
           </label>
           <label>
-            Best Wave
+            Best Round
             <b id="best"></b>
           </label>
-          <button class="primary" id="restart">Try Again</button>
-          <button class="quit">Main Menu</button>
+          <button class="primary" id="restart">Reapply</button>
+          <button class="quit">Quit Job Hunt</button>
         </div>
         <div id="error" hidden>
           <p>To run the game, you need a browser with WebGL 2 support and hardware acceleration.</p>
@@ -417,7 +416,7 @@
         </div>
       </div>
     </section>
-    <div id="loading" hidden>Preparing map…</div>
+    <div id="loading" hidden>Preparing Job Market…</div>
     <script>
       /*SCRIPT*/
     </script>

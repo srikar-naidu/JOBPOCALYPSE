@@ -47,18 +47,18 @@ let state = 'menu',
   zooming = false,
   mouseFallback = false
 const titles = {
-  pause: 'Game Paused',
-  help: 'Game Guide',
+  pause: 'JOB HUNT PAUSED',
+  help: 'Survival Guide',
   settings: 'Settings',
-  results: 'Game Over',
+  results: 'APPLICATION REJECTED',
   error: 'Unable to Launch',
-  maps: 'Select Map',
-  rewards: 'Choose a Perk',
+  maps: 'Select Location',
+  rewards: 'Choose a Career Booster',
   confirm: 'New Run',
 }
 function refreshMenu() {
   const saved = readCheckpoint(opts.arena)
-  $('start').querySelector('span').textContent = saved ? 'Continue Wave ' + fa(saved.wave) : 'Start Game'
+  $('start').querySelector('span').textContent = saved ? 'Continue Round ' + fa(saved.wave) : 'Enter the Job Market'
   $('mapSelect').querySelector('span').textContent = arenas[opts.arena]
   $('fresh').hidden = !saved
   for (const button of document.querySelectorAll('[data-arena]')) {
@@ -66,9 +66,9 @@ function refreshMenu() {
       run = readCheckpoint(arena)
     button.setAttribute('aria-pressed', String(opts.arena === arena))
     button.querySelector('small').textContent = run
-      ? 'Saved: Wave ' + fa(run.wave)
+      ? 'Saved: Round ' + fa(run.wave)
       : opts.records[arena]
-        ? 'Best: Wave ' + fa(opts.records[arena])
+        ? 'Best: Round ' + fa(opts.records[arena])
         : arena === 'harbor'
           ? 'Night  /  Rain'
           : arena === 'sector'
@@ -211,8 +211,8 @@ document.addEventListener('pointerlockchange', () => {
 function pause() {
   if (state !== 'playing' || game.escaped) return
   $('runInfo').textContent = game.world.range
-    ? 'Practice Range  ·  ' + fa(game.rangeHits) + ' hits'
-    : arenas[game.arena] + '  ·  Wave ' + fa(game.wave) + (game.saved ? '  ·  Saved at wave start' : '')
+    ? 'Target Range  ·  ' + fa(game.rangeHits) + ' hits'
+    : arenas[game.arena] + '  ·  Hiring Round ' + fa(game.wave) + (game.saved ? '  ·  Progress saved' : '')
   $('owned').replaceChildren()
   for (const key of game.perks) {
     const item = document.createElement('span')
@@ -239,7 +239,7 @@ function reward(keys) {
   release()
   audio.pause(true)
   $('rewardLead').textContent =
-    'You survived Wave ' + fa(game.wave) + '. Pick a perk to continue this run.'
+    'You survived Hiring Round ' + fa(game.wave) + '. Pick a Career Booster to continue.'
   $('options').replaceChildren()
   for (const [i, key] of keys.entries()) {
     const [label, body, icon, color] = perks[key]
@@ -270,8 +270,8 @@ function finish({ wave, kills, heads, arena, escaped, time }) {
   release()
   audio.rotor(0)
   if (!escaped) audio.play('end')
-  titles.results = escaped ? 'Extracted' : 'Game Over'
-  $('restart').textContent = escaped ? 'New Run' : 'Try Again'
+  titles.results = escaped ? 'OFFER RECEIVED' : 'APPLICATION REJECTED'
+  $('restart').textContent = escaped ? 'New Application' : 'Reapply'
   $('summary').textContent =
     arenas[arena] + '  ·  ' + fa(Math.floor(time / 60)) + 'm ' + fa(Math.floor(time % 60)) + 's'
   opts.best = Math.max(wave, opts.best)
@@ -295,7 +295,7 @@ function quit() {
 async function start(fresh = false, practice = false) {
   if (state === 'loading') return
   const saved = fresh || practice ? null : readCheckpoint(opts.arena)
-  $('loading').textContent = 'Preparing ' + (practice ? 'Practice Range' : arenas[opts.arena]) + '…'
+  $('loading').textContent = 'Entering ' + (practice ? 'Target Range' : arenas[opts.arena]) + '…'
   state = 'loading'
   dialog('')
   $('hud').hidden = true

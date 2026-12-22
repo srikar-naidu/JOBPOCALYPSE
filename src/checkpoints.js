@@ -5,15 +5,15 @@ import { validOffer } from './loot-box.js'
 // live input state, or active zombie entities.
 export const arenas = { alpine: 'Alpine Base', harbor: 'Stormy Harbor', sector: 'Quarantine Sector' }
 export const perks = {
-  surge: ['Chain Lightning', 'Every 4th hit arcs damage to two nearby zombies.', 'volt', '#79ddff'],
-  drain: ['Fresh Blood', 'Each kill restores 6 health.', 'drop', '#ff745f'],
-  quick: ['Quick Hands', 'Reload and weapon swap times are 35% faster.', 'fast', '#fdd682'],
-  armor: ['Light Armor', 'Incoming hits deal 25% less damage.', 'shield', '#94bdff'],
-  marksman: ['Marksman', 'Lethal headshots refund 2 rounds to your magazine.', 'aim', '#b9f1a4'],
-  stride: ['Long Stride', 'Movement speed +18% and jump height +25%.', 'shoe', '#ffce78'],
-  frost: ['Frostbite', 'Bullet hits slow regular zombies for 2 seconds.', 'ice', '#88eff5'],
-  revive: ['Second Chance', 'Once per run, survive a lethal blow with full health.', 'heart', '#ff8972'],
-  impact: ['Blast Wave', 'Grenade blast radius and damage increased by 30%.', 'frag', '#fea574'],
+  surge:     ['LinkedIn Surge',    'Every 4th hit chains rejection to two nearby applicants.',           'volt',   '#79ddff'],
+  drain:     ['Networking Drain',  'Each elimination restores 6 confidence.',                            'drop',   '#ff745f'],
+  quick:     ['Fast-Track',        'Reload and weapon swap are 35% faster.',                             'fast',   '#fdd682'],
+  armor:     ['Corporate Armour',  'Incoming threats deal 25% less damage.',                             'shield', '#94bdff'],
+  marksman:  ['Sharpshooter',      'Lethal headshots refund 2 rounds to your magazine.',                 'aim',    '#b9f1a4'],
+  stride:    ['Power Walk',        'Movement speed +18% and jump height +25%.',                          'shoe',   '#ffce78'],
+  frost:     ['Hiring Freeze',     'Bullet hits slow regular applicants for 2 seconds.',                 'ice',    '#88eff5'],
+  revive:    ['Second Interview',  'Once per run, survive a lethal blow with full confidence restored.', 'heart',  '#ff8972'],
+  impact:    ['Resume Blast',      'Grenade blast radius and damage increased by 30%.',                  'frag',   '#fea574'],
 }
 export const fa = n => n.toLocaleString('en-US')
 export function choices(owned, wave) {

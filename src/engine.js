@@ -26,10 +26,10 @@ const set = (id, v) => {
   if ($(id).textContent !== String(v)) $(id).textContent = v
 }
 const shops = {
-  ammo: ['Refill Ammo', 350],
-  shotgun: ['Buy Shotgun', 1050],
-  health: ['Boost Max Health to 150', 1200],
-  power: ['Upgrade Weapon Damage', 1600],
+  ammo: ['Restock Ammo', 350],
+  shotgun: ['Acquire Shotgun', 1050],
+  health: ['Boost Confidence to 150', 1200],
+  power: ['Upgrade Firepower', 1600],
 }
 const starts = [
   [0.08, 1.66],
@@ -303,7 +303,7 @@ export class Game {
       this.gun = 'rifle'
       set(
         'rangeKeys',
-        this.input.touch ? 'Inspect weapon with Inspect' : 'Inspect  [ F ]    ·    Swap  [ Q ]'
+        this.input.touch ? 'Inspect weapon with Inspect' : 'Inspect  [ F ]    ·    Switch  [ Q ]'
       )
     } else this.begin(!!saved)
     this.cameraUpdate(0)
@@ -323,7 +323,7 @@ export class Game {
     this.intermission = 0
     this.spawnTimer = 1.6
     this.roundTimer = 2.2
-    set('round', this.wave % 5 === 0 ? 'The Hiring Manager Approaches' : 'Wave ' + fa(this.wave))
+    set('round', this.wave % 5 === 0 ? 'FINAL INTERVIEW INCOMING' : 'Hiring Round ' + fa(this.wave))
     for (let i = 0; i < min(3 + Math.floor(this.wave / 3), 6); i++) this.spawn()
     this.audio.play(this.wave % 5 === 0 ? 'boss' : 'wave', 0, 0.76)
   }
@@ -510,7 +510,7 @@ export class Game {
       this.usedRevive = true
       this.invincible = 3
       this.health = this.maxHealth
-      this.tip('Second Chance  ·  3s Protection', 2.8)
+      this.tip('Second Interview  ·  3s Protection', 2.8)
       this.audio.play('rescue')
     } else if (!this.health) this.ending = true
   }
@@ -635,7 +635,7 @@ export class Game {
         this.intermission = 7.5
         this.points += 200
         this.audio.play('pickup')
-        this.tip('Wave Cleared  +200', 2.45)
+        this.tip('Round Cleared  +200', 2.45)
         this.pickDue = this.wave % 2 === 1 && this.perks.size < Object.keys(perks).length
         if (this.wave === 5) {
           this.exitOpen = true
@@ -686,10 +686,10 @@ export class Game {
     if (this.world.cache) {
       const cue = this.box.step(dt)
       if (cue) this.audio.play(cue)
-      if (cue === 'boxClose') this.tip('Weapon offer expired')
+      if (cue === 'boxClose') this.tip('Weapon offer expired — act faster next time')
       if (!this.introducedBox && this.points >= boxCost && !this.tipTimer) {
         this.introducedBox = true
-        this.tip('Mystery Box ready · Follow the gold ? on radar', 3)
+        this.tip('Supply Crate ready · Follow the gold ? on radar', 3)
       }
       this.world.cache.update(dt, this.box.phase, this.box.preview, this.p)
     }
@@ -701,10 +701,10 @@ export class Game {
         if (life > 0) {
           if (random() < 0.5) {
             this.restock()
-            this.tip('Max Ammo', 2.5)
+            this.tip('Ammo Restocked', 2.5)
           } else {
             this.instant = 15
-            this.tip('Insta-Kill', 2.5)
+            this.tip('Instant Rejection  ·  One-Hit Mode', 2.5)
           }
           this.audio.play('pickup')
         }
@@ -719,13 +719,13 @@ export class Game {
     for (const id in this.inventory) this.inventory[id].stock = guns[id].reserve
   }
   offer(id) {
-    if (id === 'shotgun' && this.box.weapon) return ['Check the Mystery Box first', 0]
+    if (id === 'shotgun' && this.box.weapon) return ['Check the Supply Crate first', 0]
     if (
       (id === 'shotgun' && this.inventory.shotgun) ||
       (id === 'health' && this.maxHealth === 150) ||
       (id === 'power' && this.power === 3)
     )
-      return ['Already Purchased', 0]
+      return ['Already Acquired', 0]
     if (
       id === 'ammo' &&
       Object.keys(this.inventory).every(id => this.inventory[id].stock === guns[id].reserve)
@@ -739,15 +739,15 @@ export class Game {
   useBox() {
     if (this.box.phase === 'rolling') return
     if (this.box.phase === 'ready') {
-      if (!this.box.claim(this)) return this.tip('Wait a moment')
+      if (!this.box.claim(this)) return this.tip('Wait — still processing your application')
       this.audio.play('buy')
-      this.tip('Claimed  ·  ' + guns[this.gun].name)
+      this.tip('Acquired  ·  ' + guns[this.gun].name)
     } else if (this.box.open(this)) {
       this.introducedBox = true
       this.audio.play('boxOpen')
     } else {
       this.audio.play('fail')
-      this.tip('Need ' + fa(boxCost - this.points) + ' more points')
+      this.tip('Need ' + fa(boxCost - this.points) + ' more points to open')
     }
   }
   buy() {
@@ -757,17 +757,17 @@ export class Game {
       [, cost] = this.offer(id)
     if (!cost) return
     if (this.points < cost) {
-      this.tip('Not enough points')
+      this.tip('Insufficient points')
       this.audio.play('fail')
       return
     }
-    if (id === 'shotgun' && !takeWeapon(this, id)) return this.tip('Wait a moment')
+    if (id === 'shotgun' && !takeWeapon(this, id)) return this.tip('Wait — still processing')
     this.points -= cost
     if (id === 'ammo') this.restock()
     if (id === 'health') this.maxHealth = this.health = 150
     if (id === 'power') this.power++
     this.audio.play('buy')
-    this.tip('Purchased')
+    this.tip('Acquired')
   }
   tip(text, t = 1.5) {
     set('action', text)
@@ -810,7 +810,7 @@ export class Game {
     const inv = this.inventory[this.gun]
     if (this.swapping || this.reload || this.melee || inv.rounds === guns[this.gun].mag) return
     if (!inv.stock) {
-      this.tip('No ammo')
+      this.tip('No ammo — check a supply crate')
       return
     }
     this.reload = 0.001
@@ -957,7 +957,7 @@ export class Game {
         inv.rounds = min(guns[this.gun].mag, inv.rounds + 2)
       }
       this.scoreTimer = 0.92
-      set('bonus', (boss ? 'Hiring Manager Defeated' : head ? 'Headshot' : knife ? 'Knife Strike' : 'Eliminated') + '  +' + reward)
+      set('bonus', (boss ? 'HIRING MANAGER DEFEATED' : head ? 'Headshot  ·  REJECTED' : knife ? 'Melee Strike  ·  REJECTED' : 'APPLICATION REJECTED') + '  +' + reward)
       if (this.kills % 9 === 0) this.drop(e.pos)
     }
     const plasma = bullet && this.gun === 'plasma'
@@ -1332,17 +1332,17 @@ export class Game {
     if (panel.hidden) return
     if (panel.dataset.phase !== phase) panel.dataset.phase = phase
     const key = this.input.touch ? '' : '[ E ]  '
-    let title = 'Mystery Box'
+    let title = 'Supply Crate'
     let detail = key + 'Open  ·  ' + fa(boxCost) + ' pts'
     if (phase === 'rolling') {
       title = guns[preview].name
-      detail = 'Rolling weapon…'
+      detail = 'Processing requisition…'
     } else if (phase === 'ready') {
       title = guns[preview].name + '   ·   ' + fa(Math.ceil(remaining)) + 's'
       const full = Object.keys(this.inventory).length >= 2
       detail = near
-        ? key + (full ? 'Replace ' + guns[this.gun].name : 'Take weapon')
-        : 'Return to the box to claim'
+        ? key + (full ? 'Replace ' + guns[this.gun].name : 'Claim weapon')
+        : 'Return to the crate to claim'
     }
     set('boxName', title)
     set('boxAction', detail)
@@ -1361,7 +1361,7 @@ export class Game {
         const safe = dist(this.p, boss.pos) > slamRange
         set(
           'alert',
-          safe ? 'Out of Range' : this.input.touch ? 'Leave the red ring' : 'Leave the ring or jump'
+          safe ? 'SAFE — OUT OF RANGE' : this.input.touch ? 'EVADE THE PERFORMANCE REVIEW' : 'STEP OUT OF THE RED ZONE OR JUMP'
         )
         $('alert').classList.toggle('safe', safe)
       }
@@ -1373,9 +1373,9 @@ export class Game {
       const d = dist(this.p, { x: 0, z: -12 })
       const text =
         d <= 2.85
-          ? 'Extracting  ' + fa(Math.ceil((1 - this.rescue) * 12)) + 's'
-          : 'Extraction  ·  ' + fa(Math.round(d)) + 'm'
-      set('mission', this.escaped ? 'Extracted' : text)
+          ? 'Evacuating  ' + fa(Math.ceil((1 - this.rescue) * 12)) + 's'
+          : 'Career Escape  ·  ' + fa(Math.round(d)) + 'm'
+      set('mission', this.escaped ? 'OFFER RECEIVED' : text)
       $('missionBar').style.transform = 'scaleX(' + this.rescue + ')'
       $('direction').style.transform = 'rotate(' + (Math.atan2(-this.p.x, this.p.z + 12) + this.yaw) + 'rad)'
       $('direction').hidden = d <= 2.85
@@ -1401,8 +1401,8 @@ export class Game {
     set(
       'left',
       this.intermission
-        ? 'Next wave in ' + Math.ceil(this.intermission).toLocaleString('en-US') + 's'
-        : this.count.toLocaleString('en-US') + (this.count === 1 ? ' enemy' : ' enemies')
+        ? 'Next round in ' + Math.ceil(this.intermission).toLocaleString('en-US') + 's'
+        : this.count.toLocaleString('en-US') + (this.count === 1 ? ' threat remaining' : ' threats remaining')
     )
     $('health').style.color = this.health <= 32 ? '#ff4a38' : 'white'
     $('health').lastElementChild.firstElementChild.style.width = (100 * this.health) / this.maxHealth + '%'
@@ -1442,11 +1442,11 @@ export class Game {
       set(
         'action',
         this.reload
-          ? 'Reloading'
+          ? 'Reloading…'
           : this.instant
-            ? 'Insta-Kill  ' + Math.ceil(this.instant).toLocaleString('en-US') + 's'
+            ? 'INSTANT REJECTION  ' + Math.ceil(this.instant).toLocaleString('en-US') + 's'
             : !inv.rounds && !inv.stock
-              ? 'Switch weapon'
+              ? 'No ammo — switch weapon'
               : ''
       )
     if (this.world.range) {
