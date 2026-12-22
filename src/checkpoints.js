@@ -3,7 +3,7 @@ import { validOffer } from './loot-box.js'
 
 // Save only plain JSON run data between waves—never Three.js objects,
 // live input state, or active zombie entities.
-export const arenas = { alpine: 'Alpine Base', harbor: 'Stormy Harbor', sector: 'Quarantine Sector' }
+export const arenas = { alpine: 'Alpine Base', harbor: 'Stormy Harbor', sector: 'Quarantine Sector', hq: 'Corporate HQ' }
 export const perks = {
   surge:     ['LinkedIn Surge',    'Every 4th hit chains rejection to two nearby applicants.',           'volt',   '#79ddff'],
   drain:     ['Networking Drain',  'Each elimination restores 6 confidence.',                            'drop',   '#ff745f'],

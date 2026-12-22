@@ -26,14 +26,15 @@ const opts = {
   shake: true,
   muted: false,
   best: 0,
-  arena: 'alpine',
+  arena: 'hq',
   records: {},
 }
 try {
   Object.assign(opts, JSON.parse(localStorage.getItem('outbreak-v1') || '{}'))
 } catch {}
-if (!Object.hasOwn(arenas, opts.arena)) opts.arena = 'alpine'
+if (!Object.hasOwn(arenas, opts.arena)) opts.arena = 'hq'
 opts.records.alpine ??= opts.best
+opts.records.hq ??= 0
 const save = () => {
   try {
     localStorage.setItem('outbreak-v1', JSON.stringify(opts))
@@ -73,7 +74,9 @@ function refreshMenu() {
           ? 'Night  /  Rain'
           : arena === 'sector'
             ? 'Dusk  /  Ash'
-            : 'Day  /  Snow'
+            : arena === 'hq'
+              ? 'Night  /  Fluorescent'
+              : 'Day  /  Snow'
   }
 }
 refreshMenu()
