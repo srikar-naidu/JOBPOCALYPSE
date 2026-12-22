@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="512" height="512">
+  <title>OUTBREAK</title>
+  <rect width="100" height="100" fill="#07121a" rx="18"/>
+  <!-- Outer broken containment ring ("O" silhouette) -->
+  <path fill="#f3f6f5" fill-rule="evenodd" d="M50 10 78 21 89 50 78 79 50 90 22 79 11 50 22 21Zm0 13-19 8-8 19 8 19 19 8 19-8 8-19-8-19Z"/>
+  <!-- Tactical hazard notches -->
+  <path fill="#07121a" d="M45 7h10v18H45ZM45 75h10v18H45ZM7 45h18v10H7ZM75 45h18v10H75Z"/>
+  <!-- Inner biohazard-skull core -->
+  <path fill="#f3f6f5" d="m33 36 17-7 17 7 4 14-8 11-5 10H42l-5-10-8-11Z"/>
+  <path fill="#07121a" d="m35 44 13 5-3 6-8-2Zm30 0-13 5 3 6 8-2ZM50 54l-4 8h8Z"/>
+  <path fill="#ff3722" d="m36 45 11 4-2 5-7-2Zm28 0-11 4 2 5 7-2Z"/>
+  <!-- Crimson outbreak slash -->
+  <path fill="#ff3722" d="m68 18 14-5-26 37 7-3-24 29 14-26-7 3Z"/>
+</svg>

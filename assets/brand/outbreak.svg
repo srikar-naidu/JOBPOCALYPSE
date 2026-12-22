@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1520" height="620" viewBox="0 0 760 310">
+  <title>OUTBREAK — ZOMBIE SURVIVAL</title>
+  <defs>
+    <linearGradient id="ice" x2="0" y2="1">
+      <stop stop-color="#fff"/>
+      <stop offset=".58" stop-color="#f0f3f1"/>
+      <stop offset="1" stop-color="#becfd5"/>
+    </linearGradient>
+    <pattern id="wear" patternUnits="userSpaceOnUse" width="131" height="119" patternTransform="rotate(-9)">
+      <path fill="#fff" d="M0 0h131v119H0z"/>
+      <path fill="#1d252a" d="m8 26 3-4 3 3-2 7-6 2 3-5Zm14-6 4-5-3 8Zm-8 12 4-3v6ZM98 68l2-4 4 2-1 6-7 3Zm21-10 3-3-1 7ZM54 81l-2 18-2-8Zm22 12 2-4 1 4-3 4Zm6-53 4-7-2 9-5 5Z"/>
+      <path fill="#929292" d="m41 24 2 29-3-9Zm-5 33-1 12-1-18Zm58 19 5-2-4 6Zm8-15 4-12 1 7Zm17-57 3 9-4-1ZM6 101l5-8-3 12Zm36-28 3-10-1 9Z"/>
+      <path stroke="#474747" stroke-linecap="round" stroke-dasharray="1 9 2 24 1 18 2 41" stroke-width="2.1" d="m4 8 103 85M62 7l12 107M10 31l45-17M21 104l82-84M22 98l95-9M26 44l-9 67"/>
+    </pattern>
+    <mask id="frost"><path fill="url(#wear)" d="M0 0h760v264H0z"/></mask>
+    <!-- Narrow line lettering, kept as paths for offline image renderers. -->
+    <path id="Z" d="M0 0h11L0 19h11"/>
+    <path id="O" d="M0 4 3 0h6l3 4v11l-3 4H3l-3-4Z"/>
+    <path id="M" d="M0 19V0l7 12 7-12v19"/>
+    <path id="B" d="M0 0h8l3 3v4L8 9H0m8 0 4 3v4l-3 3H0V0"/>
+    <path id="I" d="M6 0v19"/>
+    <path id="E" d="M11 0H0v19h11M0 9h9"/>
+    <path id="S" d="M11 2 9 0H3L0 3v4l11 5v4l-3 3H2l-2-2"/>
+    <path id="U" d="M0 0v16l3 3h6l3-3V0"/>
+    <path id="R" d="M0 19V0h9l3 3v5l-3 3H0m7 0 6 8"/>
+    <path id="V" d="m0 0 6 19 6-19"/>
+    <path id="A" d="M0 19 6 0l6 19M2 13h8"/>
+    <path id="L" d="M0 0v19h11"/>
+  </defs>
+  <g mask="url(#frost)">
+    <!-- Left emblem matching icon.svg -->
+    <g transform="translate(8 24) scale(2.15)">
+      <path fill="#f3f6f5" fill-rule="evenodd" d="M50 10 78 21 89 50 78 79 50 90 22 79 11 50 22 21Zm0 13-19 8-8 19 8 19 19 8 19-8 8-19-8-19Z"/>
+      <path fill="#07121a" d="M45 7h10v18H45ZM45 75h10v18H45ZM7 45h18v10H7ZM75 45h18v10H75Z"/>
+      <path fill="#f3f6f5" d="m33 36 17-7 17 7 4 14-8 11-5 10H42l-5-10-8-11Z"/>
+      <path fill="#07121a" d="m35 44 13 5-3 6-8-2Zm30 0-13 5 3 6 8-2ZM50 54l-4 8h8Z"/>
+      <path fill="#ff3722" d="m36 45 11 4-2 5-7-2Zm28 0-11 4 2 5 7-2Z"/>
+    </g>
+    <!-- OUTBREAK condensed stencil-cut lettering -->
+    <g transform="translate(232 42) scale(.94 1) skewX(-2)" fill="url(#ice)" fill-rule="evenodd">
+      <!-- O -->
+      <path d="M12 0h34l12 14v172l-12 14H12L0 186V14Zm12 28v144h10V28Z"/>
+      <!-- U -->
+      <path d="M68 0h24v172h10V0h24v186l-12 14H80l-12-14Z"/>
+      <!-- T -->
+      <path d="M135 0h58v28h-17v172h-24V28h-17Z"/>
+      <!-- B -->
+      <path d="M202 0h44l11 12v72l-8 10 8 10v84l-11 12h-44Zm24 28v54h8V28Zm0 82v62h8v-62Z"/>
+      <!-- R -->
+      <path d="M267 0h44l11 12v74l-10 11 12 103h-24l-11-94V200h-22Zm24 28v54h8V28Z"/>
+      <!-- E -->
+      <path d="M332 0h52v28h-28v54h23v28h-23v62h28v28h-52Z"/>
+      <!-- A -->
+      <path d="M406 0h32l12 200h-24l-2-46h-10l-2 46h-24Zm9 126h10l-5-88Z"/>
+      <!-- K -->
+      <path d="M460 0h24v82l20-82h24l-22 92 24 108h-24l-22-94v94h-24Z"/>
+    </g>
+    <path fill="#0a1118" d="m479 243 78-111-6 6 95-115-84 122 9-7Zm79-5 87-135-51 93 5-5Z"/>
+  </g>
+  <path fill="#ed2818" d="m468 259 67-99-6 3 43-53-5 2L663 3l-76 111 12-7-56 68 6-2Zm83-1 59-97-6 5 102-135-60 92 6-4-47 63 8-7Z"/>
+  <g fill="none" stroke="#f1f5f4" stroke-linejoin="bevel" stroke-width="3.7" stroke-linecap="square" transform="translate(105 273)">
+    <path stroke-width="2" d="M-89 9h61m609 0h61"/>
+    <use href="#Z"/><use href="#O" x="39"/><use href="#M" x="78"/><use href="#B" x="119"/>
+    <use href="#I" x="155"/><use href="#E" x="190"/>
+    <use href="#S" x="276"/><use href="#U" x="315"/><use href="#R" x="354"/><use href="#V" x="393"/>
+    <use href="#I" x="427"/><use href="#V" x="462"/><use href="#A" x="500"/><use href="#L" x="539"/>
+  </g>
+</svg>
