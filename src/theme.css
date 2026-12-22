@@ -178,13 +178,18 @@ nav button svg {
   filter: saturate(1.12) contrast(1.06) drop-shadow(0 4px 12px rgba(0, 0, 0, 0.78));
 }
 nav .primary {
-  font-size: calc(2.8 * var(--u));
-  width: calc(28.2 * var(--u));
-  height: calc(6.7 * var(--u));
-  padding: 0 0 0 calc(3.05 * var(--u));
+  font-size: calc(2.35 * var(--u));
+  width: auto;
+  min-width: calc(30.5 * var(--u));
+  height: calc(6.5 * var(--u));
+  padding: 0 calc(3.8 * var(--u)) 0 calc(2.65 * var(--u));
   justify-content: flex-start;
-  gap: calc(2.1 * var(--u));
+  gap: calc(1.35 * var(--u));
   margin-bottom: calc(0.48 * var(--u));
+  white-space: nowrap;
+}
+nav .primary span {
+  white-space: nowrap;
 }
 nav .primary svg {
   width: 0.99em;
