@@ -1,0 +1,425 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#061018" />
+    <link rel="icon" type="image/svg+xml" sizes="any" href="@brand(icon)" />
+    <link rel="apple-touch-icon" sizes="180x180" href="@touchIcon" />
+    <title>OUTBREAK | Zombie Survival</title>
+    <style>
+      /*STYLES*/
+    </style>
+  </head>
+  <body>
+    <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true">
+      <symbol id="next" viewBox="0 0 24 24">
+        <path d="M3 4l8 8-8 8M13 4l8 8-8 8" stroke-linecap="square" stroke-width="3" />
+      </symbol>
+      <symbol id="pad" viewBox="0 0 24 24">
+        <path d="M8 5h8q4 0 5 5l2 8q0 4-4 1l-3-3H8l-3 3q-4 3-4-1l2-8q1-5 5-5Z" />
+        <path d="M5 10.6h4m-2-2v4M16 11.6h.1m2-2.5h.1" />
+      </symbol>
+      <symbol id="gear" viewBox="0 0 24 24">
+        <path
+          d="m9.9 1.8 4.2 0 .58 2.64 1.91.82 2.36-1.42 2.97 2.98-1.45 2.31.72 1.78 2.51.54v3.59l-2.64.55-.82 1.9 1.41 2.28-2.96 2.94-2.35-1.39-1.82.76-.63 2.59H9.9l-.58-2.65-1.91-.81-2.36 1.42-2.97-2.98 1.45-2.31-.72-1.78-2.51-.54v-3.59l2.64-.55.82-1.9L2.35 6.7l2.96-2.94 2.35 1.39 1.82-.76z"
+          transform="translate(1 0) scale(.92)"
+        />
+        <circle cx="12" cy="12" r="3.6" />
+      </symbol>
+      <symbol id="loud" viewBox="0 0 24 24">
+        <path d="M3 9h4l5-5v16l-5-5H3zM16 8q4 4 0 8m3-11q7 7 0 14" />
+      </symbol>
+      <symbol id="silent" viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3zM16 9l6 6m-6 0 6-6" /></symbol>
+      <symbol id="expand" viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6" /></symbol>
+      <symbol id="shrink" viewBox="0 0 24 24"><path d="M9 3v6H3m18 0h-6V3m0 18v-6h6M3 15h6v6" /></symbol>
+      <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6" /></symbol>
+      <symbol id="home" viewBox="0 0 24 24"><path d="M2 11 12 2l10 9m-17-2v12h5v-7h4v7h5V9" /></symbol>
+      <symbol id="skull" viewBox="0 0 24 24">
+        <path d="M4 13C0 0 24 0 20 13L17 16v4H7v-4z" fill="currentColor" />
+        <path d="M7 10l3 1M14 11l3-1M10 19v2m4-2v2" stroke="#131a22" stroke-width="2.5" />
+      </symbol>
+      <symbol id="plus" viewBox="0 0 24 24">
+        <path d="M12 2v20M2 12h20" stroke-width="6" stroke-linecap="butt" />
+      </symbol>
+      <symbol id="aim" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="8" />
+        <path d="M12 1v6m0 10v6M1 12h6m10 0h6" />
+      </symbol>
+      <symbol id="bullet" viewBox="0 0 24 24"><path d="M7 20V9l3-6h4l3 6v11zm0-4h10" /></symbol>
+      <symbol id="frag" viewBox="0 0 24 24">
+        <path d="M7 7h8l2.5 4v6L15 21H7l-2.5-4v-6ZM9 7V3h5l5 4 2 7M5 12h12M5 16h12M9 10v8m4-8v8" />
+      </symbol>
+      <symbol id="map" viewBox="0 0 24 24">
+        <path d="m2 5 7-3 6 3 7-3v17l-7 3-6-3-7 3ZM9 2v17M15 5v17" />
+      </symbol>
+      <symbol id="chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6" /></symbol>
+      <symbol id="volt" viewBox="0 0 24 24"><path d="M14 1 4 14h7l-1 9L21 9h-8Z" /></symbol>
+      <symbol id="drop" viewBox="0 0 24 24">
+        <path d="M12 2C9 6 4 11 4 15a8 8 0 1 0 16 0c0-4-5-9-8-13Zm-3 13h6m-3 3v-6" />
+      </symbol>
+      <symbol id="fast" viewBox="0 0 24 24">
+        <path d="M2 8h6M1 12h5m-3 4h5M9 5a8.6 8.6 0 1 1 0 14m6-12v5l-3 2" />
+      </symbol>
+      <symbol id="shield" viewBox="0 0 24 24">
+        <path d="m12 2 9 3v6c0 5-5 9-9 11-4-2-9-6-9-11V5Zm-4 9 3 3 5-5" />
+      </symbol>
+      <symbol id="shoe" viewBox="0 0 24 24">
+        <path d="M5 6h5l2 5 5 2q5-1 5 6H2l1-5m1-4h3m-6 0h1m1 6h18" />
+      </symbol>
+      <symbol id="ice" viewBox="0 0 24 24">
+        <path
+          d="M12 1v22M9 4l3 2 3-2m-6 16 3-2 3 2M2 6l20 12M3 10l4-1V5m14 9-4 1v4M2 18 22 6M3 14l4 1v4m14-9-4-1V5"
+        />
+      </symbol>
+      <symbol id="heart" viewBox="0 0 24 24">
+        <path d="m12 21-9-9C-2 5 7 0 12 6c5-6 14-1 9 6Zm-4-9h2l2-3 2 6 2-3" />
+      </symbol>
+      <symbol id="arrow" viewBox="0 0 24 24"><path d="m12 2 8 19-8-4-8 4Z" fill="currentColor" /></symbol>
+    </svg>
+    <canvas id="view"></canvas>
+    <section id="front">
+      <div class="art"></div>
+      <canvas id="wind"></canvas>
+      <div class="menu">
+        <h1><img src="@brand(outbreak)" alt="OUTBREAK — ZOMBIE SURVIVAL" /></h1>
+        <nav>
+          <button id="start" class="primary">
+            <svg><use href="#next" /></svg>
+            <span>Start Game</span>
+          </button>
+          <button id="mapSelect">
+            <svg><use href="#map" /></svg>
+            <span>Alpine Base</span>
+            <svg><use href="#chev" /></svg>
+          </button>
+          <button data-panel="help">
+            <svg><use href="#pad" /></svg>
+            Game Guide
+          </button>
+          <button data-panel="settings">
+            <svg><use href="#gear" /></svg>
+            Settings
+          </button>
+        </nav>
+      </div>
+      <div id="tools">
+        <button id="volume" aria-label="Mute Audio">
+          <svg><use href="#loud" /></svg>
+        </button>
+        <button id="full" aria-label="Fullscreen">
+          <svg><use href="#expand" /></svg>
+        </button>
+      </div>
+      <footer>
+        <span>V.@version</span>
+        <i></i>
+        <b></b>
+        Offline
+      </footer>
+    </section>
+    <section id="hud" hidden>
+      <div id="vignette"></div>
+      <div id="drill" hidden>
+        <b>Practice Range</b>
+        <span id="resultsRange"></span>
+        <small id="rangeKeys"></small>
+      </div>
+      <div id="damage"></div>
+      <div id="bearing"></div>
+      <canvas id="radar" width="320" height="320"></canvas>
+      <div id="top">
+        <div>
+          <span id="wave">01</span>
+          Wave
+        </div>
+        <small id="left"></small>
+      </div>
+      <div id="enemyBar" hidden>
+        <div>
+          <span id="bossValue"></span>
+          Armored Warden
+        </div>
+        <i><b id="bossLife"></b></i>
+      </div>
+      <div id="objective" hidden>
+        <div>
+          <svg id="direction"><use href="#arrow" /></svg>
+          <span id="mission"></span>
+        </div>
+        <i><b id="missionBar"></b></i>
+      </div>
+      <div id="alert" hidden></div>
+      <div id="score">
+        <div>
+          <b id="points">0</b>
+          Score
+        </div>
+        <small>
+          <svg><use href="#skull" /></svg>
+          <span id="kills">0</span>
+        </small>
+      </div>
+      <div id="health">
+        <div>
+          <svg><use href="#plus" /></svg>
+          <span id="hp">100</span>
+        </div>
+        <div id="traits"></div>
+        <div class="bar"><i></i></div>
+      </div>
+      <div id="weapon">
+        <div class="equipment">
+          <svg id="fragIcon"><use href="#frag" /></svg>
+          <b id="grenades">0</b>
+          <div id="name">DEAGLE</div>
+        </div>
+        <strong id="ammo">15</strong>
+        <span>/</span>
+        <b id="reserve">90</b>
+      </div>
+      <div id="cross">
+        <i></i>
+        <i></i>
+        <i></i>
+        <i></i>
+      </div>
+      <div id="marker">
+        <i></i>
+        <i></i>
+        <i></i>
+        <i></i>
+      </div>
+      <div id="reloadRing" hidden aria-hidden="true"></div>
+      <div id="round"></div>
+      <div id="bonus"></div>
+      <div id="hint"></div>
+      <div id="mystery" hidden>
+        <b aria-hidden="true">?</b>
+        <div>
+          <strong id="boxName" dir="auto"></strong>
+          <span id="boxAction"></span>
+        </div>
+        <i id="boxBar"></i>
+      </div>
+      <div id="action"></div>
+      <div id="touch">
+        <div id="stick"><i></i></div>
+        <button id="fire">
+          <svg><use href="#bullet" /></svg>
+        </button>
+        <button id="zoom">
+          <svg><use href="#aim" /></svg>
+        </button>
+        <button id="throw" aria-label="Grenade">
+          <svg><use href="#frag" /></svg>
+        </button>
+        <button id="change">Swap</button>
+        <button id="knife">Knife</button>
+        <button id="inspect">Inspect</button>
+        <button id="load">Reload</button>
+        <button id="use">Buy</button>
+        <button id="paws" aria-label="Pause">Ⅱ</button>
+      </div>
+    </section>
+    <section id="overlay" hidden>
+      <div class="panel" role="dialog" aria-modal="true" aria-labelledby="heading">
+        <button id="back" aria-label="Back">
+          <svg><use href="#close" /></svg>
+        </button>
+        <h2 id="heading"></h2>
+        <div id="maps" hidden>
+          <div class="mapGrid">
+            <button data-arena="alpine">
+              <img src="@file(alpine-preview)" alt="" />
+              <span>
+                Alpine Base
+                <small></small>
+              </span>
+            </button>
+            <button data-arena="harbor">
+              <img src="@file(harbor-preview)" alt="" />
+              <span>
+                Stormy Harbor
+                <small></small>
+              </span>
+            </button>
+            <button data-arena="sector">
+              <img src="@file(sector-preview)" alt="" />
+              <span>
+                Quarantine Sector
+                <small></small>
+              </span>
+            </button>
+          </div>
+          <button id="practice">
+            <svg><use href="#aim" /></svg>
+            Practice Range · Steel Targets
+          </button>
+          <button id="fresh" hidden>Restart from Wave 1</button>
+        </div>
+        <div id="confirm" hidden>
+          <p>Starting over will erase your saved progress for this map. Your best wave record will be kept.</p>
+          <button class="primary" id="newRun">Start from Wave 1</button>
+          <button class="return">Back</button>
+        </div>
+        <div id="rewards" hidden>
+          <p id="rewardLead"></p>
+          <div id="options"></div>
+        </div>
+        <div id="settings" hidden>
+          <label>
+            Volume
+            <input id="gain" type="range" min="0" max="100" step="5" />
+          </label>
+          <label>
+            Mouse Sensitivity
+            <input id="sensitivity" type="range" min="20" max="240" step="5" />
+          </label>
+          <label>
+            Graphics Quality
+            <select id="quality">
+              <option value="0">Low</option>
+              <option value="1">Balanced</option>
+              <option value="2">High</option>
+            </select>
+          </label>
+          <label>
+            VANDAL Finish
+            <select id="finish">
+              <option value="graphite">Graphite</option>
+              <option value="rose">Rose Gold</option>
+            </select>
+          </label>
+          <label>
+            VANDAL Optic
+            <select id="optic">
+              <option value="auto">Match Finish</option>
+              <option value="scope">Magnified Scope</option>
+              <option value="reflex">Reflex · Red Dot</option>
+            </select>
+          </label>
+          <label>
+            Field of View
+            <input id="angle" type="range" min="55" max="88" step="1" />
+          </label>
+          <label>
+            Camera Shake
+            <input id="shake" type="checkbox" />
+          </label>
+          <button class="return primary">Back</button>
+        </div>
+        <div id="help" hidden>
+          <p>
+            Follow the gold question mark on the radar. Press E or "Buy" near the box to spend 950 points. After the
+            roll, you have 10 seconds to press E or "Take" to claim the weapon. If you already carry two weapons, the
+            prize replaces the one you are holding.
+          </p>
+          <p>
+            You start Wave 1 with a pistol and a knife. Press V or the Knife button for melee attacks. You receive
+            grenades starting on Wave 2.
+          </p>
+          <p>
+            Choose a perk at the end of odd-numbered waves. Every five waves, the Armored Warden enters the arena. Step
+            out of the red ring or jump before its slam.
+          </p>
+          <p>
+            After Wave 5, stay inside the cyan ring for 12 seconds for helicopter extraction. Fight outside the ring
+            to push for a higher record. From Wave 2 onward, the game saves at the start of each wave.
+          </p>
+          <div id="keys">
+            <label>
+              Move &amp; Sprint
+              <kbd>W A S D · Shift</kbd>
+            </label>
+            <label>
+              Fire &amp; Aim
+              <b>Left &amp; Right Click</b>
+            </label>
+            <label>
+              Inspect Weapon
+              <kbd>F</kbd>
+            </label>
+            <label>
+              Reload
+              <kbd>R</kbd>
+            </label>
+            <label>
+              Switch Weapon
+              <kbd>1–8 · Q</kbd>
+            </label>
+            <label>
+              Knife &amp; Jump
+              <kbd>V · Space</kbd>
+            </label>
+            <label>
+              Throw Grenade
+              <kbd>G</kbd>
+            </label>
+            <label>
+              Buy or Claim Prize
+              <kbd>E</kbd>
+            </label>
+            <label>
+              Pause Game
+              <kbd>Esc · P</kbd>
+            </label>
+          </div>
+          <p class="mobileHelp">
+            Move with your left thumb and aim by dragging on the right side of the screen. Hold the bullet button to
+            fire.
+          </p>
+          <p>
+            Squares on the radar mark buy stations:
+            <em style="color:#60f3fd">Ammo</em>,
+            <em style="color:#ff9441">Damage Upgrade</em>,
+            <em style="color:#e5b2ff">Shotgun</em>, and
+            <em style="color:#5bffab">Health Boost</em>.
+          </p>
+          <button class="return primary">Back</button>
+        </div>
+        <div id="pause" hidden>
+          <p id="runInfo"></p>
+          <div id="owned"></div>
+          <button id="resume" class="primary">Resume</button>
+          <button data-panel="help">Game Guide</button>
+          <button data-panel="settings">Settings</button>
+          <button class="quit">Main Menu</button>
+        </div>
+        <div id="results" hidden>
+          <p id="summary"></p>
+          <label>
+            Wave
+            <b id="last"></b>
+          </label>
+          <label>
+            Kills
+            <b id="total"></b>
+          </label>
+          <label>
+            Headshots
+            <b id="heads"></b>
+          </label>
+          <label>
+            Best Wave
+            <b id="best"></b>
+          </label>
+          <button class="primary" id="restart">Try Again</button>
+          <button class="quit">Main Menu</button>
+        </div>
+        <div id="error" hidden>
+          <p>To run the game, you need a browser with WebGL 2 support and hardware acceleration.</p>
+          <button class="quit">Main Menu</button>
+        </div>
+      </div>
+    </section>
+    <div id="loading" hidden>Preparing map…</div>
+    <script>
+      /*SCRIPT*/
+    </script>
+    <!--LICENSES-->
+  </body>
+</html>
