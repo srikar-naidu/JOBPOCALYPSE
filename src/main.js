@@ -192,22 +192,16 @@ async function handleTaunt(event, info) {
 }
 
 let activeQuestion = ''
-function openInterview(g) {
-  if (state !== 'playing') return
-  state = 'interview'
-  release()
-  audio.pause(true)
-  $('hrComm').hidden = true
+function loadInterviewQuestion(g) {
   $('ivResult').hidden = true
   $('ivAnswer').value = ''
   $('ivAnswer').disabled = false
   $('ivSubmit').hidden = false
   $('ivSubmit').disabled = false
-  $('ivSkip').hidden = false
+  $('ivSkip').hidden = true
   $('ivContinue').hidden = true
   $('ivSource').textContent = 'CONNECTING TO HIRING MANAGER…'
-  $('ivQuestion').textContent = 'Reviewing your resume before the final round…'
-  dialog('interview')
+  $('ivQuestion').textContent = 'Reviewing your resume before approving extraction…'
   const info = {
     wave: g.wave,
     kills: g.kills,
@@ -216,7 +210,7 @@ function openInterview(g) {
   }
   generateInterviewQuestion(info).then(({ question, live }) => {
     activeQuestion = question
-    $('ivSource').textContent = live ? 'LIVE · GROQ AI' : 'HR INTERVIEW'
+    $('ivSource').textContent = live ? 'LIVE · GROQ AI — PASS TO CALL HELICOPTER' : 'FINAL INTERVIEW — PASS TO CALL HELICOPTER'
     $('ivQuestion').textContent = question
     speakHRLine(question, {
       muted: opts.muted || opts.gain === 0,
@@ -225,6 +219,15 @@ function openInterview(g) {
     })
     $('ivAnswer').focus()
   })
+}
+function openInterview(g) {
+  if (state !== 'playing') return
+  state = 'interview'
+  release()
+  audio.pause(true)
+  $('hrComm').hidden = true
+  dialog('interview')
+  loadInterviewQuestion(g)
 }
 function closeInterview() {
   if (state !== 'interview') return
@@ -235,7 +238,9 @@ function closeInterview() {
   capture()
   lastTime = performance.now()
 }
-$('ivSkip').onclick = closeInterview
+$('ivSkip').onclick = () => {
+  if (game) loadInterviewQuestion(game)
+}
 $('ivContinue').onclick = closeInterview
 $('ivSubmit').onclick = async () => {
   const answer = $('ivAnswer').value.trim()
@@ -255,35 +260,39 @@ $('ivSubmit').onclick = async () => {
   $('ivResult').hidden = false
   let effectText = ''
   if (res.verdict === 'pass') {
-    $('ivVerdict').textContent = 'IMPRESSED  ·  ' + res.score + '/100'
+    $('ivVerdict').textContent = 'ACCEPTED!  ·  ' + res.score + '/100'
     $('ivVerdict').style.color = '#63ff9c'
     if (game) {
       game.health = game.maxHealth
       game.power = Math.min(3, game.power + 1)
       game.points += 500
       game.grenades = Math.min(4, game.grenades + 2)
+      game.exitOpen = true
+      audio.play('rescue')
     }
-    effectText = 'Full Confidence  ·  +1 Weapon Power  ·  +500 Score  ·  +2 Paper Weights'
-  } else if (res.verdict === 'partial') {
-    $('ivVerdict').textContent = 'WAITLISTED  ·  ' + res.score + '/100'
-    $('ivVerdict').style.color = '#ffd36b'
-    if (game) {
-      game.health = Math.min(game.maxHealth, game.health + 30)
-      game.points += 200
-      game.restock()
-    }
-    effectText = '+30 Confidence  ·  +200 Score  ·  Ammo Restocked'
+    effectText = 'HELICOPTER INBOUND! Board the evac ring to claim your offer.'
+    $('ivContinue').textContent = 'Board Helicopter'
+    $('ivContinue').hidden = false
+    $('ivSubmit').hidden = true
+    $('ivSkip').hidden = true
+    $('ivContinue').focus()
   } else {
-    $('ivVerdict').textContent = 'RED FLAG  ·  ' + res.score + '/100'
-    $('ivVerdict').style.color = '#ff5b42'
-    if (game) game.health = Math.max(20, game.health - 20)
-    effectText = '-20 Confidence  ·  Try harder in combat'
+    $('ivVerdict').textContent = (res.verdict === 'partial' ? 'NOT CONVINCING ENOUGH  ·  ' : 'REJECTED  ·  ') + res.score + '/100'
+    $('ivVerdict').style.color = res.verdict === 'partial' ? '#ffd36b' : '#ff5b42'
+    effectText = 'You must pass the interview to unlock the rescue helicopter. Try another question!'
+    $('ivSkip').textContent = 'Try Another Question'
+    $('ivSkip').hidden = false
+    $('ivSubmit').hidden = true
+    $('ivContinue').hidden = true
+    $('ivSkip').focus()
   }
   $('ivReply').textContent = res.reply
+  speakHRLine(res.reply, {
+    muted: opts.muted || opts.gain === 0,
+    volume: (opts.gain || 70) / 100,
+    boss: true,
+  })
   $('ivEffect').textContent = effectText
-  $('ivContinue').hidden = false
-  $('ivSubmit').hidden = true
-  $('ivContinue').focus()
 }
 function dialog(id) {
   panel = id

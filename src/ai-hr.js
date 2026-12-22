@@ -138,26 +138,50 @@ async function callDirect(system, user, maxTokens = 70, temperature = 0.9, jsonM
   }
 }
 
+let activeUtter = null
+let speakTimer = 0
+
 export function speakHRLine(text, { muted = false, volume = 0.8, boss = false } = {}) {
   if (muted || volume <= 0 || !text || typeof window === 'undefined' || !('speechSynthesis' in window)) return
   try {
     const synth = window.speechSynthesis
-    synth.cancel()
-    const utter = new SpeechSynthesisUtterance(text)
-    const voices = synth.getVoices() || []
-    const preferred =
-      voices.find(v => /en/i.test(v.lang) && /david|daniel|mark|george|alex|guy|christopher|google uk english male/i.test(v.name)) ||
-      voices.find(v => /en/i.test(v.lang))
-    if (preferred) utter.voice = preferred
-    utter.rate = boss ? 0.92 : 1.02
-    utter.pitch = boss ? 0.68 : 0.80
-    utter.volume = Math.max(0.1, Math.min(1, volume))
-    synth.speak(utter)
+    // Never interrupt an already-playing taunt with a lower-priority one.
+    if (!boss && synth.speaking) return
+    clearTimeout(speakTimer)
+    const startSpeech = () => {
+      try {
+        const utter = new SpeechSynthesisUtterance(text)
+        activeUtter = utter // Prevent Chrome GC from clipping speech mid-sentence
+        const voices = synth.getVoices() || []
+        const preferred =
+          voices.find(v => /en/i.test(v.lang) && /natural|neural|online/i.test(v.name)) ||
+          voices.find(v => /en/i.test(v.lang) && /google|microsoft (guy|david|mark|aria|jenny)/i.test(v.name)) ||
+          voices.find(v => /en/i.test(v.lang))
+        if (preferred) utter.voice = preferred
+        // Keep pitch near 1.0 to avoid Windows SAPI/Edge digital static distortion.
+        utter.rate = boss ? 0.96 : 1.02
+        utter.pitch = boss ? 0.94 : 1.0
+        utter.volume = Math.max(0.1, Math.min(0.85, volume))
+        utter.onend = utter.onerror = () => {
+          if (activeUtter === utter) activeUtter = null
+        }
+        synth.speak(utter)
+      } catch {}
+    }
+    if (synth.speaking || synth.pending) {
+      synth.cancel()
+      // Wait briefly after cancel() so Chrome/Edge flushes its audio buffer cleanly.
+      speakTimer = setTimeout(startSpeech, 120)
+    } else {
+      startSpeech()
+    }
   } catch {}
 }
 
 export function stopHRSpeech() {
   try {
+    clearTimeout(speakTimer)
+    activeUtter = null
     if (typeof window !== 'undefined' && 'speechSynthesis' in window) window.speechSynthesis.cancel()
   } catch {}
 }

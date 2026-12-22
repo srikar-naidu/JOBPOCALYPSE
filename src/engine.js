@@ -356,10 +356,6 @@ export class Game {
     for (let i = 0; i < initial; i++) this.spawn()
     this.audio.play(this.wave % 5 === 0 ? 'boss' : 'wave', 0, 0.76)
     this.fireTaunt(this.wave % 5 === 0 ? 'boss' : 'wave')
-    if (this.wave === 5 && !this.interviewDone && !this.world.range && this.opts.ai !== false) {
-      this.interviewDone = true
-      this.hooks.onInterview?.(this)
-    }
   }
   spawn() {
     let x, z
@@ -668,9 +664,15 @@ export class Game {
         this.audio.play('pickup')
         this.tip('Round Cleared  +200', 2.45)
         this.pickDue = this.wave % 2 === 1 && this.perks.size < Object.keys(perks).length
-        if (this.wave === 5) {
-          this.exitOpen = true
-          this.audio.play('rescue')
+        if (this.wave === 5 && !this.interviewDone) {
+          this.interviewDone = true
+          if (this.hooks.onInterview) {
+            // Helicopter only arrives after the player passes the Final Interview!
+            this.hooks.onInterview(this)
+          } else {
+            this.exitOpen = true
+            this.audio.play('rescue')
+          }
         }
       }
       this.intermission -= dt
