@@ -8,8 +8,7 @@ import { Recoil, nextShotDelay, pelletOffset } from './ballistics.js'
 import { buildWorld } from './outpost.js'
 import { plateHit } from './shooting-gallery.js'
 import { buildHarbor } from './dockyard.js'
-import { buildSector } from './quarantine.js'
-import { buildHQ } from './hq.js'
+import { buildOffice } from './office.js'
 import { Extraction } from './evac-chopper.js'
 import { CombatFX, slamRange } from './shockwave-fx.js'
 import { ShotFX } from './muzzle-fx.js'
@@ -156,11 +155,9 @@ export class Game {
       const world = await (
         arena === 'harbor'
           ? buildHarbor(scene)
-          : arena === 'sector'
-            ? buildSector(scene)
-            : arena === 'hq'
-              ? buildHQ(scene)
-              : buildWorld(scene, arena === 'range')
+          : arena === 'office'
+            ? buildOffice(scene)
+            : buildWorld(scene, arena === 'range')
       )
       if (!world.range) {
         const bounds = { x: 2.45, z: 7.55, w: 1.85, h: 0.96, d: 0.95 }

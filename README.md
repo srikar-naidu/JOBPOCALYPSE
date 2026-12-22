@@ -9,7 +9,7 @@ You are an unemployed job seeker fighting through a dystopian corporate world ov
 ## Quick Start
 
 1. Build or open `index.html` in a WebGL 2–capable browser (Chrome or Edge recommended).
-2. Pick **Alpine Base**, **Stormy Harbor**, or **Quarantine Sector** from the location menu, or jump into the **Target Range** to test weapons.
+2. Pick **Abandoned Office**, **Alpine Base**, or **Stormy Harbor** from the location menu, or jump into the **Target Range** to test weapons.
 3. Click **Enter the Job Market** to deploy.
 
 ---
@@ -99,7 +99,7 @@ All source modules live in [src](./src) and bundle via [build.mjs](./build.mjs):
 
 - **Core & Entry:** [main.js](./src/main.js), [engine.js](./src/engine.js), [checkpoints.js](./src/checkpoints.js), [shell.html](./src/shell.html), [theme.css](./src/theme.css)
 - **Weapons & Combat:** [weapons.js](./src/weapons.js), [viewmodel.js](./src/viewmodel.js), [ballistics.js](./src/ballistics.js), [scope-pip.js](./src/scope-pip.js), [muzzle-fx.js](./src/muzzle-fx.js), [shockwave-fx.js](./src/shockwave-fx.js)
-- **Arenas & Navigation:** [outpost.js](./src/outpost.js), [dockyard.js](./src/dockyard.js), [quarantine.js](./src/quarantine.js), [shooting-gallery.js](./src/shooting-gallery.js), [foliage.js](./src/foliage.js), [colliders.js](./src/colliders.js), [pathfinding.js](./src/pathfinding.js)
+- **Arenas & Navigation:** [outpost.js](./src/outpost.js), [dockyard.js](./src/dockyard.js), [office.js](./src/office.js), [shooting-gallery.js](./src/shooting-gallery.js), [foliage.js](./src/foliage.js), [colliders.js](./src/colliders.js), [pathfinding.js](./src/pathfinding.js)
 - **Entities & Systems:** [infected.js](./src/infected.js), [juggernaut.js](./src/juggernaut.js), [evac-chopper.js](./src/evac-chopper.js), [loot-box.js](./src/loot-box.js), [supply-crate.js](./src/supply-crate.js), [synth-audio.js](./src/synth-audio.js)
 
 ### Build Commands
