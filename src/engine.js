@@ -99,12 +99,13 @@ function selectKind(wave, order) {
 }
 
 export class Game {
-  constructor(audio, opts, input, end, reward) {
+  constructor(audio, opts, input, end, reward, hooks = {}) {
     this.audio = audio
     this.opts = opts
     this.input = input
     this.end = end
     this.reward = reward
+    this.hooks = hooks
     this.recoil = new Recoil()
     this.maps = new Map()
     this.camera = new T.PerspectiveCamera(opts.angle, 1, 0.038, 135)
@@ -249,6 +250,9 @@ export class Game {
     this.escaped = false
     this.rescue = 0
     this.exitOpen = false
+    this.interviewDone = false
+    this.lowHpWarned = false
+    this.tauntCooldown = 0
     this.exitTime = 0
     this.healDelay = 0
     this.saved = false
@@ -351,6 +355,11 @@ export class Game {
     const initial = min(this.waiting, min(4 + Math.floor(this.wave / 2), 6))
     for (let i = 0; i < initial; i++) this.spawn()
     this.audio.play(this.wave % 5 === 0 ? 'boss' : 'wave', 0, 0.76)
+    this.fireTaunt(this.wave % 5 === 0 ? 'boss' : 'wave')
+    if (this.wave === 5 && !this.interviewDone && !this.world.range && this.opts.ai !== false) {
+      this.interviewDone = true
+      this.hooks.onInterview?.(this)
+    }
   }
   spawn() {
     let x, z
@@ -764,6 +773,7 @@ export class Game {
       if (!this.box.claim(this)) return this.tip('Wait — still processing your application')
       this.audio.play('buy')
       this.tip('Acquired  ·  ' + guns[this.gun].name)
+      this.fireTaunt('pickup')
     } else if (this.box.open(this)) {
       this.introducedBox = true
       this.audio.play('boxOpen')
@@ -980,7 +990,12 @@ export class Game {
       this.scoreTimer = 0.92
       set('bonus', (boss ? 'HIRING MANAGER DEFEATED' : head ? 'Headshot  ·  REJECTED' : knife ? 'Melee Strike  ·  REJECTED' : 'APPLICATION REJECTED') + '  +' + reward)
       if (this.kills % 9 === 0) this.drop(e.pos)
-      if (boss) this.boss = null
+      if (boss) {
+        this.boss = null
+        this.fireTaunt('boss_dead')
+      } else if (head && random() < 0.35) {
+        this.fireTaunt('headshot')
+      }
     }
     if (chained) return
     const plasma = bullet && this.gun === 'laptop'
@@ -1539,6 +1554,13 @@ export class Game {
       this[key] = max(0, (this[key] || 0) - dt)
     this.damage = max(0, this.damage - dt * 1.41)
     if (!this.healDelay) this.health = min(this.maxHealth, this.health + dt * 13)
+    if (this.tauntCooldown > 0) this.tauntCooldown = max(0, this.tauntCooldown - dt)
+    if (this.health < this.maxHealth * 0.35 && !this.lowHpWarned && !this.world.range) {
+      this.lowHpWarned = true
+      this.fireTaunt('lowhp')
+    } else if (this.health > this.maxHealth * 0.7) {
+      this.lowHpWarned = false
+    }
     this.move(dt)
     if (this.world.range) this.world.range.update(dt)
     else this.animateHorde(dt)
@@ -1554,6 +1576,20 @@ export class Game {
     this.hud()
     this.render(dt)
     if (this.ending) this.end(this)
+  }
+  fireTaunt(event) {
+    if (!this.opts.ai || this.world?.range || !this.hooks?.onTaunt) return
+    const important = event === 'boss' || event === 'boss_dead'
+    if (!important && this.tauntCooldown > 0) return
+    this.tauntCooldown = 14
+    this.hooks.onTaunt(event, {
+      wave: this.wave,
+      weapon: guns[this.gun]?.name || 'PEN PIERCER',
+      kills: this.kills,
+      heads: this.heads,
+      health: this.health,
+      maxHealth: this.maxHealth,
+    })
   }
   depart(dt) {
     if (!this.exitTime) {

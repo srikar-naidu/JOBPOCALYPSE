@@ -151,6 +151,10 @@
         <i><b id="missionBar"></b></i>
       </div>
       <div id="alert" hidden></div>
+      <div id="hrComm" hidden>
+        <small id="hrTag">HR AI</small>
+        <span id="hrText"></span>
+      </div>
       <div id="score">
         <div>
           <b id="points">0</b>
@@ -268,6 +272,23 @@
           <p id="rewardLead"></p>
           <div id="options"></div>
         </div>
+        <div id="interview" hidden>
+          <div class="hrBadge">
+            <span id="ivSource">LIVE · GROQ AI</span>
+          </div>
+          <p id="ivQuestion">Connecting to the Hiring Manager...</p>
+          <textarea id="ivAnswer" rows="3" maxlength="320" placeholder="Type your answer to survive Round 5..."></textarea>
+          <div id="ivResult" hidden>
+            <strong id="ivVerdict"></strong>
+            <p id="ivReply"></p>
+            <small id="ivEffect"></small>
+          </div>
+          <div class="ivActions">
+            <button id="ivSubmit" class="primary">Submit Answer</button>
+            <button id="ivSkip">Skip Interview</button>
+            <button id="ivContinue" class="primary" hidden>Face the Hiring Manager</button>
+          </div>
+        </div>
         <div id="settings" hidden>
           <label>
             Volume
@@ -307,6 +328,14 @@
           <label>
             Camera Shake
             <input id="shake" type="checkbox" />
+          </label>
+          <label>
+            AI Hiring Manager
+            <input id="aiEnabled" type="checkbox" />
+          </label>
+          <label class="keyField">
+            Groq Key (local test)
+            <input id="groqKey" type="password" autocomplete="off" placeholder="Optional · blank on Vercel" />
           </label>
           <button class="return primary">Back</button>
         </div>

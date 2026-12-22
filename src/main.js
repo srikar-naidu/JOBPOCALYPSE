@@ -1,6 +1,13 @@
 import { Game } from './engine.js'
 import { Sound } from './synth-audio.js'
 import { arenas, checkpoint, readCheckpoint, perks, fa } from './checkpoints.js'
+import {
+  getLocalKey,
+  setLocalKey,
+  generateTaunt,
+  generateInterviewQuestion,
+  judgeInterviewAnswer,
+} from './ai-hr.js'
 
 const $ = id => document.getElementById(id)
 const audio = new Sound()
@@ -24,6 +31,7 @@ const opts = {
   finish: 'graphite',
   optic: 'auto',
   shake: true,
+  ai: true,
   muted: false,
   best: 0,
   arena: 'office',
@@ -55,6 +63,7 @@ const titles = {
   error: 'Unable to Launch',
   maps: 'Select Location',
   rewards: 'Choose a Career Booster',
+  interview: 'FINAL INTERVIEW',
   confirm: 'New Run',
 }
 function refreshMenu() {
@@ -149,11 +158,125 @@ for (const id of ['sensitivity', 'quality', 'gain', 'angle', 'shake']) {
     save()
   }
 }
+$('aiEnabled').checked = opts.ai !== false
+$('aiEnabled').oninput = () => {
+  opts.ai = $('aiEnabled').checked
+  save()
+}
+$('groqKey').value = getLocalKey()
+$('groqKey').oninput = () => setLocalKey($('groqKey').value)
+
+let commTimer = 0
+function showHRComm(line, live = false) {
+  if (!line || state !== 'playing') return
+  $('hrTag').textContent = live ? 'HR AI · LIVE' : 'HR COMMS'
+  $('hrText').textContent = line
+  $('hrComm').hidden = false
+  clearTimeout(commTimer)
+  commTimer = setTimeout(() => {
+    $('hrComm').hidden = true
+  }, 5200)
+}
+async function handleTaunt(event, info) {
+  try {
+    const { line, live } = await generateTaunt(event, info)
+    showHRComm(line, live)
+  } catch {}
+}
+
+let activeQuestion = ''
+function openInterview(g) {
+  if (state !== 'playing') return
+  state = 'interview'
+  release()
+  audio.pause(true)
+  $('hrComm').hidden = true
+  $('ivResult').hidden = true
+  $('ivAnswer').value = ''
+  $('ivAnswer').disabled = false
+  $('ivSubmit').hidden = false
+  $('ivSubmit').disabled = false
+  $('ivSkip').hidden = false
+  $('ivContinue').hidden = true
+  $('ivSource').textContent = 'CONNECTING TO HIRING MANAGER…'
+  $('ivQuestion').textContent = 'Reviewing your resume before the final round…'
+  dialog('interview')
+  const info = {
+    wave: g.wave,
+    kills: g.kills,
+    heads: g.heads,
+    weapon: g.gun,
+  }
+  generateInterviewQuestion(info).then(({ question, live }) => {
+    activeQuestion = question
+    $('ivSource').textContent = live ? 'LIVE · GROQ AI' : 'HR INTERVIEW'
+    $('ivQuestion').textContent = question
+    $('ivAnswer').focus()
+  })
+}
+function closeInterview() {
+  if (state !== 'interview') return
+  state = 'playing'
+  audio.start()
+  dialog('')
+  capture()
+  lastTime = performance.now()
+}
+$('ivSkip').onclick = closeInterview
+$('ivContinue').onclick = closeInterview
+$('ivSubmit').onclick = async () => {
+  const answer = $('ivAnswer').value.trim()
+  if (!answer) {
+    $('ivAnswer').focus()
+    return
+  }
+  $('ivSubmit').disabled = true
+  $('ivAnswer').disabled = true
+  $('ivSkip').hidden = true
+  $('ivSource').textContent = 'EVALUATING ANSWER…'
+  const info = game
+    ? { wave: game.wave, kills: game.kills, heads: game.heads, weapon: game.gun }
+    : {}
+  const res = await judgeInterviewAnswer(activeQuestion, answer, info)
+  $('ivSource').textContent = res.live ? 'LIVE · GROQ AI' : 'HR INTERVIEW'
+  $('ivResult').hidden = false
+  let effectText = ''
+  if (res.verdict === 'pass') {
+    $('ivVerdict').textContent = 'IMPRESSED  ·  ' + res.score + '/100'
+    $('ivVerdict').style.color = '#63ff9c'
+    if (game) {
+      game.health = game.maxHealth
+      game.power = Math.min(3, game.power + 1)
+      game.points += 500
+      game.grenades = Math.min(4, game.grenades + 2)
+    }
+    effectText = 'Full Confidence  ·  +1 Weapon Power  ·  +500 Score  ·  +2 Paper Weights'
+  } else if (res.verdict === 'partial') {
+    $('ivVerdict').textContent = 'WAITLISTED  ·  ' + res.score + '/100'
+    $('ivVerdict').style.color = '#ffd36b'
+    if (game) {
+      game.health = Math.min(game.maxHealth, game.health + 30)
+      game.points += 200
+      game.restock()
+    }
+    effectText = '+30 Confidence  ·  +200 Score  ·  Ammo Restocked'
+  } else {
+    $('ivVerdict').textContent = 'RED FLAG  ·  ' + res.score + '/100'
+    $('ivVerdict').style.color = '#ff5b42'
+    if (game) game.health = Math.max(20, game.health - 20)
+    effectText = '-20 Confidence  ·  Try harder in combat'
+  }
+  $('ivReply').textContent = res.reply
+  $('ivEffect').textContent = effectText
+  $('ivContinue').hidden = false
+  $('ivSubmit').hidden = true
+  $('ivContinue').focus()
+}
 function dialog(id) {
   panel = id
   for (const key in titles) $(key).hidden = key !== id
   $('overlay').hidden = !id
-  $('back').hidden = ['results', 'error', 'rewards'].includes(id)
+  $('back').hidden = ['results', 'error', 'rewards', 'interview'].includes(id)
   $('front').inert = !!id
   $('heading').textContent = titles[id] || ''
   if (id) $(id).querySelector('button,input,select')?.focus({ preventScroll: true })
@@ -161,7 +284,7 @@ function dialog(id) {
   document.querySelector('.panel').scrollTop = 0
 }
 function close() {
-  if (!panel || panel === 'results' || panel === 'rewards') return
+  if (!panel || panel === 'results' || panel === 'rewards' || panel === 'interview') return
   if (panel === 'pause') resume()
   else if (panel === 'error') quit()
   else if (panel === 'confirm') dialog('maps')
@@ -308,7 +431,10 @@ async function start(fresh = false, practice = false) {
     audio.start()
     await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))
     if (!game?.armed) {
-      game = new Game(audio, opts, input, finish, reward)
+      game = new Game(audio, opts, input, finish, reward, {
+        onTaunt: handleTaunt,
+        onInterview: openInterview,
+      })
       await game.prepare()
     }
     await game.selectArena(practice ? 'range' : opts.arena)
@@ -339,6 +465,7 @@ document.addEventListener('visibilitychange', () => {
 window.addEventListener('contextmenu', e => e.preventDefault())
 window.addEventListener('keydown', e => {
   if (e.ctrlKey || e.altKey || e.metaKey) return
+  if (state === 'interview') return
   if (state === 'reward' && /^Digit[123]$/.test(e.code) && !e.repeat) {
     $('options').children[Number(e.code[5]) - 1]?.click()
     return
