@@ -629,7 +629,7 @@ export async function buildHarbor(scene) {
   }
   station(-3.36, 6.22, 0, 'ammo', 'AMMO', '#60f3fd')
   station(4.42, -7.69, 0, 'power', 'POWER', '#ff9441')
-  station(10.74, 2.8, -half, 'shotgun', 'H–8', '#e5b2ff')
+  station(10.74, 2.8, -half, 'nailgun', 'H–8', '#e5b2ff')
   station(-10.22, -6.23, half, 'health', '+ MED +', '#5bffab')
 
   // Colored lane-marker beacons and hazard stripes along the cargo bays.

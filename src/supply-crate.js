@@ -44,61 +44,34 @@ function assembly(parent, material) {
 function preview(parent, material, rim, id) {
   const build = assembly(parent, material)
   const { box, pin } = build
-  const plasma = id === 'plasma',
-    revolver = id === 'revolver'
-  const pistol = plasma || revolver
-  const sniper = id === 'sniper',
-    compact = id === 'smg',
-    heavy = id === 'lmg'
-  const accent = plasma ? 0x58ffff : brass
-  const end = compact ? 0.4 : sniper ? 0.79 : 0.61
-  box(iron, -0.085, -0.056, 0, 0.084, 0.202, 0.088, -0.34)
-  box(shell, 0, 0.044, 0, 0.35, 0.13, 0.107, 0, 0.014)
-  box(steel, 0, 0.11, 0, 0.27, 0.019, 0.085)
-  box(accent, -0.119, -0.153, 0, 0.086, 0.018, 0.09, -0.34)
-  if (!pistol) {
-    box(iron, -0.27, 0.06, 0, 0.22, 0.059, 0.067)
-    box(compact ? steel : shell, -0.39, 0.04, 0, 0.17, compact ? 0.04 : 0.102, 0.081, 0.12)
-    box(iron, -0.483, 0.009, 0, 0.041, 0.155, 0.093, 0.09)
-    const length = compact ? 0.106 : 0.237
-    box(id === 'shotgun' ? 0xae6742 : shell, 0.167 + length / 2, 0.063, 0, length, 0.078, 0.084)
-    pin(iron, (0.18 + end) / 2, 0.091, 0, 0.025, end - 0.18, true)
-    pin(steel, end, 0.091, 0, 0.036, 0.081, true)
-    for (let i = 0; i < (compact ? 3 : 6); i++) box(iron, 0.19 + 0.032 * i, 0.059, 0, 0.015, 0.04, 0.089)
-    if (sniper) {
-      box(iron, -0.039, 0.158, 0, 0.105, 0.061, 0.064)
-      pin(iron, -0.01, 0.205, 0, 0.037, 0.334, true)
-      for (const side of [-1, 1]) pin(steel, -0.01 + 0.166 * side, 0.205, 0, 0.053, 0.069, true)
-    } else if (id !== 'shotgun') box(iron, -0.086, 0.143, 0, 0.081, 0.063, 0.08)
-    if (heavy) {
-      pin(iron, 0.086, -0.086, 0, 0.119, 0.166)
-      pin(brass, 0.086, -0.086, 0, 0.066, 0.171)
-    } else if (id === 'shotgun') pin(iron, 0.359, 0.022, 0, 0.023, 0.432, true)
-    else
-      box(
-        iron,
-        0.095,
-        -0.087,
-        0,
-        compact ? 0.057 : 0.098,
-        sniper ? 0.126 : 0.186,
-        0.074,
-        compact ? -0.1 : 0.24
-      )
-  } else if (plasma) {
-    pin(steel, 0.196, 0.075, 0, 0.081, 0.273, true)
-    for (let i = 0; i < 4; i++) pin(accent, 0.143 + i * 0.049, 0.075, 0, 0.095, 0.021, true)
-    box(accent, -0.109, 0.127, 0, 0.088, 0.035, 0.109)
+  const yellow = 0xe0b222
+  if (id === 'laptop') {
+    // Ruggedized cyber-deck laptop silhouette
+    box(0x4b574e, 0, -0.06, 0, 0.46, 0.055, 0.34)
+    box(0x4b574e, 0, 0.14, -0.14, 0.46, 0.32, 0.045, 0.18)
+    box(0xff8420, 0, 0.14, -0.115, 0.38, 0.24, 0.015, 0.18)
+    box(0xff8420, 0.28, -0.05, 0, 0.16, 0.025, 0.12)
+  } else if (id === 'nailgun') {
+    // Industrial yellow nailgun with glowing drum magazine
+    box(steel, 0, 0.05, 0, 0.48, 0.14, 0.11)
+    box(yellow, 0.12, 0.03, 0, 0.34, 0.11, 0.14)
+    box(yellow, -0.32, 0.04, 0, 0.24, 0.09, 0.09)
+    pin(yellow, 0.1, -0.14, 0, 0.15, 0.12)
+    pin(0xffa818, 0.1, -0.14, 0, 0.11, 0.13)
+    box(iron, -0.1, -0.1, 0, 0.075, 0.18, 0.07, -0.25)
   } else {
-    pin(brass, 0.018, 0.056, 0, 0.085, 0.143, true)
-    pin(steel, 0.196, 0.083, 0, 0.043, 0.245, true)
-    box(iron, 0.27, 0.13, 0, 0.033, 0.033, 0.029)
+    // Compact industrial yellow stapler pistol
+    box(yellow, 0.04, 0.08, 0, 0.36, 0.07, 0.11)
+    box(iron, 0.04, 0, 0, 0.35, 0.09, 0.1)
+    box(iron, 0.22, -0.02, 0, 0.08, 0.24, 0.09)
+    box(iron, -0.08, -0.12, 0, 0.075, 0.16, 0.08, -0.2)
+    box(yellow, 0.04, -0.19, 0, 0.28, 0.03, 0.09)
+    box(iron, 0.12, -0.24, 0, 0.06, 0.15, 0.07, 0.3)
   }
-  for (const side of [-1, 1]) box(accent, -0.075, 0.066, side * 0.054, 0.095, 0.021, 0.009)
   const model = build.finish()
   model.geometry.center()
   model.add(new T.LineSegments(new T.EdgesGeometry(model.geometry, 34), rim))
-  model.scale.setScalar(pistol ? 1.36 : 1)
+  model.scale.setScalar(id === 'laptop' ? 1.15 : id === 'stapler' ? 1.3 : 1.05)
   model.visible = false
   return model
 }

@@ -78,22 +78,44 @@ class Track {
 }
 
 const weapons = {
-  pistol: { length: 0.62, level: 0.63, echo: 0.094 },
-  rifle: { length: 0.7, level: 0.66, echo: 0.066 },
-  shotgun: { length: 0.99, level: 0.72, echo: 0.148 },
-  smg: { length: 0.56, level: 0.59, echo: 0.051 },
-  lmg: { length: 0.81, level: 0.67, echo: 0.086 },
-  sniper: { length: 1.27, level: 0.73, echo: 0.179 },
-  revolver: { length: 0.88, level: 0.69, echo: 0.112 },
-  plasma: { length: 0.61, level: 0.63, echo: 0.078 },
+  pen: { length: 0.45, level: 0.56, echo: 0.045 },
+  stapler: { length: 0.52, level: 0.62, echo: 0.052 },
+  nailgun: { length: 0.64, level: 0.66, echo: 0.072 },
+  laptop: { length: 0.85, level: 0.72, echo: 0.115 },
 }
 
 function shot(ctx, name) {
-  const { length, level, echo } = weapons[name]
+  const { length, level, echo } = weapons[name] || weapons.pen
   const s = new Track(length)
   const pitch = 1 + 0.055 * rand()
-  if (name !== 'plasma') s.metal(0, 1570 * pitch, 0.34)
-  if (name === 'pistol') {
+  if (name === 'pen') {
+    // Crisp pneumatic spring dart thwip + metallic click!
+    s.metal(0, 2600 * pitch, 0.42)
+    s.noise(0.001, 0.045, 2200, 9800, 1.4, 0.0004)
+    s.tone(0.002, 0.065, 880, 260 * pitch, 0.55)
+    s.metal(0.032, 3400 * pitch, 0.30)
+  } else if (name === 'stapler') {
+    // Punchy mechanical ka-CHUNK staple slam!
+    s.metal(0, 1850 * pitch, 0.65)
+    s.noise(0.001, 0.055, 1100, 7400, 1.5, 0.0005)
+    s.tone(0.002, 0.072, 420, 120 * pitch, 0.78)
+    s.metal(0.038, 1240 * pitch, 0.52)
+    s.noise(0.042, 0.05, 500, 3200, 0.65, 0.008)
+  } else if (name === 'nailgun') {
+    // Heavy pneumatic THWACK-hiss nail driver
+    s.pressure(0.001, 0.0007 / pitch, 2.4)
+    s.metal(0, 1480 * pitch, 0.55)
+    s.noise(0.001, 0.085, 650, 9200, 1.6, 0.0003)
+    s.tone(0.002, 0.09, 290, 88 * pitch, 0.95)
+    s.noise(0.015, 0.14, 1800, 6800, 0.52, 0.004)
+    s.metal(0.045, 920 * pitch, 0.42)
+  } else if (name === 'laptop') {
+    // Electronic whir + bright ZAP-WHOOSH optical disk launch
+    s.tone(0.001, 0.18, 420, 1680 * pitch, 0.48)
+    s.tone(0.002, 0.16, 1280, 190 * pitch, 0.68)
+    s.noise(0.004, 0.22, 950, 11500, 1.1, 0.002)
+    s.metal(0.05, 2100 * pitch, 0.38)
+  } else if (name === 'pistol') {
     // Crisp pistol crack followed by the slide cycling back and locking forward.
     s.pressure(0.001, 0.00055 / pitch, 2.4)
     s.pressure(0.005, 0.00125 / pitch, -1.75)

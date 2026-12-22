@@ -918,7 +918,7 @@ export async function buildOffice(scene) {
 
   station(-16.2, -3.2, 'ammo', '#60f3fd')
   station(16.2, -3.2, 'power', '#ff9441')
-  station(-16.2, 11.4, 'shotgun', '#e5b2ff')
+  station(-16.2, 11.4, 'nailgun', '#e5b2ff')
   station(0, -16.8, 'health', '#5bffab')
 
   // ── Merge All Static Batches ──────────────────────────────────────────────

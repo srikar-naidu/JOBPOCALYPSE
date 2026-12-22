@@ -1,4 +1,5 @@
 import { guns } from './weapons.js'
+import { buildOfficeWeapon } from './office-weapons.js'
 import * as T from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
@@ -1319,13 +1320,13 @@ export class Arms {
     this.materials = mats
     this.knife = blade(mats)
     this.scene.add(this.knife)
-    const rifle = { ...mats, metal: finish(grain, false, this.harbor, this.rose) }
-    for (const name of ['rifle', 'pistol', 'shotgun']) {
-      const model = gunModel(name, name === 'rifle' ? rifle : mats)
+    for (const name of ['pen', 'stapler', 'nailgun', 'laptop']) {
+      const model = buildOfficeWeapon(name)
       this.rig.add(model.group)
       this.weapons[name] = model
     }
     this.hand = supportHand(mats)
+    this.hand.visible = false
     this.rig.add(this.hand)
     this.flash = new T.Sprite(
       new T.SpriteMaterial({
@@ -1363,7 +1364,7 @@ export class Arms {
       this.shells.push({ mesh, vel: vec(0, 0, 0), age: 1 })
     }
     this.hulls = [casing(this.scene, mats, true)]
-    this.current = this.weapons.rifle
+    this.current = this.weapons.pen
     this.swayX = this.swayY = 0
     this.sinceShot = 10
     this.kickSide = 1
@@ -1416,9 +1417,7 @@ export class Arms {
     this.kickSide = Math.random() - 0.5
     this.flash.material.rotation = Math.random() * TAU
     this.flashSize = 28 + 17 * Math.random()
-    this.ejectAt = this.current.shotgun ? 0.23 : this.current.pistol ? 0.027 : 0.018
-    if (this.current.name === 'plasma' || this.current.name === 'revolver') this.ejectAt = null
-    if (this.current.name === 'sniper') this.ejectAt = 0.26
+    this.ejectAt = this.current.name === 'pen' || this.current.name === 'laptop' ? null : 0.024
     const cloud = this.puffs.shift()
     this.puffs.push(cloud)
     cloud.age = 0
@@ -1444,7 +1443,7 @@ export class Arms {
 
   update(dt, state) {
     const {
-      weapon = 'rifle',
+      weapon = 'pen',
       ads = 0,
       walk = 0,
       phase = 0,
@@ -1460,7 +1459,7 @@ export class Arms {
       dy = 0,
     } = state
     if (!this.weapons[weapon]) {
-      const model = gunModel(weapon, this.materials)
+      const model = buildOfficeWeapon(weapon)
       this.weapons[weapon] = model
       this.rig.add(model.group)
     }
@@ -1472,7 +1471,7 @@ export class Arms {
       this.sinceShot = 10
     }
     const { group, pistol, shotgun, slide, mag, muzzle, capacity } = gun
-    const scoped = weapon === 'sniper' || (weapon === 'rifle' && state.scoped !== false)
+    const scoped = false
     const sight = scoped ? gun.scope.height : gun.sight.height
     if (gun.scope) {
       gun.scope.optic.visible = scoped
@@ -1505,15 +1504,15 @@ export class Arms {
     const run = sprint * drift
     // Pistol slide snaps back quickly; long guns settle into the shoulder before
     // the shotgun pump cycles and ejects a shell.
-    const heavy = shotgun || weapon === 'sniper' || weapon === 'revolver'
-    const recoilTime = shot * (heavy ? 14 : pistol ? 21 : 30)
+    const heavy = shotgun || weapon === 'laptop' || weapon === 'nailgun'
+    const recoilTime = shot * (heavy ? 16 : pistol ? 22 : 28)
     const recoil =
-      (heavy ? 1.53 : pistol ? 1.27 : weapon === 'smg' ? 0.78 : 1) *
+      (weapon === 'laptop' ? 1.55 : weapon === 'nailgun' ? 1.15 : weapon === 'pen' ? 1.18 : 0.85) *
       (0.32 * kick + 0.68 * Math.exp(-recoilTime) * (cos(2 * recoilTime) + 0.77 * sin(2 * recoilTime)))
-    const pump = shotgun ? ease(shot, 0.12, 0.25) * (1 - ease(shot, 0.26, 0.45)) : 0
+    const pump = 0
     if (group.carrier) {
-      const stroke = ease(shot, 0, 0.025) * (1 - ease(shot, 0.028, 0.075))
-      group.carrier.position.z = shotgun || weapon === 'sniper' ? 4.1 * pump : 4.48 * stroke
+      const stroke = ease(shot, 0, 0.025) * (1 - ease(shot, 0.028, 0.085))
+      group.carrier.position.z = weapon === 'laptop' ? -3.2 * stroke : 3.2 * stroke
     }
     const breathe = drift * sin(time * 2.26) * 0.12
     const swaySide = this.kickSide * recoil
@@ -1590,7 +1589,7 @@ export class Arms {
       this.knife.position.set(mix(22, -16, sweep) * narrow, -46 + 39 * lift, -29 - jab * 12)
       this.knife.rotation.set(-0.54 + 0.53 * sweep, -0.3, 0.09 + sweep * 1.55, 'YXZ')
     }
-    this.dot.visible = !scoped && !group.wheel && weapon !== 'pistol' && aim > 0.59
+    this.dot.visible = aim > 0.59 && weapon === 'nailgun'
     this.dot.material.opacity = ease(aim, 0.59, 0.78)
     const drop = remove * (pistol ? 16 : 21)
     if (group.wheel) {
@@ -1612,7 +1611,7 @@ export class Arms {
       mix(pistol ? -3.59 : shotgun ? -3.15 : 0, (pistol ? -11.61 : -9.75) - drop, grab) -
         sin(PI * grab) * 4.7,
       mix(
-        pistol ? 1.52 : shotgun ? -31.53 + 6.94 * pump : weapon === 'smg' ? -20.8 : -28.92,
+        pistol ? 1.52 : weapon === 'laptop' ? -18.5 : -24.0,
         mag ? mag.position.z : -1.43,
         grab
       )
@@ -1625,9 +1624,9 @@ export class Arms {
     if (inspect > 0) this.inspect(inspect, portrait)
     this.hand.secondHand.rotation.z = (-(20 + Math.floor(time)) * TAU) / 60
     if (this.ejectAt !== null && shot >= this.ejectAt) this.eject()
-    const flash = 1 - ease(shot, 0.007, shotgun ? 0.082 : pistol ? 0.054 : 0.061)
-    this.flash.material.color.setHex(weapon === 'plasma' ? 0x1bffff : 0xffffff)
-    this.blast.color.setHex(weapon === 'plasma' ? cyan : 0xff8e32)
+    const flash = 1 - ease(shot, 0.007, weapon === 'laptop' ? 0.09 : weapon === 'pen' ? 0.045 : 0.062)
+    this.flash.material.color.setHex(weapon === 'laptop' ? 0xff8a22 : weapon === 'pen' ? 0xffe478 : 0xffcc44)
+    this.blast.color.setHex(weapon === 'laptop' ? 0xff7014 : 0xffa832)
     this.flash.visible = flash > 0
     this.flash.position.set(0, 0.14, muzzle - 2.63)
     this.flash.scale.setScalar(

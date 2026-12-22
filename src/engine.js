@@ -27,7 +27,7 @@ const set = (id, v) => {
 }
 const shops = {
   ammo: ['Restock Ammo', 350],
-  shotgun: ['Acquire Shotgun', 1050],
+  nailgun: ['Acquire Nailgun', 1050],
   health: ['Boost Confidence to 150', 1200],
   power: ['Upgrade Firepower', 1600],
 }
@@ -133,16 +133,24 @@ export class Game {
       polygonOffset: true,
       polygonOffsetFactor: -3,
     })
-    this.grenade = new T.Mesh(
-      new T.SphereGeometry(0.094, 12, 9),
-      new T.MeshStandardMaterial({ color: 0x344433 })
+    // Heavy faceted cast-iron & brass corporate desk Paper Weight (grenade)
+    this.grenade = new T.Group()
+    const pwBase = new T.Mesh(
+      new T.CylinderGeometry(0.088, 0.118, 0.095, 8),
+      new T.MeshStandardMaterial({ color: 0x26292d, roughness: 0.42, metalness: 0.78 })
     )
-    this.grenade.add(
-      new T.Mesh(
-        new T.CylinderGeometry(0.098, 0.098, 0.044, 12),
-        new T.MeshBasicMaterial({ color: 0xff9f14 })
-      )
+    const pwBand = new T.Mesh(
+      new T.CylinderGeometry(0.098, 0.104, 0.026, 8),
+      new T.MeshStandardMaterial({ color: 0xd4a442, roughness: 0.28, metalness: 0.85 })
     )
+    pwBand.position.y = 0.032
+    const pwDome = new T.Mesh(
+      new T.OctahedronGeometry(0.072, 1),
+      new T.MeshStandardMaterial({ color: 0xff6e18, emissive: 0xff4c08, emissiveIntensity: 0.65, roughness: 0.25, metalness: 0.3 })
+    )
+    pwDome.position.y = 0.08
+    pwDome.scale.set(1, 0.72, 1)
+    this.grenade.add(pwBase, pwBand, pwDome)
     this.flash = new T.Sprite(new T.SpriteMaterial({ blending: T.AdditiveBlending, depthWrite: false }))
     this.blast = new T.PointLight(0xff731c, 0, 10, 1.5)
     this.bonuses = new T.BoxGeometry(0.47, 0.35, 0.32)
@@ -261,7 +269,7 @@ export class Game {
       inspect: 0,
       kick: 0,
       ads: 0,
-      gun: 'pistol',
+      gun: 'pen',
       switchTo: null,
       reload: 0,
       swapping: 0,
@@ -277,7 +285,7 @@ export class Game {
       grounded: true,
     })
     this.inventory = {}
-    this.equip('pistol')
+    this.equip('pen')
     this.burst.intensity = 0
     if (saved) {
       for (const field of ['maxHealth', 'points', 'kills', 'heads', 'power', 'gun', 'grenades', 'usedRevive'])
@@ -300,7 +308,7 @@ export class Game {
       this.count = this.rangeHits = this.rangeShots = 0
       this.inventory = {}
       for (const id of Object.keys(guns)) this.equip(id)
-      this.gun = 'rifle'
+      this.gun = 'nailgun'
       set(
         'rangeKeys',
         this.input.touch ? 'Inspect weapon with Inspect' : 'Inspect  [ F ]    ·    Switch  [ Q ]'
@@ -719,9 +727,9 @@ export class Game {
     for (const id in this.inventory) this.inventory[id].stock = guns[id].reserve
   }
   offer(id) {
-    if (id === 'shotgun' && this.box.weapon) return ['Check the Supply Crate first', 0]
+    if (id === 'nailgun' && this.box.weapon) return ['Check the Supply Crate first', 0]
     if (
-      (id === 'shotgun' && this.inventory.shotgun) ||
+      (id === 'nailgun' && this.inventory.nailgun) ||
       (id === 'health' && this.maxHealth === 150) ||
       (id === 'power' && this.power === 3)
     )
@@ -732,8 +740,8 @@ export class Game {
     )
       return ['Ammo Full', 0]
     if (id === 'power') return [shops.power[0], shops.power[1] + this.power * 600]
-    if (id === 'shotgun' && Object.keys(this.inventory).length >= 2)
-      return ['Shotgun (replaces ' + guns[this.gun].name + ')', shops.shotgun[1]]
+    if (id === 'nailgun' && Object.keys(this.inventory).length >= 2)
+      return ['Nailgun (replaces ' + guns[this.gun].name + ')', shops.nailgun[1]]
     return shops[id]
   }
   useBox() {
@@ -761,7 +769,7 @@ export class Game {
       this.audio.play('fail')
       return
     }
-    if (id === 'shotgun' && !takeWeapon(this, id)) return this.tip('Wait — still processing')
+    if (id === 'nailgun' && !takeWeapon(this, id)) return this.tip('Wait — still processing')
     this.points -= cost
     if (id === 'ammo') this.restock()
     if (id === 'health') this.maxHealth = this.health = 150
@@ -824,15 +832,14 @@ export class Game {
     this.switchTo = id
   }
   get scoped() {
-    if (this.gun === 'sniper') return true
-    if (this.gun !== 'rifle') return false
+    return false
     if (this.opts.optic === 'reflex') return false
     return this.opts.optic === 'scope' || this.opts.finish !== 'rose'
   }
   move(dt) {
     const i = this.input,
       k = i.keys
-    const zoom = this.gun === 'sniper' ? 0.78 : this.scoped ? 0.61 : 0.37
+    const zoom = this.gun === 'laptop' ? 0.25 : this.gun === 'pen' ? 0.42 : 0.34
     const speed = this.opts.sensitivity * 0.000022 * (1 - this.ads * zoom)
     this.yaw -= speed * i.dx
     this.pitch = clamp(this.pitch - speed * i.dy, -1.43, 1.43)
@@ -900,7 +907,7 @@ export class Game {
           this.recoil.side * 0.8),
       'YXZ'
     )
-    const focus = this.gun === 'sniper' ? 31 : this.scoped ? 14 : 22
+    const focus = 22
     c.fov = this.opts.angle + this.sprint * 6 - this.ads * focus + shake * this.recoil.lift * 22
     c.updateProjectionMatrix()
     c.updateMatrixWorld()
@@ -960,7 +967,7 @@ export class Game {
       set('bonus', (boss ? 'HIRING MANAGER DEFEATED' : head ? 'Headshot  ·  REJECTED' : knife ? 'Melee Strike  ·  REJECTED' : 'APPLICATION REJECTED') + '  +' + reward)
       if (this.kills % 9 === 0) this.drop(e.pos)
     }
-    const plasma = bullet && this.gun === 'plasma'
+    const plasma = bullet && this.gun === 'laptop'
     const surge = bullet && this.perks.has('surge') && ++this.arcHits % 4 === 0
     if (plasma || surge) {
       const nearby = this.enemies
@@ -1061,7 +1068,7 @@ export class Game {
   spread(spec) {
     return (
       spec.spread *
-      (1 - (this.gun === 'shotgun' ? 0.23 : this.gun === 'sniper' ? 0.99 : 0.89) * this.ads) *
+      (1 - (this.gun === 'laptop' ? 0.45 : 0.89) * this.ads) *
       (1 + this.walk * 0.53 + this.kick * 0.83)
     )
   }
@@ -1097,7 +1104,7 @@ export class Game {
     }
     const ray = new T.Ray(origin),
       at = vec()
-    const pelletCount = this.gun === 'shotgun' ? 9 : 1
+    const pelletCount = this.gun === 'laptop' ? 3 : 1
     const rotation = random() * 2 * PI
     let connected = false,
       critical = false
@@ -1154,12 +1161,12 @@ export class Game {
     this.kick = 1
     this.arms.fire()
     this.audio.play(this.gun)
-    this.burst.color.setHex(this.gun === 'plasma' ? 0x4efcff : 0xff9944)
+    this.burst.color.setHex(this.gun === 'laptop' ? 0xff7a18 : this.gun === 'pen' ? 0xffe478 : 0xffaa33)
     // Play only one hit confirmation sound per trigger pull, even with multi-pellet hits.
     if (connected) this.audio.play(this.world.range ? 'plate' : critical ? 'critical' : 'hit')
     if (this.inventory[this.gun].rounds === Math.floor(spec.mag / 4)) this.audio.play('lowAmmo')
     this.burst.intensity =
-      (this.gun === 'shotgun' ? 23 : this.gun === 'pistol' ? 8 : 13) * (this.opts.shake ? 1 : 0.55)
+      (this.gun === 'laptop' ? 21 : this.gun === 'pen' ? 8 : 12) * (this.opts.shake ? 1 : 0.55)
   }
   weapons(dt) {
     if (this.inspect) {
@@ -1490,7 +1497,7 @@ export class Game {
         .setLength(0.9)
         .add(this.camera.position)
       if (this.tracer) {
-        this.impacts.trace(this.burst.position, this.tracer, this.gun === 'plasma')
+        this.impacts.trace(this.burst.position, this.tracer, this.gun === 'laptop')
         this.tracer = null
       }
     }

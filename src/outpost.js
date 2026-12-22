@@ -496,7 +496,7 @@ export async function buildWorld(scene, training = false) {
     }
     station(-3.9, 6.45, 0.0, 'ammo', 'AMMO', '#60f3fd')
     station(2.15, -7, 0, 'power', 'POWER', '#ff9441')
-    station(10.98, -4.76, half, 'shotgun', 'H–8', '#e5b2ff')
+    station(10.98, -4.76, half, 'nailgun', 'H–8', '#e5b2ff')
     station(-10.35, -7.2, half, 'health', '+ MED +', '#5bffab')
     function burn(x, z) {
       block(x, z, 0.81, 0.81, 1.12)
