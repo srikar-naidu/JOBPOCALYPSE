@@ -1,0 +1,21 @@
+These character meshes and their base color and normal textures were adapted
+from three Mint assets released under the Creative Commons CC0 1.0 Universal
+public domain dedication.
+
+drifter.glb    Realistic Zombie Man
+https://mint.gg/free-3d-models/realistic-zombie-man
+
+foreman.glb    Zombie Office Worker
+https://mint.gg/free-3d-models/zombie-office-worker
+
+specter.glb    Zombie Woman Character
+https://mint.gg/free-3d-models/zombie-woman-character
+
+License and legal code
+https://creativecommons.org/publicdomain/zero/1.0/
+https://creativecommons.org/publicdomain/zero/1.0/legalcode
+
+The in-game versions have custom skeletons, skinning, jaw and socket
+attachments, recentered geometry and optimized buffers. The display stand
+was removed from the office worker. Animation and surface effects are
+implemented in the game engine.
