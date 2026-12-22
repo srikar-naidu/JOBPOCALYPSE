@@ -1322,6 +1322,7 @@ export class Arms {
     this.scene.add(this.knife)
     for (const name of ['pen', 'stapler', 'nailgun', 'laptop']) {
       const model = buildOfficeWeapon(name)
+      model.group.visible = name === 'pen'
       this.rig.add(model.group)
       this.weapons[name] = model
     }
@@ -1477,6 +1478,7 @@ export class Arms {
       gun.scope.optic.visible = scoped
       if (gun.sight) gun.sight.optic.visible = !scoped
     }
+    for (const [id, m] of Object.entries(this.weapons)) m.group.visible = id === weapon
     group.visible = true
     gun.display?.(ammo, capacity)
     const shot = this.sinceShot
