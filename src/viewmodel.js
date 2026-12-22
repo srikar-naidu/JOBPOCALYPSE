@@ -1596,7 +1596,7 @@ export class Arms {
       const out = ease(reload, 0.15, 0.33) * (1 - ease(reload, 0.73, 0.89))
       group.wheel.position.set(-6.9 * out, -0.75 - out, -1.43 + out * 1.4)
       group.wheel.rotation.z = ((ammo - (1 - ease(shot, 0, 0.075))) * PI) / 3 + TAU * ease(reload, 0.34, 0.7)
-    } else {
+    } else if (mag) {
       mag.position.set(
         -remove * 1.59,
         (pistol ? -5.45 : -3.71) - drop,
