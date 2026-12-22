@@ -113,7 +113,7 @@ uniform vec3 impact;
   float lum = dot(diffuseColor.rgb, vec3(.23, .63, .14));
 
   // Suit fabric: tint the baked base toward the suit colour.
-  vec3 c = mix(diffuseColor.rgb, suitRGB * (.55 + lum * .9), .82);
+  vec3 c = mix(diffuseColor.rgb, suitRGB * (.55 + lum * .9), .92);
 
   // Shirt area override.
   c = mix(c, shirtRGB * (.88 + coarse * .18), shirt * (1.0 - tie));
@@ -333,19 +333,20 @@ export function prepareUndead() {
 }
 
 // ─── Corporate colour palettes ────────────────────────────────────────────────
-// Five variations so employees don't look like clones.
+// Five vivid variations so employees are clearly distinguishable on screen.
 // Each entry: [ suitRGB, shirtRGB, tieRGB ]   (values 0–1)
+// Suit values boosted so the tint pushes through the baked GLB texture clearly.
 const PALETTES = [
-  [[0.11, 0.17, 0.26], [0.90, 0.90, 0.88], [0.52, 0.11, 0.08]], // navy suit, cream shirt, red tie
-  [[0.14, 0.14, 0.14], [0.88, 0.88, 0.86], [0.48, 0.09, 0.07]], // charcoal, white shirt, crimson tie
-  [[0.12, 0.19, 0.12], [0.86, 0.87, 0.82], [0.08, 0.22, 0.12]], // dark green, pale shirt, forest tie
-  [[0.19, 0.13, 0.08], [0.90, 0.89, 0.85], [0.06, 0.12, 0.26]], // dark brown, off-white, navy tie
-  [[0.10, 0.10, 0.18], [0.92, 0.91, 0.87], [0.68, 0.52, 0.04]], // midnight, ivory, gold tie
+  [[0.08, 0.22, 0.46], [0.95, 0.95, 0.92], [0.75, 0.10, 0.08]], // bright navy, white shirt, red tie
+  [[0.55, 0.14, 0.12], [0.94, 0.94, 0.92], [0.08, 0.14, 0.38]], // deep crimson suit, navy tie
+  [[0.08, 0.38, 0.18], [0.92, 0.94, 0.88], [0.70, 0.55, 0.04]], // forest green, gold tie
+  [[0.44, 0.32, 0.06], [0.93, 0.92, 0.88], [0.08, 0.20, 0.44]], // mustard/ochre, navy tie
+  [[0.18, 0.08, 0.42], [0.94, 0.94, 0.90], [0.72, 0.08, 0.08]], // deep purple, red tie
 ]
-// HR manager: dark charcoal with glowing ID badge
-const HR_PALETTE  = [[0.09, 0.09, 0.10], [0.88, 0.88, 0.86], [0.62, 0.04, 0.04]]
-// Boss base under the Warden armour
-const BOSS_PALETTE = [[0.06, 0.06, 0.07], [0.82, 0.82, 0.80], [0.68, 0.52, 0.04]]
+// HR manager: dark charcoal with glowing ID badge — authority figure
+const HR_PALETTE  = [[0.10, 0.10, 0.11], [0.92, 0.92, 0.90], [0.68, 0.04, 0.04]]
+// Boss base under the Warden armour — near-black power suit
+const BOSS_PALETTE = [[0.07, 0.07, 0.08], [0.88, 0.88, 0.85], [0.72, 0.56, 0.04]]
 
 // ─── Shared humanoid animation logic ─────────────────────────────────────────
 function buildHumanoidAnim({ root, get, hip, spine, neck, jaw, eyes, mat, seed, mirror,
