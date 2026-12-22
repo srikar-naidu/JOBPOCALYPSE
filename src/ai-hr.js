@@ -138,6 +138,30 @@ async function callDirect(system, user, maxTokens = 70, temperature = 0.9, jsonM
   }
 }
 
+export function speakHRLine(text, { muted = false, volume = 0.8, boss = false } = {}) {
+  if (muted || volume <= 0 || !text || typeof window === 'undefined' || !('speechSynthesis' in window)) return
+  try {
+    const synth = window.speechSynthesis
+    synth.cancel()
+    const utter = new SpeechSynthesisUtterance(text)
+    const voices = synth.getVoices() || []
+    const preferred =
+      voices.find(v => /en/i.test(v.lang) && /david|daniel|mark|george|alex|guy|christopher|google uk english male/i.test(v.name)) ||
+      voices.find(v => /en/i.test(v.lang))
+    if (preferred) utter.voice = preferred
+    utter.rate = boss ? 0.92 : 1.02
+    utter.pitch = boss ? 0.68 : 0.80
+    utter.volume = Math.max(0.1, Math.min(1, volume))
+    synth.speak(utter)
+  } catch {}
+}
+
+export function stopHRSpeech() {
+  try {
+    if (typeof window !== 'undefined' && 'speechSynthesis' in window) window.speechSynthesis.cancel()
+  } catch {}
+}
+
 export async function generateTaunt(event, info = {}) {
   const context = `Event: ${event}. Round: ${info.wave || 1}. Weapon: ${info.weapon || 'PEN PIERCER'}. Kills: ${info.kills || 0}. Headshots: ${info.heads || 0}. Health: ${Math.round(info.health || 100)}/${info.maxHealth || 100}.`
   const viaProxy = await callBackend({ mode: 'taunt', context })

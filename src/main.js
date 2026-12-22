@@ -7,6 +7,8 @@ import {
   generateTaunt,
   generateInterviewQuestion,
   judgeInterviewAnswer,
+  speakHRLine,
+  stopHRSpeech,
 } from './ai-hr.js'
 
 const $ = id => document.getElementById(id)
@@ -167,20 +169,25 @@ $('groqKey').value = getLocalKey()
 $('groqKey').oninput = () => setLocalKey($('groqKey').value)
 
 let commTimer = 0
-function showHRComm(line, live = false) {
+function showHRComm(line, live = false, boss = false) {
   if (!line || state !== 'playing') return
   $('hrTag').textContent = live ? 'HR AI · LIVE' : 'HR COMMS'
   $('hrText').textContent = line
   $('hrComm').hidden = false
+  speakHRLine(line, {
+    muted: opts.muted || opts.gain === 0,
+    volume: (opts.gain || 70) / 100,
+    boss,
+  })
   clearTimeout(commTimer)
   commTimer = setTimeout(() => {
     $('hrComm').hidden = true
-  }, 5200)
+  }, 5600)
 }
 async function handleTaunt(event, info) {
   try {
     const { line, live } = await generateTaunt(event, info)
-    showHRComm(line, live)
+    showHRComm(line, live, event === 'boss' || event === 'boss_dead')
   } catch {}
 }
 
@@ -211,11 +218,17 @@ function openInterview(g) {
     activeQuestion = question
     $('ivSource').textContent = live ? 'LIVE · GROQ AI' : 'HR INTERVIEW'
     $('ivQuestion').textContent = question
+    speakHRLine(question, {
+      muted: opts.muted || opts.gain === 0,
+      volume: (opts.gain || 70) / 100,
+      boss: true,
+    })
     $('ivAnswer').focus()
   })
 }
 function closeInterview() {
   if (state !== 'interview') return
+  stopHRSpeech()
   state = 'playing'
   audio.start()
   dialog('')
