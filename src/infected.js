@@ -260,23 +260,30 @@ function getDocumentTexture(index) {
   return paperTex[index % paperTex.length]
 }
 
+let sharedAppMats = null
+let sharedAppEdgeGeo = null
+let sharedAppEdgeMat = null
 function createApplication(index) {
   const root = new THREE.Group()
   const seed = (index * 1.713) % tau
-  const geo = new THREE.PlaneGeometry(0.56, 0.72, 4, 4)
+  if (!sharedAppMats) {
+    sharedAppMats = [0, 1, 2].map(i => new THREE.MeshStandardMaterial({
+      map: getDocumentTexture(i), side: THREE.DoubleSide,
+      roughness: 0.88, metalness: 0,
+      emissive: new THREE.Color(0x200000), emissiveIntensity: 0.12,
+    }))
+    sharedAppEdgeGeo = new THREE.EdgesGeometry(new THREE.PlaneGeometry(0.56, 0.72))
+    sharedAppEdgeMat = new THREE.LineBasicMaterial({ color: 0xcc1414 })
+  }
+  const geo = new THREE.PlaneGeometry(0.56, 0.72, 2, 2)
   const pos = geo.attributes.position
   for (let i = 0; i < pos.count; i++) {
     pos.setZ(i, Math.sin(pos.getX(i) * 3.1 + seed) * 0.045 + Math.sin(pos.getY(i) * 2.4 + seed * 0.7) * 0.03)
   }
   pos.needsUpdate = true; geo.computeVertexNormals()
-  const mat = new THREE.MeshStandardMaterial({
-    map: getDocumentTexture(index), side: THREE.DoubleSide,
-    roughness: 0.88, metalness: 0,
-    emissive: new THREE.Color(0x200000), emissiveIntensity: 0.12,
-  })
-  const sheet = new THREE.Mesh(geo, mat); sheet.castShadow = true
-  const edgeMat = new THREE.LineBasicMaterial({ color: 0xcc1414 })
-  const edges = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.PlaneGeometry(0.56, 0.72)), edgeMat)
+  const sheet = new THREE.Mesh(geo, sharedAppMats[index % sharedAppMats.length])
+  sheet.castShadow = false
+  const edges = new THREE.LineSegments(sharedAppEdgeGeo, sharedAppEdgeMat)
   edges.position.z = 0.001
   root.add(sheet, edges)
   root.rotation.x = PI * 0.18
