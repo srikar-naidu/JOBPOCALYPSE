@@ -62,6 +62,7 @@ function refreshMenu() {
   $('start').querySelector('span').textContent = saved ? 'Continue Round ' + fa(saved.wave) : 'Enter the Job Market'
   $('mapSelect').querySelector('span').textContent = arenas[opts.arena]
   $('fresh').hidden = !saved
+  $('freshMenu').hidden = !saved
   for (const button of document.querySelectorAll('[data-arena]')) {
     const arena = button.dataset.arena,
       run = readCheckpoint(arena)
@@ -90,6 +91,7 @@ for (const button of document.querySelectorAll('[data-arena]'))
     dialog('')
   }
 $('fresh').onclick = () => dialog('confirm')
+$('freshMenu').onclick = () => dialog('confirm')
 $('practice').onclick = () => start(false, true)
 $('newRun').onclick = () => start(true)
 const view = $('view')
