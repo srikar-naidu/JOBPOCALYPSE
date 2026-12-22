@@ -443,11 +443,12 @@ export async function buildOffice(scene) {
   }
 
   function batch(geo, color, mat = matWall, shootable = true) {
-    const g = geo.index ? geo.toNonIndexed() : geo
-    g.applyMatrix4(transform)
+    geo.applyMatrix4(transform)
     if (shootable && mat !== matEmissive && mat !== matGlass && mat !== matFrosted) {
-      surfaces.add(g, mat === matMetal || mat === matPlastic ? 'metal' : 'stone')
+      surfaces.add(geo, mat === matMetal || mat === matPlastic ? 'metal' : 'stone')
     }
+    const g = geo.index ? geo.toNonIndexed() : geo
+    if (g !== geo) geo.dispose()
     const n = g.attributes.position.count
     const arr = new Float32Array(3 * n)
     const col = new T.Color(color)
