@@ -10,8 +10,8 @@ const KEY_STORAGE = 'jobpocalypse-groq-key'
 const GROQ_URL = 'https://api.groq.com/openai/v1/chat/completions'
 const MODEL = 'llama-3.1-8b-instant'
 
-const SYSTEM_TAUNT = `You are the unhinged, sarcastic AI Hiring Manager inside JOBPOCALYPSE, an office survival FPS.
-Output ONLY a single short punchy trash-talk line (max 15 words, no quotes, no hashtags, no emojis).`
+const SYSTEM_TAUNT = `You are the ruthless, brutally sarcastic AI Hiring Manager inside JOBPOCALYPSE, a chaotic office survival FPS where desperate job applicants battle giant flying rejection letters, coworkers, HR managers, and the Hiring Manager boss.
+Output ONLY a single savage, devastatingly funny corporate-roast trash-talk line (max 16 words, no quotes, no hashtags, no emojis). Mock their GPA, empty LinkedIn, aim, health, unpaid-intern vibes, resume gaps, or weapon choice mercilessly.`
 
 const SYSTEM_QUESTION = `You are the sarcastic AI Hiring Manager conducting the Final Interview in JOBPOCALYPSE.
 Ask ONE sharp, funny, tough corporate interview question (max 22 words, no quotes, no preamble).`
@@ -21,33 +21,34 @@ Respond ONLY with valid JSON: {"verdict":"pass"|"partial"|"fail","score":0-100,"
 
 const FALLBACK_TAUNTS = {
   wave: [
-    'We reviewed your application. It is currently attacking you.',
-    'Another hiring round? Your calendar is looking dangerously empty.',
-    'Per my last email, please stop surviving.',
-    'HR scheduled a mandatory surprise ambush. Attendance is required.',
+    'We reviewed your application and immediately laughed in the conference room.',
+    'Another hiring round? Even your unpaid internship just blocked your number.',
+    'Per my last email, please stop embarrassing yourself and log off.',
+    'We are going with a candidate who actually survives entry-level roles.',
+    'Your resume has more gaps than your defensive strategy.',
   ],
   headshot: [
-    'Nice headshot — still lacks five years of entry-level experience.',
-    'Impressive accuracy. We are still going with an internal candidate.',
-    'Sharp aim, zero culture fit.',
+    'Cute headshot. Still rejected for lacking twelve years of entry-level experience.',
+    'Sharp aim, tragic LinkedIn profile. Do not follow up.',
+    'Impressive shot — still going with the CEO nephew instead.',
   ],
   lowhp: [
-    'Your confidence looks just like your Q3 performance review.',
-    'One more hit and we are archiving your resume permanently.',
-    'That health bar is giving unpaid intern energy.',
+    'Your health bar is collapsing faster than your career prospects.',
+    'One more hit and we archive your resume straight into the shredder.',
+    'Pathetic stamina. You would never survive a 9-to-5 with us.',
   ],
   pickup: [
-    'Expense report denied. Use office supplies responsibly.',
-    'Bold weapon choice for someone on a probationary period.',
-    'Hope that gadget comes with synergy.',
+    'Stealing office supplies already? Classic probationary-period desperation.',
+    'Bold weapon choice for someone begging for minimum wage.',
+    'Expense report denied. That gadget costs more than your signing bonus.',
   ],
   boss: [
-    'Final Interview starts now. Smile, you are about to be rejected.',
-    'Welcome to the boardroom. Nobody leaves with an offer.',
+    'Final Interview starts now. Smile — I am rejecting you in person.',
+    'Welcome to my office. Your confidence ends on this carpet.',
   ],
   boss_dead: [
-    'Fine. Get to the evac ring before legal notices.',
-    'You defeated the Hiring Manager. HR is escalating immediately.',
+    'Fine, you beat me. Pass my interview or you never leave this building.',
+    'Cute tantrum. Now convince me why you deserve that helicopter.',
   ],
 }
 
@@ -161,7 +162,8 @@ export function speakHRLine(text, { muted = false, volume = 0.8, boss = false } 
         // Keep pitch near 1.0 to avoid Windows SAPI/Edge digital static distortion.
         utter.rate = boss ? 0.96 : 1.02
         utter.pitch = boss ? 0.94 : 1.0
-        utter.volume = Math.max(0.1, Math.min(0.85, volume))
+        // Full clear volume so HR/boss mocking cuts cleanly through gunfire.
+        utter.volume = Math.max(0.2, Math.min(1.0, volume * 1.35))
         utter.onend = utter.onerror = () => {
           if (activeUtter === utter) activeUtter = null
         }
