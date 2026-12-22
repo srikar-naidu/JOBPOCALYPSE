@@ -312,7 +312,6 @@ function createApplication(index) {
       root.rotation.x = PI * 0.18 + lunge * 0.6
     }
     if (dead > 0 && shot?.lethal) root.rotation.y += dt * (5 - dead * 4)
-    mat.emissiveIntensity = 0.12 + hit * 0.5
   }
   update(0, 0)
   return { root, head, update, react }

@@ -487,10 +487,10 @@ function atmosphere(dt) {
   }
 }
 function frame(now) {
+  requestAnimationFrame(frame)
   const dt = Math.max(0, Math.min(0.083, (now - lastTime) / 1000))
   lastTime = now
   if (state === 'playing') game.tick(dt)
   else if (state === 'menu' && !reducedMotion && !panel) atmosphere(dt)
-  requestAnimationFrame(frame)
 }
 requestAnimationFrame(frame)
