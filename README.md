@@ -10,7 +10,7 @@
 ## Quick Start
 
 1. Play live at [jobpocalypse.live](https://jobpocalypse.live), or build locally and open `index.html` in Chrome or Edge (WebGL 2 required).
-2. Pick **Abandoned Office**, **Alpine Base**, or **Stormy Harbor** from the location menu — or jump into the **Target Range (Resume Accuracy Drill)** to test all 4 weapons.
+2. Pick **Abandoned Office**, **Hiring Freeze**, or **Night Shift** from the location menu — or jump into the **Target Range (Resume Accuracy Drill)** to test all 4 weapons.
 3. Click **Enter the Job Market** (or **Continue Round X** / **Start Fresh** if you have a saved run).
 
 ---
