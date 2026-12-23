@@ -929,9 +929,9 @@ export async function buildOffice(scene) {
     [0, -14.8],
   ]
 
-  // Wave-1 spawns visible straight down the foggy central aisle!
+  // Wave-1 spawns pushed back around the center perimeter so the player at (0, 0) has breathing room!
   const starts = [
-    [0, -10.5], [-3.2, -11.8], [3.2, -11.8], [-3.0, -4.8], [3.4, -4.8],
+    [0, -11.5], [-4.5, -12.0], [4.5, -12.0], [-11.0, -1.8], [11.0, -1.8],
   ]
 
   // ── Update Loop (Subtle Fluorescent Flicker) ──────────────────────────────
@@ -952,6 +952,7 @@ export async function buildOffice(scene) {
     boxes,
     gates,
     starts,
+    spawn: [0, 0],
     stations,
     surfaces,
     shade,
