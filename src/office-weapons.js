@@ -544,22 +544,31 @@ function buildRuler() {
   // Firm gloved right hand gripping the Laser Ruler rifle stock
   group.add(gripHand(0.45, -3.4, 3.8, 1.0, 0.24, -0.10))
 
-  // Brass-ringed telescopic laser-presenter optic mounted high on top
+  // Brass-ringed telescopic laser-presenter optic (open-ended hollow tube — crystal clear sight picture!)
   const optic = new T.Group()
   optic.position.set(0, 3.3, -4.8)
   optic.add(box(1.0, 1.6, 1.0, P.gunmetal, 0, -1.2, -2.4))
   optic.add(box(1.0, 1.6, 1.0, P.gunmetal, 0, -1.2, 2.4))
-  optic.add(cyl(1.28, 1.28, 10.6, 20, P.gunmetal, 0, 0, 0, half, 0, 0))
-  optic.add(cyl(1.42, 1.32, 2.4, 20, P.brass, 0, 0, -5.6, half, 0, 0))
-  optic.add(cyl(1.36, 1.28, 1.8, 20, P.brass, 0, 0, 5.2, half, 0, 0))
-  // Rear glass reticle lens
+  const hollowTubeMat = P.gunmetal.clone()
+  hollowTubeMat.side = T.DoubleSide
+  const tube = new T.Mesh(new T.CylinderGeometry(1.28, 1.28, 10.6, 24, 1, true), hollowTubeMat)
+  tube.rotation.x = half
+  optic.add(tube)
+  // Hollow brass ring bezels front & rear (never block the view through the glass!)
+  const frontRing = new T.Mesh(new T.TorusGeometry(1.32, 0.16, 10, 24), P.brass)
+  frontRing.position.z = -5.4
+  optic.add(frontRing)
+  const rearRing = new T.Mesh(new T.TorusGeometry(1.32, 0.16, 10, 24), P.brass)
+  rearRing.position.z = 5.4
+  optic.add(rearRing)
+  // Crystal-clear faint glass lens + razor-sharp crimson dot
   const lens = new T.Mesh(
-    new T.CircleGeometry(1.12, 20),
-    new T.MeshBasicMaterial({ color: 0x3b1212, transparent: true, opacity: 0.65 })
+    new T.CircleGeometry(1.18, 24),
+    new T.MeshBasicMaterial({ color: 0xcce8f4, transparent: true, opacity: 0.08, side: T.DoubleSide, depthWrite: false })
   )
-  lens.position.set(0, 0, 6.12)
+  lens.position.set(0, 0, 5.25)
   optic.add(lens)
-  optic.add(new T.Mesh(new T.SphereGeometry(0.11, 8, 6), P.laserRed).translateZ(6.14))
+  optic.add(new T.Mesh(new T.SphereGeometry(0.08, 8, 6), P.laserRed).translateZ(5.28))
   group.add(optic)
 
   return {

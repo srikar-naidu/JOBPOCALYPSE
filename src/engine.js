@@ -960,7 +960,7 @@ export class Game {
           this.recoil.side * 0.8),
       'YXZ'
     )
-    const focus = 22
+    const focus = this.gun === 'ruler' ? 48 : 22
     c.fov = this.opts.angle + this.sprint * 6 - this.ads * focus + shake * this.recoil.lift * 22
     c.updateProjectionMatrix()
     c.updateMatrixWorld()
@@ -1477,6 +1477,15 @@ export class Game {
     $('damage').style.opacity = clamp(
       this.damage + (this.health <= 30 ? 0.32 + 0.09 * sin(this.time * 5) : 0)
     )
+    const sniperScopeOn =
+      this.gun === 'ruler' &&
+      this.ads > 0.62 &&
+      !this.reload &&
+      !this.melee &&
+      !this.swapping &&
+      !this.inspect
+    $('rulerScope').hidden = !sniperScopeOn
+    this.arms.rig.visible = !sniperScopeOn
     $('cross').style.opacity =
       this.reload || this.melee || this.swapping || this.inspect || this.ads > 0.59 ? 0 : 1 - this.ads
     const focalLength = innerHeight / (2 * Math.tan((this.camera.fov * PI) / 360))
