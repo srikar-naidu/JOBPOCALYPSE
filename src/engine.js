@@ -263,7 +263,7 @@ export class Game {
     this.throwTime = 0
     this.grenade.visible = this.flash.visible = false
     this.arms.reset()
-    const sp = this.world?.spawn || [0, 10.7]
+    const sp = this.world?.range ? [0, 10.7] : this.world?.spawn || [0, 0]
     Object.assign(this, {
       p: vec(sp[0], 0, sp[1]),
       yaw: 0,
