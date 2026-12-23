@@ -406,26 +406,52 @@ export class Game {
     }
     this.serial++
 
-    // Scale: boss is imposing; application letters grow dramatically bigger in higher waves!
-    const scale = isBoss
-      ? 1.62
-      : isHR
-        ? 1.2 + (this.wave - 1) * 0.04
-        : isApplication
-          ? min(2.45, 0.95 + (this.wave - 1) * 0.28 + random() * 0.18)
-          : 1.02 + (this.wave - 1) * 0.04 + random() * 0.06
+    // Mixed random size tiers every wave so small, medium, and giant letters fly side-by-side!
+    // Higher waves tilt the odds toward bigger sheets while still mixing in small & medium ones.
+    let scale
+    let sizeMult = 1
+    if (isBoss) {
+      scale = 1.62
+    } else if (isHR) {
+      scale = 1.2 + (this.wave - 1) * 0.04
+    } else if (isApplication) {
+      const r = random()
+      const smallCutoff = max(0.18, 0.56 - this.wave * 0.08)
+      const medCutoff = max(0.45, 0.86 - this.wave * 0.08)
+      if (r < smallCutoff) {
+        // Small & agile
+        scale = 0.82 + random() * 0.24
+        sizeMult = 0.85
+      } else if (r < medCutoff) {
+        // Medium
+        scale = 1.28 + random() * 0.30
+        sizeMult = 1.15
+      } else {
+        // Giant scary sheet
+        scale = 1.88 + random() * 0.42
+        sizeMult = 1.55
+      }
+    } else {
+      scale = 1.02 + (this.wave - 1) * 0.04 + random() * 0.06
+    }
     e.root.scale.setScalar(scale)
     // Applications hover above the ground as flying documents (scaled slightly with size).
-    const spawnY = isApplication ? 0.95 + scale * 0.32 + random() * 0.35 : 0
+    const spawnY = isApplication ? 0.9 + scale * 0.30 + random() * 0.35 : 0
     e.root.position.set(x, spawnY, z)
     Object.assign(e, {
       pos: e.root.position,
       active: true,
       scale,
-      // Brutal HP scaling so Round 5 feels nearly impossible without upgrades & perks.
-      hp: (isBoss ? 1 : isHR ? 280 : isApplication ? 58 : 130) * (1 + 0.26 * (this.wave - 1)),
-      // Fast aggressive swarms; applications surge rapidly toward the player.
-      speed: min(4.8, (isBoss ? 2.75 : isHR ? 1.38 : isApplication ? 2.85 : 1.35) + random() * 0.42 + this.wave * 0.16),
+      sizeMult,
+      // HP scales with wave AND individual application size tier.
+      hp: (isBoss ? 1 : isHR ? 280 : isApplication ? 54 * sizeMult : 130) * (1 + 0.26 * (this.wave - 1)),
+      // Small letters dart faster; giant letters loom slightly heavier but still relentless.
+      speed: min(
+        4.8,
+        (isBoss ? 2.75 : isHR ? 1.38 : isApplication ? (sizeMult < 1 ? 3.2 : sizeMult > 1.3 ? 2.45 : 2.85) : 1.35) +
+          random() * 0.42 +
+          this.wave * 0.16
+      ),
       attack: 0,
       swung: false,
       hit: 0,
@@ -524,7 +550,7 @@ export class Game {
       : e.kind === 'hr'
         ? 46 + this.wave * 5
         : e.kind === 'application'
-          ? 22 + this.wave * 4
+          ? Math.round((20 + this.wave * 4) * (e.sizeMult || 1))
           : 32 + this.wave * 4
   ) {
     if (this.invincible > 0 || this.ending) return
