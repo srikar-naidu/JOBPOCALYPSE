@@ -208,6 +208,48 @@ function diskCardTex() {
   })
 }
 
+/** Realistic gloved right hand + dark suit sleeve forearm gripping a weapon handle */
+function gripHand(gx, gy, gz, scale = 1, pitch = 0.22, yaw = -0.14) {
+  const P = pal()
+  const matGlove = new T.MeshStandardMaterial({ color: 0x1c1f22, roughness: 0.78, metalness: 0.12 })
+  const matKnuckle = new T.MeshStandardMaterial({ color: 0x2a2e33, roughness: 0.62, metalness: 0.22 })
+  const matSleeve = new T.MeshStandardMaterial({ color: 0x262c34, roughness: 0.88, metalness: 0.05 })
+  const matCuff = new T.MeshStandardMaterial({ color: 0x16191c, roughness: 0.75, metalness: 0.15 })
+
+  const g = new T.Group()
+  g.position.set(gx, gy, gz)
+  g.rotation.set(pitch, yaw, 0)
+  g.scale.setScalar(scale)
+
+  // Palm seated snugly around the right side of the grip
+  g.add(cyl(1.42, 1.32, 3.6, 12, matGlove, 0.95, 0.0, 0.3, 0, 0, 0.12))
+  // Knuckle guard plate along back of hand
+  g.add(box(0.55, 2.5, 2.2, matKnuckle, 1.85, 0.2, -0.35, 0, 0.08, 0.12))
+
+  // 4 curled fingers wrapping across the front-left of the handle
+  for (let i = 0; i < 4; i++) {
+    const fy = 1.05 - i * 0.72
+    const fz = -0.95 + i * 0.18
+    // Proximal knuckle segment
+    g.add(cyl(0.36, 0.34, 1.75, 8, matGlove, 0.45, fy, fz - 0.55, half, 0, 0.18))
+    // Curled tip wrapping left
+    g.add(cyl(0.33, 0.29, 1.65, 8, matGlove, -0.45, fy, fz - 1.15, 0, 0, half))
+  }
+
+  // Thumb resting along upper-left side of receiver/grip
+  g.add(cyl(0.42, 0.36, 2.2, 8, matGlove, -0.55, 1.65, 0.35, 0.45, 0.35, 0.65))
+
+  // Wrist strap with small antique-brass clasp
+  g.add(cyl(1.48, 1.48, 0.85, 14, matCuff, 1.45, -0.95, 2.35, half + 0.2, 0.22, 0))
+  g.add(box(0.6, 0.45, 0.25, P.brass, 2.25, -0.8, 2.25))
+
+  // Dark matte suit/jacket forearm extending cleanly toward bottom-right edge of screen
+  const arm = cyl(1.95, 2.55, 16.5, 14, matSleeve, 3.85, -3.5, 9.6, half + 0.24, 0, -0.30)
+  g.add(arm)
+
+  return g
+}
+
 // ─── 1. PEN PIERCER (Precision Tactical Dart Pen) ─────────────────────────────
 function buildPen() {
   const P = pal()
@@ -243,6 +285,9 @@ function buildPen() {
   nib.rotation.x = -half
   nib.position.set(0, 0, -15.3)
   carrier.add(nib)
+
+  // Firm gloved right hand gripping the pen barrel
+  group.add(gripHand(0.35, -1.6, 2.8, 0.86, 0.26, -0.18))
 
   const sight = { height: 2.35, optic: new T.Group() }
   group.add(sight.optic)
@@ -298,6 +343,9 @@ function buildStapler() {
   group.add(box(2.35, 0.68, 9.2, P.gunmetal, 0, -5.25, -4.8))
   group.add(box(1.65, 4.5, 1.7, P.steel, 0, -6.55, -7.4, 0.32, 0, 0))
   group.add(box(1.75, 3.1, 0.42, P.ochre, 0, -6.4, -6.55, 0.32, 0, 0))
+
+  // Firm gloved right hand holding the rubberized stapler grip
+  group.add(gripHand(0.4, -3.2, -0.2, 1.0, 0.22, -0.12))
 
   const optic = new T.Group()
   group.add(optic)
@@ -361,6 +409,9 @@ function buildNailgun() {
   group.add(box(2.5, 4.6, 2.0, P.gunmetal, 0, -1.6, 13.8))
   group.add(box(2.6, 4.8, 1.0, P.rubber, 0, -1.6, 15.0))
   group.add(box(2.3, 1.2, 8.8, P.ochre, 0, -3.6, 9.8, -0.18, 0, 0))
+
+  // Firm gloved right hand gripping the nailgun handle
+  group.add(gripHand(0.45, -3.7, 2.3, 1.02, 0.24, -0.10))
 
   // Compact ruggedized holographic optic
   const optic = new T.Group()
@@ -430,6 +481,9 @@ function buildLaptop() {
   projectileDisk.add(cyl(2.2, 2.2, 0.22, 20, P.amberLED, 0, -1.0, -11.5))
   carrier.add(projectileDisk)
 
+  // Firm gloved right hand bracing the right side of the cyber-deck chassis
+  group.add(gripHand(5.2, -2.5, -2.8, 1.08, 0.2, -0.18))
+
   const sight = { height: 7.1, optic: new T.Group() }
   group.add(sight.optic)
 
@@ -486,6 +540,9 @@ function buildRuler() {
   group.add(box(1.85, 1.6, 12.2, P.gunmetal, 0, 0.4, 11.2))
   group.add(box(2.1, 4.8, 1.3, P.rubber, 0, -1.2, 17.5))
   group.add(box(1.5, 0.9, 11.0, P.steel, 0, -2.5, 11.8, -0.18, 0, 0))
+
+  // Firm gloved right hand gripping the Laser Ruler rifle stock
+  group.add(gripHand(0.45, -3.4, 3.8, 1.0, 0.24, -0.10))
 
   // Brass-ringed telescopic laser-presenter optic mounted high on top
   const optic = new T.Group()
