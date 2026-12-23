@@ -1327,7 +1327,7 @@ export class Arms {
       this.weapons[name] = model
     }
     this.hand = supportHand(mats)
-    this.hand.visible = true
+    this.hand.visible = false
     this.rig.add(this.hand)
     this.flash = new T.Sprite(
       new T.SpriteMaterial({
@@ -1608,21 +1608,17 @@ export class Arms {
     }
     if (slide)
       slide.position.z = pistol ? 2.36 * ease(shot, 0, 0.029) * (1 - ease(shot, 0.03, 0.095)) : 6.94 * pump
-    // Keep the support hand and live ticking wristwatch visible across every single weapon!
-    this.hand.visible = true
-    const hx = weapon === 'laptop' ? -6.5 : weapon === 'pen' ? -4.2 : weapon === 'stapler' ? -3.4 : weapon === 'ruler' ? -1.8 : -1.2
-    const hy = weapon === 'laptop' ? -4.6 : weapon === 'pen' ? -5.0 : weapon === 'stapler' ? -5.2 : weapon === 'ruler' ? -2.8 : -3.4
-    const hz = weapon === 'laptop' ? -8.5 : weapon === 'pen' ? -6.2 : weapon === 'stapler' ? -7.2 : weapon === 'ruler' ? -15.5 : -13.0
     this.hand.position.set(
-      mix(hx, -remove * 1.6, grab),
-      mix(hy, -10.5 - drop, grab) - sin(PI * grab) * 4.7,
-      mix(hz, mag ? mag.position.z : -1.43, grab)
+      mix(pistol ? 1.48 : 0, -remove * 1.6, grab),
+      mix(pistol ? -3.59 : shotgun ? -3.15 : 0, (pistol ? -11.61 : -9.75) - drop, grab) -
+        sin(PI * grab) * 4.7,
+      mix(
+        pistol ? 1.52 : weapon === 'laptop' ? -18.5 : -24.0,
+        mag ? mag.position.z : -1.43,
+        grab
+      )
     )
-    this.hand.rotation.set(
-      0.08 + grab * remove * 0.15,
-      -0.18 + grab * remove * 0.44,
-      0.16 - 0.37 * grab - 0.24 * remove
-    )
+    this.hand.rotation.set(grab * remove * 0.15, grab * remove * 0.44, -0.37 * grab - 0.24 * remove)
     if (group.wheel) {
       this.hand.position.x -= grab * 4
       this.hand.position.y += grab * (8 + drop)
