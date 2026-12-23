@@ -598,7 +598,16 @@ input[type="range"] {
   bottom: 5.4%;
   left: 3.4%;
 }
-#health > div:first-child {
+#health .hudLabel {
+  display: block;
+  font-size: 0.72em;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(242, 234, 220, 0.82);
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.85);
+  margin-bottom: -0.2em;
+}
+#health .hpRow {
   display: flex;
   align-items: center;
   gap: 0.38em;
