@@ -13,7 +13,7 @@ export const perks = {
   stride:    ['Power Walk',        'Movement speed +18% and jump height +25%.',                          'shoe',   '#ffce78'],
   frost:     ['Hiring Freeze',     'Bullet hits slow regular applicants for 2 seconds.',                 'ice',    '#88eff5'],
   revive:    ['Second Interview',  'Once per run, survive a lethal blow with full confidence restored.', 'heart',  '#ff8972'],
-  impact:    ['Resume Blast',      'Grenade blast radius and damage increased by 30%.',                  'frag',   '#fea574'],
+  impact:    ['Resume Blast',      'Paper Weight blast radius and damage increased by 30%.',             'frag',   '#fea574'],
 }
 export const fa = n => n.toLocaleString('en-US')
 export function choices(owned, wave) {

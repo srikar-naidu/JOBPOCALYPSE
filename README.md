@@ -1,33 +1,43 @@
 # <img src="./assets/brand/icon.svg" width="48" alt="" align="middle"> JOBPOCALYPSE — Job Market Survival
 
-**JOBPOCALYPSE** is a standalone, offline-ready 3D first-person job-market survival shooter built with Three.js and Web Audio. Everything—3D geometry, shaders, textures, synthesized sound effects, and UI—compiles into a single portable `index.html` file that runs directly in Chrome or Edge with zero network access.
+**JOBPOCALYPSE** is a 3D first-person job-market survival shooter built with Three.js, Web Audio, Web Speech API, and **Groq AI** (`llama-3.1-8b-instant`). Fight through an abandoned open-plan office overrun by flying Job Applications, Corporate Employees, HR Managers, and the **Hiring Manager** boss — then pass a **live AI Final Interview** to call the rescue helicopter and claim **`OFFER RECEIVED`**.
 
-You are an unemployed job seeker fighting through a dystopian corporate world overrun by Job Applications, Corporate Employees, HR Managers, and the terrifying **Hiring Manager** boss. Survive long enough to receive your **OFFER**.
+- **Play Live:** [https://jobpocalypse.live](https://jobpocalypse.live)
+- **Source Code:** [https://github.com/srikar-naidu/JOBPOCALYPSE](https://github.com/srikar-naidu/JOBPOCALYPSE)
 
 ---
 
 ## Quick Start
 
-1. Build or open `index.html` in a WebGL 2–capable browser (Chrome or Edge recommended).
-2. Pick **Abandoned Office**, **Alpine Base**, or **Stormy Harbor** from the location menu, or jump into the **Target Range** to test weapons.
-3. Click **Enter the Job Market** to deploy.
+1. Play live at [jobpocalypse.live](https://jobpocalypse.live), or build locally and open `index.html` in Chrome or Edge (WebGL 2 required).
+2. Pick **Abandoned Office**, **Alpine Base**, or **Stormy Harbor** from the location menu — or jump into the **Target Range (Resume Accuracy Drill)** to test all 4 weapons.
+3. Click **Enter the Job Market** (or **Continue Round X** / **Start Fresh** if you have a saved run).
 
 ---
 
 ## Job Market Survival Loop
 
-- **Hiring Rounds:** Each round sends waves of corporate threats. Round 1 is pure **Job Applications** (fast, flying paper documents). **Corporate Employees** join from Round 2. **HR Managers** (ranged document projectiles) appear from Round 4.
-- **Career Boosters:** Clearing odd-numbered rounds unlocks a choice of 3 from **9 unique Career Boosters** (use mouse or keys `1`–`3` to pick).
-- **Final Interview (Boss):** Every 5th round summons the **Hiring Manager** — a towering corporate executive in a power suit. Watch for the expanding red ring — sprint outside the radius or jump before the slam. Defeating the Hiring Manager awards **1,000 points**.
-- **OFFER RECEIVED:** After Round 5, an extraction beacon opens on the radar. Hold position inside the cyan ring for **12 cumulative seconds** to receive your offer and escape. Progress is saved if you step out, or ignore extraction to push for a higher round record.
+- **Hiring Rounds (Win at Round 5):**
+  - **Round 1:** 10 **Job Applications** + 2 **Corporate Employees**
+  - **Round 2:** 14 **Job Applications** + 3 **Corporate Employees**
+  - **Round 3:** 18 **Job Applications** + 4 **Corporate Employees** + 1 **HR Manager** *(ranged document projectiles)*
+  - **Round 4:** 22 **Job Applications** + 5 **Corporate Employees** + 2 **HR Managers**
+  - **Round 5 *(Final Interview)*:** **Hiring Manager** boss (`2,600` HP) + 26 giant **Job Applications** (`~2.2×` scale) + 6 **Corporate Employees** + 2 **HR Managers**
+  - Flying **Job Applications** grow larger, faster, and deadlier each round.
+- **Career Boosters:** Clearing odd-numbered rounds unlocks a choice of 3 from **9 unique Career Boosters** (click or press `1`–`3`).
+- **AI Hiring Manager & Live Voice Trash-Talk:** Powered by **Groq** (`llama-3.1-8b-instant`) via `/api/groq` on Vercel, the Hiring Manager roasts your aim, health, round, and weapon choice out loud using smoothed browser speech synthesis (with automatic offline fallback lines if no API is available).
+- **Interactive Final Interview & Extraction:** Defeating Round 5 triggers the **Final Interview** **before** the helicopter arrives. Type your answer and Groq grades it live:
+  - **`ACCEPTED!` (`pass`):** Full Confidence, `+1` Weapon Power, `+500` Score, `+2` Paper Weights, and **unlocks the rescue helicopter**.
+  - **Hold the evac ring for 12 cumulative seconds** to escape and win **`OFFER RECEIVED`**.
+  - If your answer isn't convincing enough (`partial` / `fail`), the helicopter stays locked until you try another question and pass.
 
 ---
 
 ## Checkpoints & Saves
 
-- Starting on Round 2, progress is automatically checkpointed to `localStorage` at the start of every round (tracked separately per location).
-- Closing the tab mid-round lets you resume from the start of that round next time.
-- Dying, escaping, or starting a fresh run clears that location's active checkpoint while preserving your **Best Round** record.
+- Starting on Round 2, progress is automatically saved to `localStorage` (`jobpocalypse-run-v1-*`) per map.
+- When a save exists, the main menu offers both **Continue Round X** and **Start Fresh**.
+- Dying, escaping, or starting fresh clears that location's active checkpoint while preserving your **Best Round** record.
 
 ---
 
@@ -40,13 +50,13 @@ You are an unemployed job seeker fighting through a dystopian corporate world ov
 | `Space` | Jump |
 | Mouse | Aim / Look |
 | Left Click | Fire (hold for automatic weapons) |
-| Right Click | Aim down sights (zooms into VANDAL optic) |
+| Right Click | Aim down sights |
 | `R` | Reload |
 | `Q` or Mouse Wheel | Switch weapon |
-| `1`–`8` | Select weapon slot |
+| `1`–`4` | Select weapon slot |
 | `F` | Inspect weapon |
 | `V` | Melee strike |
-| `G` | Throw impact grenade |
+| `G` | Throw **Paper Weight** |
 | `E` | Use supply station or Supply Crate |
 | `Esc` or `P` | Pause and release cursor |
 
@@ -54,16 +64,24 @@ You are an unemployed job seeker fighting through a dystopian corporate world ov
 
 ---
 
-## Arsenal & Supply Crate
+## Office Arsenal & Supply Crate
 
-You deploy with the **DEAGLE** pistol and combat knife (you receive 2 grenades per round starting on Round 2, max 4).
+You deploy with the **Pen Piercer** and combat knife, and receive 2 **Paper Weights** per round starting on Round 2 (max 4).
+
+| Weapon | ID | Mag / Reserve | Damage | Fire Delay | Description |
+| --- | --- | --- | --- | --- | --- |
+| **Pen Piercer** *(Starter)* | `pen` | 12 / 96 | 62 | 0.22s | Dark gunmetal dart pen with gold collar, emerald safety catch, and crisp precision fire |
+| **Stapler** | `stapler` | 30 / 180 | 34 | 0.088s | Compact yellow & gunmetal rapid-fire industrial stapler pistol |
+| **Nailgun** *(Wall Buy / Box)* | `nailgun` | 60 / 240 | 48 | 0.098s | Yellow drum-fed automatic rifle with glowing amber nail coils and holographic sight |
+| **Disk Shooter** | `laptop` | 8 / 48 | 145 × 3 burst | 0.56s | Ruggedized cyber-deck laptop that launches glowing orange optical data disks |
+| **Paper Weight** *(Grenade)* | — | 2 / round (max 4) | Blast | — | Heavy cast-iron and brass desk paperweight thrown with `G` |
 
 - **Supply Stations (Radar Squares):**
   - **Cyan** — Restock reserve ammo (`350 pts`)
-  - **Purple** — Acquire **SHAWTY** shotgun (`1,050 pts`)
+  - **Purple** — Acquire **Nailgun** (`1,050 pts`)
   - **Green** — Boost confidence (max health) to 150 (`1,200 pts`)
   - **Orange** — Upgrade firepower up to 3 tiers (`1,600+ pts`)
-- **Supply Crate (Gold `?` on Radar):** Spend **950 points** near the crate to requisition a random weapon you aren't currently carrying (**VANDAL**, **SHAWTY**, **UMP**, **NEBULA**, **LOCUS**, **SHERIFF**, or the rare **AURA** plasma rifle). Claim it within **10 seconds** before the offer expires. When both weapon slots are full, the new weapon replaces the one currently in your hands.
+- **Supply Crate (Gold `?` on Radar):** Spend **950 points** to roll a random weapon you aren't carrying (**Stapler**, **Nailgun**, or **Disk Shooter**). Claim it within **10 seconds**; if both slots are full, it replaces the weapon currently in your hands.
 - **Power-Ups:** Every 9th elimination drops either **Ammo Restock** or 15 seconds of **Instant Rejection** mode (does not apply to the Hiring Manager).
 
 ---
@@ -82,34 +100,35 @@ Unlock one of 9 Career Boosters at the end of odd-numbered rounds:
 | **Power Walk** | Movement +18%, jump height +25% |
 | **Hiring Freeze** | Bullets slow regular applicants for 2s |
 | **Second Interview** | Once per run, survive a lethal blow at full confidence |
-| **Resume Blast** | Grenade radius and damage +30% |
+| **Resume Blast** | Paper Weight blast radius and damage +30% |
 
 ---
 
-## Target Range & Graphics Settings
+## Target Range (Resume Accuracy Drill)
 
-- **Target Range:** All 8 weapons are unlocked immediately with unlimited reserve ammo. Steel targets fold on hit and reset after 1.5 seconds (100 pts bullseye, 50 pts outer ring) with live accuracy tracking.
-- **Optics & Quality:** Customize the **VANDAL** finish (**Graphite** or **Rose Gold**) and optic (**Match Finish**, **Magnified Scope**, or **Reflex · Red Dot**) in Settings. At **High** quality, the magnified scope renders a dedicated picture-in-picture lens view and dynamic shadows are enabled.
+- All 4 office weapons (**Pen Piercer**, **Stapler**, **Nailgun**, and **Disk Shooter**) are unlocked immediately with unlimited reserve ammo.
+- Shoot clipped **Job Application**, **Curriculum Vitae**, and **Cover Letter** targets stamped **`REJECTED`**, **`GHOSTED`**, and **`DENIED`** — aim for the diagonal red stamp for bullseye bonus points.
 
 ---
 
-## Project Architecture (`src/`)
+## Project Architecture
 
 All source modules live in [src](./src) and bundle via [build.mjs](./build.mjs):
 
 - **Core & Entry:** [main.js](./src/main.js), [engine.js](./src/engine.js), [checkpoints.js](./src/checkpoints.js), [shell.html](./src/shell.html), [theme.css](./src/theme.css)
-- **Weapons & Combat:** [weapons.js](./src/weapons.js), [viewmodel.js](./src/viewmodel.js), [ballistics.js](./src/ballistics.js), [scope-pip.js](./src/scope-pip.js), [muzzle-fx.js](./src/muzzle-fx.js), [shockwave-fx.js](./src/shockwave-fx.js)
-- **Arenas & Navigation:** [outpost.js](./src/outpost.js), [dockyard.js](./src/dockyard.js), [office.js](./src/office.js), [shooting-gallery.js](./src/shooting-gallery.js), [foliage.js](./src/foliage.js), [colliders.js](./src/colliders.js), [pathfinding.js](./src/pathfinding.js)
+- **AI & Serverless:** [ai-hr.js](./src/ai-hr.js), [api/groq.js](./api/groq.js), [vercel.json](./vercel.json)
+- **Weapons & Combat:** [weapons.js](./src/weapons.js), [office-weapons.js](./src/office-weapons.js), [viewmodel.js](./src/viewmodel.js), [ballistics.js](./src/ballistics.js), [scope-pip.js](./src/scope-pip.js), [muzzle-fx.js](./src/muzzle-fx.js), [shockwave-fx.js](./src/shockwave-fx.js)
+- **Arenas & Navigation:** [office.js](./src/office.js), [outpost.js](./src/outpost.js), [dockyard.js](./src/dockyard.js), [shooting-gallery.js](./src/shooting-gallery.js), [foliage.js](./src/foliage.js), [colliders.js](./src/colliders.js), [pathfinding.js](./src/pathfinding.js)
 - **Entities & Systems:** [infected.js](./src/infected.js), [juggernaut.js](./src/juggernaut.js), [evac-chopper.js](./src/evac-chopper.js), [loot-box.js](./src/loot-box.js), [supply-crate.js](./src/supply-crate.js), [synth-audio.js](./src/synth-audio.js)
 
-### Build Commands
+### Build & Deploy
 
 ```sh
 npm ci
 npm run build
 ```
 
-`npm run build` bundles everything—code, textures, 3D character meshes in [assets](./assets), fonts, and open-source licenses—into `index.html`.
+For Vercel deployment, add `GROQ_API_KEY` in **Project Settings → Environment Variables**. For local testing on a static server, paste a key in **Settings → Groq Key (local test)** (never commit `.env` or API keys).
 
 ---
 
