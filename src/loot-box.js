@@ -3,7 +3,7 @@ import { guns } from './weapons.js'
 export const cost = 950
 export const claimTime = 10
 const spinTime = 2.4
-const weights = { stapler: 35, nailgun: 35, laptop: 30 }
+const weights = { stapler: 28, nailgun: 28, laptop: 24, ruler: 20 }
 export const prizes = Object.keys(weights)
 
 // Pick the prize once when the player pays so reloading a checkpoint mid-roll

@@ -1,32 +1,120 @@
 /**
- * JOBPOCALYPSE — Custom Office Weapon 3D Viewmodels
+ * JOBPOCALYPSE — Realistic Gritty Office Weapon 3D Viewmodels
  *
- * Faithful first-person procedural models matching the 4 concept arts:
- *  1. pen     — "Fatal Pen" Piercer (dark gunmetal, gold collar, emerald gem, dart tip)
- *  2. nailgun — Industrial yellow/steel Nailgun with glowing amber drum magazine
- *  3. laptop  — Ruggedized olive-slate cyber-deck Laptop Disk Shooter with orange terminal
- *  4. stapler — Compact heavy yellow/gunmetal industrial Stapler pistol
- *
- * All models face down -Z in viewmodel space (same coordinate frame as viewmodel.js).
+ * Worn, grounded industrial PBR materials (brushed metal, gunmetal, scratched ochre,
+ * olive-drab, antique brass, vulcanized rubber) — zero cartoonish flat colors:
+ *  1. pen     — Pen Piercer (precision dart pen, brushed titanium, antique brass collar, emerald catch)
+ *  2. stapler — Heavy Industrial Staple Shotgun (weathered ochre & parkerized steel, multi-pellet blast)
+ *  3. nailgun — Drum-Fed Nailgun (scratched safety-ochre steel, gunmetal alloy, dark coiled nails)
+ *  4. laptop  — Ruggedized Cyber-Deck Disk Shooter (matte olive-drab armor, rubber bumpers, amber CRT)
+ *  5. ruler   — Laser Ruler Sniper (etched aluminum architect ruler rail, brass protractor, red laser optic)
  */
 import * as T from 'three'
 
 const { PI } = Math
 const half = PI / 2
 
-function canvasTex(w, h, draw) {
+// Simple deterministic PRNG for reproducible surface scratches & grime
+let _seed = 1337
+const rand = () => (_seed = (Math.imul(_seed, 1664525) + 1013904223) >>> 0) / 4294967296
+
+function canvasTex(w, h, draw, repeatX = 1, repeatY = 1) {
   const c = document.createElement('canvas')
   c.width = w
   c.height = h
   draw(c.getContext('2d'), w, h)
   const t = new T.CanvasTexture(c)
   t.colorSpace = T.SRGBColorSpace
+  t.wrapS = t.wrapT = T.RepeatWrapping
+  t.repeat.set(repeatX, repeatY)
   t.anisotropy = 4
   return t
 }
 
-const std = (color, roughness = 0.45, metalness = 0.35, emissive = 0, emissiveIntensity = 0) =>
-  new T.MeshStandardMaterial({ color, roughness, metalness, emissive, emissiveIntensity })
+/** Procedural worn brushed/scratched metal surface map */
+function wornMetalTex(baseHex, scratchHex, grimeAlpha = 0.28) {
+  return canvasTex(256, 256, (ctx, w, h) => {
+    ctx.fillStyle = baseHex
+    ctx.fillRect(0, 0, w, h)
+    // Brushed directional grain
+    for (let i = 0; i < 420; i++) {
+      ctx.fillStyle = rand() > 0.5 ? 'rgba(255,255,255,0.045)' : 'rgba(0,0,0,0.07)'
+      ctx.fillRect(0, rand() * h, w, 1)
+    }
+    // Oil smudges / grime blotches
+    for (let i = 0; i < 28; i++) {
+      const x = rand() * w, y = rand() * h, r = 14 + rand() * 44
+      const g = ctx.createRadialGradient(x, y, 2, x, y, r)
+      g.addColorStop(0, `rgba(14,13,12,${grimeAlpha})`)
+      g.addColorStop(1, 'rgba(0,0,0,0)')
+      ctx.fillStyle = g
+      ctx.beginPath(); ctx.arc(x, y, r, 0, PI * 2); ctx.fill()
+    }
+    // Edge wear & fine scratches
+    ctx.strokeStyle = scratchHex
+    ctx.lineWidth = 1
+    for (let i = 0; i < 48; i++) {
+      ctx.globalAlpha = 0.14 + rand() * 0.25
+      const x = rand() * w, y = rand() * h
+      ctx.beginPath()
+      ctx.moveTo(x, y)
+      ctx.lineTo(x + (rand() - 0.5) * 34, y + (rand() - 0.5) * 10)
+      ctx.stroke()
+    }
+    ctx.globalAlpha = 1
+  })
+}
+
+/** Etched aluminum architect's ruler markings for the Laser Ruler sniper */
+function rulerMarkingsTex() {
+  return canvasTex(512, 64, (ctx, w, h) => {
+    ctx.fillStyle = '#8b9298'
+    ctx.fillRect(0, 0, w, h)
+    // Brushed finish
+    for (let i = 0; i < 160; i++) {
+      ctx.fillStyle = rand() > 0.5 ? 'rgba(255,255,255,0.07)' : 'rgba(0,0,0,0.07)'
+      ctx.fillRect(0, rand() * h, w, 1)
+    }
+    // Dark etched ruler ticks & numbers
+    ctx.fillStyle = '#181c20'
+    for (let x = 8; x < w; x += 6) {
+      const idx = Math.round((x - 8) / 6)
+      const th = idx % 10 === 0 ? 28 : idx % 5 === 0 ? 18 : 11
+      ctx.fillRect(x, 0, idx % 10 === 0 ? 2 : 1, th)
+      if (idx % 10 === 0 && idx > 0) {
+        ctx.font = 'bold 14px monospace'
+        ctx.fillText(String(idx / 10), x + 3, 44)
+      }
+    }
+  })
+}
+
+/** Shared gritty PBR material factory */
+function createPalette() {
+  const texOchre = wornMetalTex('#9c7a24', '#c9b47a', 0.34)
+  const texGunmetal = wornMetalTex('#25292d', '#5c646c', 0.25)
+  const texSteel = wornMetalTex('#687076', '#aeb6bc', 0.24)
+  const texOlive = wornMetalTex('#394037', '#6c7468', 0.32)
+  const texBrass = wornMetalTex('#8f6f2e', '#d6b96a', 0.26)
+  const texRubber = wornMetalTex('#171819', '#2e3133', 0.36)
+
+  return {
+    ochre: new T.MeshStandardMaterial({ map: texOchre, roughness: 0.58, metalness: 0.36 }),
+    gunmetal: new T.MeshStandardMaterial({ map: texGunmetal, roughness: 0.42, metalness: 0.78 }),
+    steel: new T.MeshStandardMaterial({ map: texSteel, roughness: 0.34, metalness: 0.85 }),
+    olive: new T.MeshStandardMaterial({ map: texOlive, roughness: 0.64, metalness: 0.24 }),
+    brass: new T.MeshStandardMaterial({ map: texBrass, roughness: 0.32, metalness: 0.86 }),
+    rubber: new T.MeshStandardMaterial({ map: texRubber, roughness: 0.88, metalness: 0.08 }),
+    dark: new T.MeshStandardMaterial({ color: 0x16181a, roughness: 0.62, metalness: 0.55 }),
+    amberLED: new T.MeshStandardMaterial({ color: 0xc97b18, emissive: 0xff8c10, emissiveIntensity: 1.5, roughness: 0.25, metalness: 0.2 }),
+    emerald: new T.MeshStandardMaterial({ color: 0x1d8a4b, emissive: 0x19d062, emissiveIntensity: 1.25, roughness: 0.18, metalness: 0.25 }),
+    laserRed: new T.MeshStandardMaterial({ color: 0xaa1a14, emissive: 0xff2218, emissiveIntensity: 2.0, roughness: 0.2, metalness: 0.1 }),
+    rulerTex: new T.MeshStandardMaterial({ map: rulerMarkingsTex(), roughness: 0.36, metalness: 0.82 }),
+  }
+}
+
+let sharedPal = null
+const pal = () => (sharedPal ||= createPalette())
 
 const box = (w, h, d, mat, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0) => {
   const m = new T.Mesh(new T.BoxGeometry(w, h, d), mat)
@@ -42,143 +130,120 @@ const cyl = (rt, rb, h, segs, mat, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0) 
   return m
 }
 
-/** Terminal screen canvas for the Laptop Disk Shooter */
+/** Gritty amber terminal screen canvas for the Laptop Disk Shooter */
 function laptopScreenTex() {
   return canvasTex(512, 320, (ctx, w, h) => {
-    ctx.fillStyle = '#261208'
+    ctx.fillStyle = '#180d07'
     ctx.fillRect(0, 0, w, h)
-    // Glowing amber bezel header
-    ctx.fillStyle = '#ff7e22'
+    // Subtle scanlines
+    ctx.fillStyle = 'rgba(255, 130, 30, 0.05)'
+    for (let y = 0; y < h; y += 4) ctx.fillRect(0, y, w, 1)
+    ctx.fillStyle = '#cc6216'
     ctx.fillRect(14, 14, w - 28, 28)
-    ctx.fillStyle = '#1b0a03'
-    ctx.font = 'bold 18px monospace'
-    ctx.fillText('JOBPOCALYPSE // DISK_LAUNCH.EXE', 24, 34)
-    // Left file sidebar
-    ctx.strokeStyle = '#ff8c2c'
+    ctx.fillStyle = '#160903'
+    ctx.font = 'bold 17px monospace'
+    ctx.fillText('SYS://DISK_LAUNCHER.EXE', 24, 34)
+    ctx.strokeStyle = '#c86a1e'
     ctx.lineWidth = 2
     ctx.strokeRect(14, 52, 118, h - 66)
-    ctx.fillStyle = '#ffaa44'
-    for (let i = 0; i < 8; i++) {
-      ctx.fillRect(24, 68 + i * 28, 72 + (i % 3) * 10, 12)
-    }
-    // Code/terminal lines
+    ctx.fillStyle = '#d4802c'
+    for (let i = 0; i < 8; i++) ctx.fillRect(24, 68 + i * 28, 72 + (i % 3) * 10, 11)
     ctx.strokeRect(144, 52, w - 158, h - 98)
-    ctx.fillStyle = '#ff9a38'
+    ctx.fillStyle = '#e08934'
     for (let i = 0; i < 12; i++) {
       const lw = 110 + ((i * 67) % 210)
-      ctx.globalAlpha = i % 3 === 0 ? 0.95 : 0.65
-      ctx.fillRect(158, 66 + i * 16, lw, 7)
+      ctx.globalAlpha = i % 3 === 0 ? 0.92 : 0.58
+      ctx.fillRect(158, 66 + i * 16, lw, 6)
     }
     ctx.globalAlpha = 1
-    // Bottom command prompt
-    ctx.fillStyle = '#ff6a18'
+    ctx.fillStyle = '#b95412'
     ctx.fillRect(144, h - 38, w - 158, 24)
-    ctx.fillStyle = '#1a0a02'
+    ctx.fillStyle = '#180802'
     ctx.font = 'bold 14px monospace'
-    ctx.fillText('> FIRE DISK [LMB]  READY_', 154, h - 21)
+    ctx.fillText('> EJECT OPTICAL DISK [LMB]', 154, h - 21)
   })
 }
 
-/** Mechanical QWERTY keyboard canvas for the Laptop Disk Shooter */
 function laptopKeyboardTex() {
   return canvasTex(512, 256, (ctx, w, h) => {
-    ctx.fillStyle = '#1b1d1b'
+    ctx.fillStyle = '#151615'
     ctx.fillRect(0, 0, w, h)
-    const rows = 5
-    const cols = 13
-    const kw = (w - 36) / cols
-    const kh = (h - 36) / rows
+    const rows = 5, cols = 13
+    const kw = (w - 36) / cols, kh = (h - 36) / rows
     for (let r = 0; r < rows; r++) {
       for (let c = 0; c < cols; c++) {
         if (r === 4 && c >= 3 && c <= 8) {
           if (c === 3) {
-            ctx.fillStyle = '#2d312d'
+            ctx.fillStyle = '#242724'
             ctx.fillRect(18 + c * kw + 2, 18 + r * kh + 3, kw * 6 - 4, kh - 6)
-            ctx.strokeStyle = '#ffaa33'
-            ctx.lineWidth = 2
+            ctx.strokeStyle = '#9c6e26'
+            ctx.lineWidth = 1.5
             ctx.strokeRect(18 + c * kw + 2, 18 + r * kh + 3, kw * 6 - 4, kh - 6)
           }
           continue
         }
-        ctx.fillStyle = '#2b2f2b'
+        ctx.fillStyle = '#222522'
         ctx.fillRect(18 + c * kw + 2, 18 + r * kh + 3, kw - 4, kh - 6)
-        ctx.strokeStyle = '#b9882f'
-        ctx.lineWidth = 1.5
+        ctx.strokeStyle = '#6b4e1e'
+        ctx.lineWidth = 1
         ctx.strokeRect(18 + c * kw + 2, 18 + r * kh + 3, kw - 4, kh - 6)
-        ctx.fillStyle = '#f2c14e'
-        ctx.fillRect(18 + c * kw + 8, 18 + r * kh + 10, 6, 4)
+        ctx.fillStyle = '#c49134'
+        ctx.fillRect(18 + c * kw + 8, 18 + r * kh + 10, 5, 3.5)
       }
     }
   })
 }
 
-/** Small optical disk texture for the Laptop Disk Shooter */
 function diskCardTex() {
   return canvasTex(128, 128, (ctx, w, h) => {
-    ctx.fillStyle = '#2b1a10'
+    ctx.fillStyle = '#221812'
     ctx.fillRect(0, 0, w, h)
-    ctx.strokeStyle = '#ff9833'
+    ctx.strokeStyle = '#c87324'
     ctx.lineWidth = 5
     ctx.strokeRect(6, 6, w - 12, h - 12)
-    ctx.fillStyle = '#ff8822'
-    for (let i = 0; i < 4; i++) ctx.fillRect(18, 20 + i * 20, w - 36, 9)
-    ctx.fillStyle = '#ffdd88'
-    ctx.fillRect(18, 100, 40, 12)
+    ctx.fillStyle = '#b9691e'
+    for (let i = 0; i < 4; i++) ctx.fillRect(18, 22 + i * 20, w - 36, 8)
+    ctx.fillStyle = '#e0a952'
+    ctx.fillRect(18, 100, 38, 10)
   })
 }
 
-// ─── 1. PEN PIERCER ("Fatal Pen") ─────────────────────────────────────────────
+// ─── 1. PEN PIERCER (Precision Tactical Dart Pen) ─────────────────────────────
 function buildPen() {
+  const P = pal()
   const group = new T.Group()
   const carrier = new T.Group()
   group.carrier = carrier
   group.add(carrier)
 
-  const matBarrel = std(0x2c3339, 0.34, 0.72)
-  const matChrome = std(0xc8cfd4, 0.22, 0.88)
-  const matGold = std(0xd8ae4e, 0.28, 0.82)
-  const matGem = std(0x2ae878, 0.15, 0.2, 0x22d668, 1.4)
-  const matDart = std(0xe6be46, 0.26, 0.76, 0xaa8010, 0.35)
-  const matSkin = std(0x9a7560, 0.72, 0.02)
-  const matSleeve = std(0x1f2428, 0.88, 0.04)
+  // Matte gunmetal rear barrel
+  carrier.add(cyl(1.16, 1.02, 11.4, 20, P.gunmetal, 0, 0, 3.2, half, 0, 0))
+  // Brushed steel pocket clip along top-right
+  carrier.add(box(0.42, 0.28, 7.6, P.steel, 0.28, 1.24, 3.8))
+  // Knurled rear clicker cap
+  carrier.add(cyl(0.84, 1.02, 1.4, 18, P.steel, 0, 0, 9.2, half, 0, 0))
 
-  // Rear pen body barrel (tapered sleeve)
-  const rear = cyl(1.18, 1.05, 11.5, 18, matBarrel, 0, 0, 3.2, half, 0, 0)
-  carrier.add(rear)
-  // Chrome pocket clip along top-right
-  carrier.add(box(0.45, 0.32, 7.6, matChrome, 0.3, 1.28, 3.8))
-  // Rear clicker cap
-  carrier.add(cyl(0.88, 1.06, 1.4, 16, matChrome, 0, 0, 9.2, half, 0, 0))
-
-  // Ribbed gold collar ring in center
-  carrier.add(cyl(1.38, 1.38, 1.65, 20, matGold, 0, 0, -2.6, half, 0, 0))
-  for (let i = 0; i < 10; i++) {
-    const a = (i / 10) * PI * 2
-    carrier.add(box(0.24, 0.24, 1.5, matBarrel, Math.cos(a) * 1.36, Math.sin(a) * 1.36, -2.6))
+  // Weathered antique-brass ribbed collar ring
+  carrier.add(cyl(1.36, 1.36, 1.6, 20, P.brass, 0, 0, -2.6, half, 0, 0))
+  for (let i = 0; i < 12; i++) {
+    const a = (i / 12) * PI * 2
+    carrier.add(box(0.22, 0.22, 1.46, P.dark, Math.cos(a) * 1.34, Math.sin(a) * 1.34, -2.6))
   }
 
-  // Forward tapered barrel & chrome split collar
-  group.add(cyl(0.72, 1.22, 8.8, 18, matBarrel, 0, 0, -7.8, half, 0, 0))
-  // Chrome star inlay & glowing emerald-green safety gem
-  group.add(box(1.5, 0.38, 1.5, matChrome, 0, 1.08, -6.2, 0, PI / 4, 0))
-  group.add(cyl(0.38, 0.38, 0.42, 12, matGold, 0, 1.22, -6.2))
-  group.add(new T.Mesh(new T.SphereGeometry(0.26, 12, 10), matGem).translateY(1.34).translateZ(-6.2))
+  // Tapered gunmetal nose section
+  group.add(cyl(0.70, 1.20, 8.8, 20, P.gunmetal, 0, 0, -7.8, half, 0, 0))
+  // Steel bezel + glowing emerald safety catch
+  group.add(box(1.45, 0.34, 1.45, P.steel, 0, 1.06, -6.2, 0, PI / 4, 0))
+  group.add(cyl(0.36, 0.36, 0.38, 12, P.brass, 0, 1.20, -6.2))
+  group.add(new T.Mesh(new T.SphereGeometry(0.24, 12, 10), P.emerald).translateY(1.32).translateZ(-6.2))
 
-  // Chrome split nosecone
-  group.add(cyl(0.32, 0.82, 3.2, 14, matChrome, 0, 0, -13.3, half, 0, 0))
-  // Protruding golden dart/pen nib loaded inside!
-  const nib = new T.Mesh(new T.ConeGeometry(0.36, 4.2, 14), matDart)
+  // Brushed steel nosecone & golden machined dart tip
+  group.add(cyl(0.30, 0.80, 3.2, 16, P.steel, 0, 0, -13.3, half, 0, 0))
+  const nib = new T.Mesh(new T.ConeGeometry(0.34, 4.1, 14), P.brass)
   nib.rotation.x = -half
-  nib.position.set(0, 0, -15.4)
+  nib.position.set(0, 0, -15.3)
   carrier.add(nib)
 
-  // Tactical hand gripping the pen barrel
-  const hand = new T.Group()
-  hand.add(box(3.4, 2.8, 5.2, matSkin, -0.6, -2.1, 2.2, 0.12, 0, 0.1))
-  hand.add(box(3.6, 3.2, 7.5, matSleeve, -1.6, -3.5, 8.8, 0.15, 0.12, 0))
-  group.add(hand)
-
-  // Minimal sight line aligned over the gold gem
   const sight = { height: 2.35, optic: new T.Group() }
   group.add(sight.optic)
 
@@ -194,73 +259,118 @@ function buildPen() {
   }
 }
 
-// ─── 2. NAILGUN (Yellow Drum-Fed Industrial Rifle) ────────────────────────────
-function buildNailgun() {
+// ─── 2. STAPLER (Heavy Industrial Staple Shotgun) ─────────────────────────────
+function buildStapler() {
+  const P = pal()
   const group = new T.Group()
   const carrier = new T.Group()
   group.carrier = carrier
   group.add(carrier)
 
-  const matYellow = std(0xe2b424, 0.48, 0.18)
-  const matSteel = std(0xbec6cc, 0.34, 0.72)
-  const matDark = std(0x23272b, 0.65, 0.38)
-  const matLED = std(0xffa818, 0.25, 0.1, 0xff9a08, 2.0)
-  const matLens = new T.MeshBasicMaterial({ color: 0xffb833, transparent: true, opacity: 0.26, side: T.DoubleSide })
-
-  // Brushed steel upper receiver body
-  group.add(box(3.3, 3.4, 15.5, matSteel, 0, 0.6, -4.5))
-  // Rear upper angled dark panel
-  group.add(box(3.35, 1.5, 4.2, matDark, 0, 1.3, 3.2, -0.35, 0, 0))
-
-  // Yellow industrial side shrouds along front barrel
-  group.add(box(4.2, 2.55, 11.4, matYellow, 0, -0.3, -10.8))
-  // Cooling louver vents on shroud sides
-  for (let i = 0; i < 5; i++) {
-    group.add(box(4.32, 0.95, 0.32, matDark, 0, -0.1, -13.5 + i * 1.15, 0.25, 0, 0))
+  // Heavy worn ochre reciprocating upper slide
+  carrier.add(box(2.85, 1.85, 11.2, P.ochre, 0, 1.95, -5.0))
+  // Steel Picatinny rail blocks
+  for (let i = 0; i < 8; i++) {
+    carrier.add(box(1.55, 0.28, 0.42, P.gunmetal, 0, 2.98, -1.6 - i * 1.0))
+  }
+  // Parkerized dark steel core frame & industrial side serrations
+  group.add(box(3.0, 2.45, 10.6, P.gunmetal, 0, 0.1, -5.0))
+  for (let i = 0; i < 9; i++) {
+    group.add(box(3.14, 1.15, 0.34, P.ochre, 0, 0.18, -1.2 - i * 0.88))
   }
 
-  // Forward steel muzzle block + twin iron blade sight
-  group.add(box(2.5, 2.7, 3.8, matSteel, 0, -0.2, -17.6))
-  group.add(cyl(0.65, 0.65, 2.2, 12, matDark, 0, -0.2, -19.2, half, 0, 0))
-  group.add(box(0.26, 1.3, 0.38, matDark, 0, 1.4, -18.2))
-  // Moving piston slide bar on top
-  carrier.add(box(1.1, 0.55, 6.4, matDark, 0, 2.35, -3.5))
+  // Heavy steel vertical front anvil / wide shotgun choke face
+  group.add(box(2.9, 6.4, 2.5, P.gunmetal, 0, -0.4, -10.8))
+  group.add(box(3.12, 5.5, 0.72, P.ochre, 0, -0.4, -9.5))
+  // Wide twin staple-discharge bore
+  group.add(cyl(0.55, 0.55, 1.3, 12, P.steel, -0.45, 0.9, -11.9, half, 0, 0))
+  group.add(cyl(0.55, 0.55, 1.3, 12, P.steel, 0.45, 0.9, -11.9, half, 0, 0))
+  // Lower steel anvil lip
+  group.add(box(2.1, 0.48, 1.5, P.steel, 0, -3.55, -11.1))
 
-  // Iconic underslung glowing yellow DRUM MAGAZINE full of nails!
+  // Dual-prong industrial steel front sight hood
+  group.add(box(0.32, 1.4, 0.65, P.gunmetal, -1.2, 3.05, -9.8))
+  group.add(box(0.32, 1.4, 0.65, P.gunmetal, 1.2, 3.05, -9.8))
+  group.add(box(2.72, 0.28, 0.48, P.ochre, 0, 3.7, -9.8))
+
+  // Vulcanized rubberized grip + angled curved staple magazine strip
+  group.add(box(2.1, 4.7, 2.5, P.rubber, 0, -3.15, -0.4, 0.18, 0, 0))
+  group.add(box(2.35, 0.68, 9.2, P.gunmetal, 0, -5.25, -4.8))
+  group.add(box(1.65, 4.5, 1.7, P.steel, 0, -6.55, -7.4, 0.32, 0, 0))
+  group.add(box(1.75, 3.1, 0.42, P.ochre, 0, -6.4, -6.55, 0.32, 0, 0))
+
+  const optic = new T.Group()
+  group.add(optic)
+
+  return {
+    name: 'stapler',
+    group,
+    sight: { height: 3.4, optic },
+    scope: null,
+    pistol: true,
+    shotgun: true,
+    muzzle: -12.6,
+    capacity: 8,
+  }
+}
+
+// ─── 3. NAILGUN (Weathered Ochre & Gunmetal Drum-Fed Rifle) ──────────────────
+function buildNailgun() {
+  const P = pal()
+  const group = new T.Group()
+  const carrier = new T.Group()
+  group.carrier = carrier
+  group.add(carrier)
+
+  // Brushed gunmetal steel upper receiver
+  group.add(box(3.3, 3.4, 15.5, P.steel, 0, 0.6, -4.5))
+  group.add(box(3.38, 1.5, 4.2, P.gunmetal, 0, 1.3, 3.2, -0.35, 0, 0))
+
+  // Scratched safety-ochre side shrouds
+  group.add(box(4.2, 2.55, 11.4, P.ochre, 0, -0.3, -10.8))
+  for (let i = 0; i < 5; i++) {
+    group.add(box(4.32, 0.95, 0.30, P.dark, 0, -0.1, -13.5 + i * 1.15, 0.25, 0, 0))
+  }
+
+  // Heavy steel muzzle block + pneumatic nose tip
+  group.add(box(2.55, 2.7, 3.8, P.gunmetal, 0, -0.2, -17.6))
+  group.add(cyl(0.62, 0.62, 2.4, 12, P.steel, 0, -0.2, -19.3, half, 0, 0))
+  group.add(box(0.24, 1.3, 0.36, P.dark, 0, 1.4, -18.2))
+  carrier.add(box(1.1, 0.55, 6.4, P.gunmetal, 0, 2.35, -3.5))
+
+  // Underslung weathered steel & ochre drum magazine showing dark nails
   const drum = new T.Group()
   drum.position.set(0, -4.9, -9.8)
-  drum.add(cyl(4.1, 4.1, 3.4, 24, matYellow, 0, 0, 0, 0, 0, half))
-  drum.add(cyl(3.85, 3.85, 2.1, 24, matDark, 0, 0, 0, 0, 0, half))
-  // Inner exposed dark nail rows
+  drum.add(cyl(4.1, 4.1, 3.4, 24, P.ochre, 0, 0, 0, 0, 0, half))
+  drum.add(cyl(3.86, 3.86, 2.1, 24, P.dark, 0, 0, 0, 0, 0, half))
   for (let i = 0; i < 16; i++) {
     const a = (i / 16) * PI * 2
-    drum.add(box(1.7, 0.16, 0.55, matSteel, 0, Math.sin(a) * 3.7, Math.cos(a) * 3.7, -a, 0, 0))
+    drum.add(box(1.75, 0.14, 0.52, P.steel, 0, Math.sin(a) * 3.7, Math.cos(a) * 3.7, -a, 0, 0))
   }
-  // Glowing amber perimeter LED pips on both drum rims!
   for (const sx of [-1.76, 1.76]) {
     for (let i = 0; i < 10; i++) {
       const a = (i / 10) * PI * 2
-      drum.add(new T.Mesh(new T.SphereGeometry(0.24, 8, 6), matLED).translateX(sx).translateY(Math.sin(a) * 3.55).translateZ(Math.cos(a) * 3.55))
+      drum.add(new T.Mesh(new T.SphereGeometry(0.20, 8, 6), P.amberLED).translateX(sx).translateY(Math.sin(a) * 3.55).translateZ(Math.cos(a) * 3.55))
     }
   }
   group.add(drum)
 
-  // Grip & skeletonized yellow industrial buttstock
-  group.add(box(1.9, 5.2, 2.5, matDark, 0, -3.8, 2.2, 0.28, 0, 0))
-  group.add(box(2.5, 2.2, 10.5, matYellow, 0, 0.2, 9.2))
-  group.add(box(2.5, 4.6, 2.0, matYellow, 0, -1.6, 13.8))
-  group.add(box(2.6, 4.8, 1.0, matDark, 0, -1.6, 15.0))
-  group.add(box(2.3, 1.2, 8.8, matYellow, 0, -3.6, 9.8, -0.18, 0, 0))
+  // Vulcanized grip & skeletonized ochre/rubber buttstock
+  group.add(box(1.9, 5.2, 2.5, P.rubber, 0, -3.8, 2.2, 0.28, 0, 0))
+  group.add(box(2.5, 2.2, 10.5, P.ochre, 0, 0.2, 9.2))
+  group.add(box(2.5, 4.6, 2.0, P.gunmetal, 0, -1.6, 13.8))
+  group.add(box(2.6, 4.8, 1.0, P.rubber, 0, -1.6, 15.0))
+  group.add(box(2.3, 1.2, 8.8, P.ochre, 0, -3.6, 9.8, -0.18, 0, 0))
 
-  // Top-mounted yellow holographic sight
+  // Compact ruggedized holographic optic
   const optic = new T.Group()
   optic.position.set(0, 2.85, -3.8)
-  optic.add(box(2.3, 0.45, 3.6, matYellow, 0, -0.2, 0))
-  optic.add(box(0.32, 1.9, 2.4, matYellow, -1.05, 0.85, 0.1))
-  optic.add(box(0.32, 1.9, 2.4, matYellow, 1.05, 0.85, 0.1))
-  optic.add(box(2.4, 0.3, 2.4, matYellow, 0, 1.85, 0.1))
-  optic.add(box(1.8, 1.5, 0.08, matLens, 0, 0.85, -0.1))
-  optic.add(new T.Mesh(new T.SphereGeometry(0.11, 8, 6), matLED).translateY(0.85).translateZ(-0.12))
+  optic.add(box(2.3, 0.45, 3.6, P.gunmetal, 0, -0.2, 0))
+  optic.add(box(0.32, 1.9, 2.4, P.ochre, -1.05, 0.85, 0.1))
+  optic.add(box(0.32, 1.9, 2.4, P.ochre, 1.05, 0.85, 0.1))
+  optic.add(box(2.4, 0.3, 2.4, P.gunmetal, 0, 1.85, 0.1))
+  optic.add(box(1.8, 1.5, 0.08, new T.MeshBasicMaterial({ color: 0xcc8822, transparent: true, opacity: 0.2, side: T.DoubleSide }), 0, 0.85, -0.1))
+  optic.add(new T.Mesh(new T.SphereGeometry(0.10, 8, 6), P.amberLED).translateY(0.85).translateZ(-0.12))
   group.add(optic)
 
   return {
@@ -275,69 +385,51 @@ function buildNailgun() {
   }
 }
 
-// ─── 3. LAPTOP DISK SHOOTER (Ruggedized Cyber-Deck) ───────────────────────────
+// ─── 4. LAPTOP DISK SHOOTER (Ruggedized Olive-Drab Cyber-Deck) ────────────────
 function buildLaptop() {
+  const P = pal()
   const group = new T.Group()
   const carrier = new T.Group()
   group.carrier = carrier
   group.add(carrier)
 
-  const matArmor = std(0x4b574e, 0.62, 0.25)
-  const matRubber = std(0x181a19, 0.85, 0.08)
-  const matBrass = std(0xa87c3a, 0.35, 0.78)
-  const matGlow = std(0xff8420, 0.25, 0.1, 0xff7010, 1.8)
   const matScreen = new T.MeshBasicMaterial({ map: laptopScreenTex() })
-  const matKB = new T.MeshStandardMaterial({ map: laptopKeyboardTex(), roughness: 0.55, metalness: 0.2, emissive: 0x331906, emissiveIntensity: 0.55 })
-  const matDisk = new T.MeshStandardMaterial({ map: diskCardTex(), roughness: 0.35, metalness: 0.45, emissive: 0xff6a14, emissiveIntensity: 0.45 })
+  const matKB = new T.MeshStandardMaterial({ map: laptopKeyboardTex(), roughness: 0.58, metalness: 0.25, emissive: 0x261205, emissiveIntensity: 0.45 })
+  const matDisk = new T.MeshStandardMaterial({ map: diskCardTex(), roughness: 0.42, metalness: 0.55, emissive: 0xc85814, emissiveIntensity: 0.32 })
 
-  // Lower armored keyboard deck
   const deck = new T.Group()
   deck.position.set(0, -1.8, -5.5)
-  deck.add(box(12.2, 1.3, 8.8, matArmor))
-  // Heavy black rubber corner bumpers
+  deck.add(box(12.2, 1.3, 8.8, P.olive))
   for (const sx of [-5.9, 5.9]) {
-    for (const sz of [-4.1, 4.1]) {
-      deck.add(box(1.5, 1.65, 1.5, matRubber, sx, 0, sz))
-    }
+    for (const sz of [-4.1, 4.1]) deck.add(box(1.5, 1.65, 1.5, P.rubber, sx, 0, sz))
   }
-  // Glowing mechanical keyboard bed on top of deck
   deck.add(box(10.2, 0.18, 5.8, matKB, 0, 0.7, 0.2))
-  // Right-side disk launcher tray & ejecting optical disk cartridge!
-  deck.add(box(4.2, 0.48, 3.0, matRubber, 7.6, -0.05, 1.1))
+  deck.add(box(4.2, 0.48, 3.0, P.gunmetal, 7.6, -0.05, 1.1))
   deck.add(box(3.8, 0.34, 2.7, matDisk, 7.8, 0.1, 1.1))
   group.add(deck)
 
-  // Brass mechanical hinges connecting deck and lid
   for (const hx of [-3.4, 3.4]) {
-    group.add(cyl(0.65, 0.65, 2.0, 12, matBrass, hx, -0.9, -9.4, 0, 0, half))
+    group.add(cyl(0.65, 0.65, 2.0, 12, P.brass, hx, -0.9, -9.4, 0, 0, half))
   }
 
-  // Upper hinged armored screen tilted toward player
   const lid = new T.Group()
   lid.position.set(0, 2.9, -10.2)
   lid.rotation.x = 0.24
-  lid.add(box(12.2, 8.2, 0.95, matArmor))
-  // Thick corner rubber bumpers on lid
+  lid.add(box(12.2, 8.2, 0.95, P.olive))
   for (const sx of [-5.9, 5.9]) {
-    for (const sy of [-3.8, 3.8]) {
-      lid.add(box(1.65, 1.65, 1.35, matRubber, sx, sy, 0))
-    }
+    for (const sy of [-3.8, 3.8]) lid.add(box(1.65, 1.65, 1.35, P.rubber, sx, sy, 0))
   }
-  // Glowing orange cyber-deck terminal display facing the player (+Z)
   const screenMesh = new T.Mesh(new T.PlaneGeometry(10.1, 6.2), matScreen)
   screenMesh.position.set(0, 0, 0.50)
   lid.add(screenMesh)
-  // Left-side ejecting dual data disk cartridges sticking out of the monitor!
   lid.add(box(2.8, 2.2, 0.38, matDisk, -6.9, 1.7, 0.1))
   lid.add(box(2.8, 2.2, 0.38, matDisk, -6.9, -1.0, 0.1))
   group.add(lid)
 
-  // Forward glowing disk inside the launch rail (kicks forward on shot!)
   const projectileDisk = new T.Group()
-  projectileDisk.add(cyl(2.2, 2.2, 0.24, 20, matGlow, 0, -1.0, -11.5))
+  projectileDisk.add(cyl(2.2, 2.2, 0.22, 20, P.amberLED, 0, -1.0, -11.5))
   carrier.add(projectileDisk)
 
-  // Sight sits centered slightly above the top bezel
   const sight = { height: 7.1, optic: new T.Group() }
   group.add(sight.optic)
 
@@ -353,62 +445,76 @@ function buildLaptop() {
   }
 }
 
-// ─── 4. STAPLER (Compact Yellow/Gunmetal Industrial Pistol) ───────────────────
-function buildStapler() {
+// ─── 5. LASER RULER (Precision Sniper Rail — Architect's Ruler + Laser Pointer) ─
+function buildRuler() {
+  const P = pal()
   const group = new T.Group()
   const carrier = new T.Group()
   group.carrier = carrier
   group.add(carrier)
 
-  const matYellow = std(0xe0b220, 0.45, 0.2)
-  const matDark = std(0x272a2e, 0.58, 0.48)
-  const matSteel = std(0x7c848a, 0.38, 0.72)
-
-  // Upper yellow reciprocating stapler arm/slide
-  carrier.add(box(2.6, 1.7, 10.6, matYellow, 0, 1.9, -4.8))
-  // Top Picatinny-style ribbed rail
-  for (let i = 0; i < 8; i++) {
-    carrier.add(box(1.5, 0.28, 0.42, matDark, 0, 2.85, -1.6 - i * 0.95))
-  }
-  // Ribbed dark/yellow side body vents
-  group.add(box(2.8, 2.3, 10.2, matDark, 0, 0.1, -4.8))
-  for (let i = 0; i < 9; i++) {
-    group.add(box(2.96, 1.15, 0.36, matYellow, 0, 0.2, -1.2 - i * 0.85))
+  // Long etched aluminum architect's ruler barrel rail (34cm!)
+  group.add(box(1.15, 2.15, 34.0, P.rulerTex, 0, 0.2, -16.5))
+  // Heavy matte obsidian-graphite upper chassis & cooling spine
+  group.add(box(2.2, 2.8, 17.0, P.gunmetal, 0, 0.15, -3.5))
+  // Brass stabilizing bands clamping the ruler rail
+  for (const bz of [-12.0, -21.0, -29.5]) {
+    group.add(box(1.85, 2.55, 1.25, P.brass, 0, 0.2, bz))
   }
 
-  // Flat heavy front vertical stapler anvil / nose block
-  group.add(box(2.6, 6.2, 2.4, matDark, 0, -0.4, -10.4))
-  group.add(box(2.9, 5.4, 0.75, matYellow, 0, -0.4, -9.2))
-  // Staple exit slot at nose tip
-  group.add(cyl(0.45, 0.45, 1.2, 10, matSteel, 0, 0.9, -11.5, half, 0, 0))
-  // Bottom protruding anvil lip
-  group.add(box(1.8, 0.45, 1.4, matYellow, 0, -3.5, -10.8))
+  // Forward precision laser emitter collar & glowing crimson diode tip
+  group.add(cyl(0.85, 0.95, 4.2, 16, P.gunmetal, 0, 0.2, -33.2, half, 0, 0))
+  group.add(cyl(0.55, 0.65, 1.2, 16, P.brass, 0, 0.2, -35.5, half, 0, 0))
+  group.add(new T.Mesh(new T.SphereGeometry(0.28, 12, 10), P.laserRed).translateY(0.2).translateZ(-36.0))
+  // Subtle crimson laser guide beam extending forward
+  const beamMat = new T.MeshBasicMaterial({ color: 0xff2218, transparent: true, opacity: 0.42 })
+  const beam = new T.Mesh(new T.CylinderGeometry(0.04, 0.04, 90, 6), beamMat)
+  beam.rotation.x = half
+  beam.position.set(0, 0.2, -81)
+  group.add(beam)
 
-  // Upright dual-prong yellow front sight hood
-  group.add(box(0.32, 1.4, 0.65, matYellow, -1.15, 2.95, -9.4))
-  group.add(box(0.32, 1.4, 0.65, matYellow, 1.15, 2.95, -9.4))
-  group.add(box(2.6, 0.26, 0.45, matYellow, 0, 3.6, -9.4))
+  // Brass degree protractor elevation dial mounted on the left side
+  group.add(cyl(2.1, 2.1, 0.32, 20, P.brass, -1.28, 0.5, -5.8, 0, 0, half))
+  group.add(cyl(1.45, 1.45, 0.38, 18, P.dark, -1.32, 0.5, -5.8, 0, 0, half))
 
-  // Textured grip + open industrial trigger guard
-  group.add(box(2.0, 4.6, 2.4, matDark, 0, -3.1, -0.5, 0.18, 0, 0))
-  // Yellow lower guard framing under grip to front magazine
-  group.add(box(2.2, 0.65, 8.8, matYellow, 0, -5.2, -4.6))
-  // Curved/angled bottom staple strip magazine!
-  group.add(box(1.5, 4.4, 1.6, matDark, 0, -6.5, -7.2, 0.32, 0, 0))
-  group.add(box(1.62, 3.2, 0.4, matYellow, 0, -6.4, -6.4, 0.32, 0, 0))
+  // Compact bolt-action reciprocating charge handle (carrier)
+  carrier.add(box(0.55, 0.55, 6.2, P.steel, 1.35, 0.85, -1.2))
+  carrier.add(new T.Mesh(new T.SphereGeometry(0.48, 10, 8), P.brass).translateX(1.75).translateY(0.85).translateZ(1.6))
 
+  // Vulcanized ergonomic rifle grip & precision skeletonized stock
+  group.add(box(1.9, 5.2, 2.5, P.rubber, 0, -3.5, 3.8, 0.26, 0, 0))
+  group.add(box(1.85, 1.6, 12.2, P.gunmetal, 0, 0.4, 11.2))
+  group.add(box(2.1, 4.8, 1.3, P.rubber, 0, -1.2, 17.5))
+  group.add(box(1.5, 0.9, 11.0, P.steel, 0, -2.5, 11.8, -0.18, 0, 0))
+
+  // Brass-ringed telescopic laser-presenter optic mounted high on top
   const optic = new T.Group()
+  optic.position.set(0, 3.3, -4.8)
+  optic.add(box(1.0, 1.6, 1.0, P.gunmetal, 0, -1.2, -2.4))
+  optic.add(box(1.0, 1.6, 1.0, P.gunmetal, 0, -1.2, 2.4))
+  optic.add(cyl(1.28, 1.28, 10.6, 20, P.gunmetal, 0, 0, 0, half, 0, 0))
+  optic.add(cyl(1.42, 1.32, 2.4, 20, P.brass, 0, 0, -5.6, half, 0, 0))
+  optic.add(cyl(1.36, 1.28, 1.8, 20, P.brass, 0, 0, 5.2, half, 0, 0))
+  // Rear glass reticle lens
+  const lens = new T.Mesh(
+    new T.CircleGeometry(1.12, 20),
+    new T.MeshBasicMaterial({ color: 0x3b1212, transparent: true, opacity: 0.65 })
+  )
+  lens.position.set(0, 0, 6.12)
+  optic.add(lens)
+  optic.add(new T.Mesh(new T.SphereGeometry(0.11, 8, 6), P.laserRed).translateZ(6.14))
   group.add(optic)
 
   return {
-    name: 'stapler',
+    name: 'ruler',
     group,
     sight: { height: 3.3, optic },
     scope: null,
-    pistol: true,
+    pistol: false,
     shotgun: false,
-    muzzle: -12.0,
-    capacity: 30,
+    sniper: true,
+    muzzle: -36.2,
+    capacity: 5,
   }
 }
 
@@ -416,5 +522,6 @@ export function buildOfficeWeapon(name) {
   if (name === 'nailgun') return buildNailgun()
   if (name === 'laptop') return buildLaptop()
   if (name === 'stapler') return buildStapler()
+  if (name === 'ruler') return buildRuler()
   return buildPen()
 }

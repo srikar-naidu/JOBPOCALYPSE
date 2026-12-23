@@ -10,7 +10,7 @@
 ## Quick Start
 
 1. Play live at [jobpocalypse.live](https://jobpocalypse.live), or build locally and open `index.html` in Chrome or Edge (WebGL 2 required).
-2. Pick **Abandoned Office**, **Hiring Freeze**, or **Night Shift** from the location menu — or jump into the **Target Range (Resume Accuracy Drill)** to test all 4 weapons.
+2. Pick **Abandoned Office**, **Hiring Freeze**, or **Night Shift** from the location menu — or jump into the **Target Range (Resume Accuracy Drill)** to test all 5 weapons.
 3. Click **Enter the Job Market** (or **Continue Round X** / **Start Fresh** if you have a saved run).
 
 ---
@@ -53,7 +53,7 @@
 | Right Click | Aim down sights |
 | `R` | Reload |
 | `Q` or Mouse Wheel | Switch weapon |
-| `1`–`4` | Select weapon slot |
+| `1`–`5` | Select weapon slot |
 | `F` | Inspect weapon |
 | `V` | Melee strike |
 | `G` | Throw **Paper Weight** |
@@ -71,9 +71,10 @@ You deploy with the **Pen Piercer** and combat knife, and receive 2 **Paper Weig
 | Weapon | ID | Mag / Reserve | Damage | Fire Delay | Description |
 | --- | --- | --- | --- | --- | --- |
 | **Pen Piercer** *(Starter)* | `pen` | 12 / 96 | 62 | 0.22s | Dark gunmetal dart pen with gold collar, emerald safety catch, and crisp precision fire |
-| **Stapler** | `stapler` | 30 / 180 | 34 | 0.088s | Compact yellow & gunmetal rapid-fire industrial stapler pistol |
-| **Nailgun** *(Wall Buy / Box)* | `nailgun` | 60 / 240 | 48 | 0.098s | Yellow drum-fed automatic rifle with glowing amber nail coils and holographic sight |
-| **Disk Shooter** | `laptop` | 8 / 48 | 145 × 3 burst | 0.56s | Ruggedized cyber-deck laptop that launches glowing orange optical data disks |
+| **Stapler** *(Shotgun)* | `stapler` | 8 / 64 | 28 × 8 pellets | 0.72s | Weathered ochre & parkerized steel industrial staple shotgun |
+| **Nailgun** *(Wall Buy / Box)* | `nailgun` | 60 / 240 | 48 | 0.098s | Scratched safety-ochre & gunmetal drum-fed automatic rifle with amber nail coils |
+| **Disk Shooter** | `laptop` | 8 / 48 | 145 × 3 burst | 0.56s | Ruggedized olive-drab cyber-deck laptop that launches glowing amber data disks |
+| **Laser Ruler** *(Sniper)* | `ruler` | 5 / 35 | 320 | 0.92s | Etched aluminum architect's ruler rail sniper with brass protractor, telescopic optic, and crimson laser beam |
 | **Paper Weight** *(Grenade)* | — | 2 / round (max 4) | Blast | — | Heavy cast-iron and brass desk paperweight thrown with `G` |
 
 - **Supply Stations (Radar Squares):**
@@ -81,7 +82,7 @@ You deploy with the **Pen Piercer** and combat knife, and receive 2 **Paper Weig
   - **Purple** — Acquire **Nailgun** (`1,050 pts`)
   - **Green** — Boost confidence (max health) to 150 (`1,200 pts`)
   - **Orange** — Upgrade firepower up to 3 tiers (`1,600+ pts`)
-- **Supply Crate (Gold `?` on Radar):** Spend **950 points** to roll a random weapon you aren't carrying (**Stapler**, **Nailgun**, or **Disk Shooter**). Claim it within **10 seconds**; if both slots are full, it replaces the weapon currently in your hands.
+- **Supply Crate (Gold `?` on Radar):** Spend **950 points** to roll a random weapon you aren't carrying (**Stapler**, **Nailgun**, **Disk Shooter**, or **Laser Ruler**). Claim it within **10 seconds**; if both slots are full, it replaces the weapon currently in your hands.
 - **Power-Ups:** Every 9th elimination drops either **Ammo Restock** or 15 seconds of **Instant Rejection** mode (does not apply to the Hiring Manager).
 
 ---
@@ -106,7 +107,7 @@ Unlock one of 9 Career Boosters at the end of odd-numbered rounds:
 
 ## Target Range (Resume Accuracy Drill)
 
-- All 4 office weapons (**Pen Piercer**, **Stapler**, **Nailgun**, and **Disk Shooter**) are unlocked immediately with unlimited reserve ammo.
+- All 5 office weapons (**Pen Piercer**, **Stapler**, **Nailgun**, **Disk Shooter**, and **Laser Ruler**) are unlocked immediately with unlimited reserve ammo.
 - Shoot clipped **Job Application**, **Curriculum Vitae**, and **Cover Letter** targets stamped **`REJECTED`**, **`GHOSTED`**, and **`DENIED`** — aim for the diagonal red stamp for bullseye bonus points.
 
 ---

@@ -1320,14 +1320,14 @@ export class Arms {
     this.materials = mats
     this.knife = blade(mats)
     this.scene.add(this.knife)
-    for (const name of ['pen', 'stapler', 'nailgun', 'laptop']) {
+    for (const name of ['pen', 'stapler', 'nailgun', 'laptop', 'ruler']) {
       const model = buildOfficeWeapon(name)
       model.group.visible = name === 'pen'
       this.rig.add(model.group)
       this.weapons[name] = model
     }
     this.hand = supportHand(mats)
-    this.hand.visible = false
+    this.hand.visible = true
     this.rig.add(this.hand)
     this.flash = new T.Sprite(
       new T.SpriteMaterial({
@@ -1418,7 +1418,7 @@ export class Arms {
     this.kickSide = Math.random() - 0.5
     this.flash.material.rotation = Math.random() * TAU
     this.flashSize = 28 + 17 * Math.random()
-    this.ejectAt = this.current.name === 'pen' || this.current.name === 'laptop' ? null : 0.024
+    this.ejectAt = this.current.name === 'pen' || this.current.name === 'laptop' || this.current.name === 'ruler' ? null : 0.024
     const cloud = this.puffs.shift()
     this.puffs.push(cloud)
     cloud.age = 0
@@ -1506,10 +1506,10 @@ export class Arms {
     const run = sprint * drift
     // Pistol slide snaps back quickly; long guns settle into the shoulder before
     // the shotgun pump cycles and ejects a shell.
-    const heavy = shotgun || weapon === 'laptop' || weapon === 'nailgun'
-    const recoilTime = shot * (heavy ? 16 : pistol ? 22 : 28)
+    const heavy = shotgun || weapon === 'laptop' || weapon === 'nailgun' || weapon === 'ruler'
+    const recoilTime = shot * (heavy ? 14 : pistol ? 22 : 28)
     const recoil =
-      (weapon === 'laptop' ? 1.55 : weapon === 'nailgun' ? 1.15 : weapon === 'pen' ? 1.18 : 0.85) *
+      (weapon === 'ruler' ? 1.65 : weapon === 'laptop' ? 1.55 : weapon === 'stapler' ? 1.48 : weapon === 'nailgun' ? 1.15 : 1.18) *
       (0.32 * kick + 0.68 * Math.exp(-recoilTime) * (cos(2 * recoilTime) + 0.77 * sin(2 * recoilTime)))
     const pump = 0
     if (group.carrier) {
@@ -1591,7 +1591,7 @@ export class Arms {
       this.knife.position.set(mix(22, -16, sweep) * narrow, -46 + 39 * lift, -29 - jab * 12)
       this.knife.rotation.set(-0.54 + 0.53 * sweep, -0.3, 0.09 + sweep * 1.55, 'YXZ')
     }
-    this.dot.visible = aim > 0.59 && weapon === 'nailgun'
+    this.dot.visible = aim > 0.59 && (weapon === 'nailgun' || weapon === 'ruler')
     this.dot.material.opacity = ease(aim, 0.59, 0.78)
     const drop = remove * (pistol ? 16 : 21)
     if (group.wheel) {
@@ -1608,17 +1608,21 @@ export class Arms {
     }
     if (slide)
       slide.position.z = pistol ? 2.36 * ease(shot, 0, 0.029) * (1 - ease(shot, 0.03, 0.095)) : 6.94 * pump
+    // Keep the support hand and live ticking wristwatch visible across every single weapon!
+    this.hand.visible = true
+    const hx = weapon === 'laptop' ? -6.5 : weapon === 'pen' ? -4.2 : weapon === 'stapler' ? -3.4 : weapon === 'ruler' ? -1.8 : -1.2
+    const hy = weapon === 'laptop' ? -4.6 : weapon === 'pen' ? -5.0 : weapon === 'stapler' ? -5.2 : weapon === 'ruler' ? -2.8 : -3.4
+    const hz = weapon === 'laptop' ? -8.5 : weapon === 'pen' ? -6.2 : weapon === 'stapler' ? -7.2 : weapon === 'ruler' ? -15.5 : -13.0
     this.hand.position.set(
-      mix(pistol ? 1.48 : 0, -remove * 1.6, grab),
-      mix(pistol ? -3.59 : shotgun ? -3.15 : 0, (pistol ? -11.61 : -9.75) - drop, grab) -
-        sin(PI * grab) * 4.7,
-      mix(
-        pistol ? 1.52 : weapon === 'laptop' ? -18.5 : -24.0,
-        mag ? mag.position.z : -1.43,
-        grab
-      )
+      mix(hx, -remove * 1.6, grab),
+      mix(hy, -10.5 - drop, grab) - sin(PI * grab) * 4.7,
+      mix(hz, mag ? mag.position.z : -1.43, grab)
     )
-    this.hand.rotation.set(grab * remove * 0.15, grab * remove * 0.44, -0.37 * grab - 0.24 * remove)
+    this.hand.rotation.set(
+      0.08 + grab * remove * 0.15,
+      -0.18 + grab * remove * 0.44,
+      0.16 - 0.37 * grab - 0.24 * remove
+    )
     if (group.wheel) {
       this.hand.position.x -= grab * 4
       this.hand.position.y += grab * (8 + drop)
@@ -1626,9 +1630,9 @@ export class Arms {
     if (inspect > 0) this.inspect(inspect, portrait)
     this.hand.secondHand.rotation.z = (-(20 + Math.floor(time)) * TAU) / 60
     if (this.ejectAt !== null && shot >= this.ejectAt) this.eject()
-    const flash = 1 - ease(shot, 0.007, weapon === 'laptop' ? 0.09 : weapon === 'pen' ? 0.045 : 0.062)
-    this.flash.material.color.setHex(weapon === 'laptop' ? 0xff8a22 : weapon === 'pen' ? 0xffe478 : 0xffcc44)
-    this.blast.color.setHex(weapon === 'laptop' ? 0xff7014 : 0xffa832)
+    const flash = 1 - ease(shot, 0.007, weapon === 'laptop' || weapon === 'stapler' ? 0.095 : weapon === 'ruler' ? 0.075 : weapon === 'pen' ? 0.045 : 0.062)
+    this.flash.material.color.setHex(weapon === 'ruler' ? 0xff2c22 : weapon === 'laptop' ? 0xff8a22 : weapon === 'pen' ? 0xffe478 : 0xffcc44)
+    this.blast.color.setHex(weapon === 'ruler' ? 0xff2818 : weapon === 'laptop' ? 0xff7014 : 0xffa832)
     this.flash.visible = flash > 0
     this.flash.position.set(0, 0.14, muzzle - 2.63)
     this.flash.scale.setScalar(

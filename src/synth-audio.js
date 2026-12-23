@@ -79,9 +79,10 @@ class Track {
 
 const weapons = {
   pen: { length: 0.45, level: 0.56, echo: 0.045 },
-  stapler: { length: 0.52, level: 0.62, echo: 0.052 },
+  stapler: { length: 0.78, level: 0.72, echo: 0.115 },
   nailgun: { length: 0.64, level: 0.66, echo: 0.072 },
   laptop: { length: 0.85, level: 0.72, echo: 0.115 },
+  ruler: { length: 1.05, level: 0.74, echo: 0.145 },
 }
 
 function shot(ctx, name) {
@@ -95,12 +96,22 @@ function shot(ctx, name) {
     s.tone(0.002, 0.065, 880, 260 * pitch, 0.55)
     s.metal(0.032, 3400 * pitch, 0.30)
   } else if (name === 'stapler') {
-    // Punchy mechanical ka-CHUNK staple slam!
-    s.metal(0, 1850 * pitch, 0.65)
-    s.noise(0.001, 0.055, 1100, 7400, 1.5, 0.0005)
-    s.tone(0.002, 0.072, 420, 120 * pitch, 0.78)
-    s.metal(0.038, 1240 * pitch, 0.52)
-    s.noise(0.042, 0.05, 500, 3200, 0.65, 0.008)
+    // Heavy industrial staple shotgun KA-BOOM-CHUNK!
+    s.pressure(0.001, 0.0009 / pitch, 2.9)
+    s.metal(0, 1650 * pitch, 0.72)
+    s.noise(0.001, 0.12, 420, 8200, 1.9, 0.0003)
+    s.tone(0.002, 0.14, 340, 74 * pitch, 1.15)
+    s.noise(0.012, 0.22, 180, 2600, 1.05)
+    s.metal(0.065, 1180 * pitch, 0.58)
+    s.noise(0.08, 0.09, 480, 3200, 0.65, 0.012)
+  } else if (name === 'ruler') {
+    // High-velocity precision Laser Ruler sniper crack + laser whine
+    s.pressure(0.001, 0.0006 / pitch, 3.1)
+    s.metal(0, 3200 * pitch, 0.55)
+    s.tone(0.001, 0.16, 2200, 180 * pitch, 0.75)
+    s.noise(0.001, 0.14, 1400, 13000, 1.8, 0.0002)
+    s.tone(0.004, 0.28, 190, 58 * pitch, 1.1)
+    s.noise(0.012, 0.26, 240, 2400, 0.9)
   } else if (name === 'nailgun') {
     // Heavy pneumatic THWACK-hiss nail driver
     s.pressure(0.001, 0.0007 / pitch, 2.4)

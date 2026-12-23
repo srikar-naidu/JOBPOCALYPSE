@@ -892,7 +892,7 @@ export class Game {
   move(dt) {
     const i = this.input,
       k = i.keys
-    const zoom = this.gun === 'laptop' ? 0.25 : this.gun === 'pen' ? 0.42 : 0.34
+    const zoom = this.gun === 'ruler' ? 0.72 : this.gun === 'laptop' ? 0.25 : this.gun === 'pen' ? 0.42 : 0.34
     const speed = this.opts.sensitivity * 0.000022 * (1 - this.ads * zoom)
     this.yaw -= speed * i.dx
     this.pitch = clamp(this.pitch - speed * i.dy, -1.43, 1.43)
@@ -1128,7 +1128,7 @@ export class Game {
   spread(spec) {
     return (
       spec.spread *
-      (1 - (this.gun === 'laptop' ? 0.45 : 0.89) * this.ads) *
+      (1 - (this.gun === 'stapler' ? 0.25 : this.gun === 'ruler' ? 0.99 : this.gun === 'laptop' ? 0.45 : 0.89) * this.ads) *
       (1 + this.walk * 0.53 + this.kick * 0.83)
     )
   }
@@ -1164,7 +1164,7 @@ export class Game {
     }
     const ray = new T.Ray(origin),
       at = vec()
-    const pelletCount = this.gun === 'laptop' ? 3 : 1
+    const pelletCount = this.gun === 'stapler' ? 8 : this.gun === 'laptop' ? 3 : 1
     const rotation = random() * 2 * PI
     let connected = false,
       critical = false
@@ -1221,12 +1221,12 @@ export class Game {
     this.kick = 1
     this.arms.fire()
     this.audio.play(this.gun)
-    this.burst.color.setHex(this.gun === 'laptop' ? 0xff7a18 : this.gun === 'pen' ? 0xffe478 : 0xffaa33)
+    this.burst.color.setHex(this.gun === 'ruler' ? 0xff2a20 : this.gun === 'laptop' ? 0xff7a18 : this.gun === 'pen' ? 0xffe478 : 0xffaa33)
     // Play only one hit confirmation sound per trigger pull, even with multi-pellet hits.
     if (connected) this.audio.play(this.world.range ? 'plate' : critical ? 'critical' : 'hit')
     if (this.inventory[this.gun].rounds === Math.floor(spec.mag / 4)) this.audio.play('lowAmmo')
     this.burst.intensity =
-      (this.gun === 'laptop' ? 21 : this.gun === 'pen' ? 8 : 12) * (this.opts.shake ? 1 : 0.55)
+      (this.gun === 'stapler' || this.gun === 'ruler' ? 24 : this.gun === 'laptop' ? 21 : this.gun === 'pen' ? 8 : 12) * (this.opts.shake ? 1 : 0.55)
   }
   weapons(dt) {
     if (this.inspect) {
