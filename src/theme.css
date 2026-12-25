@@ -261,7 +261,7 @@ section,
 }
 .officeZoom img { animation: officeEnter 4.6s ease-out forwards; }
 .horrorFlash img { animation: horrorCut 0.55s steps(3) infinite; }
-.bossZoom img { animation: bossApproach 5.5s ease-in forwards; }
+.bossZoom img { animation: bossApproach 6.2s ease-in forwards; }
 .redStrobe {
   position: absolute;
   inset: 0;

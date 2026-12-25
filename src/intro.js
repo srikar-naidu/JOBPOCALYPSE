@@ -11,14 +11,20 @@
  * stay tucked cleanly under the voiceover.
  */
 
-const INTRO_AUDIO_PATH = './assets/audio/intro.mp3'
-const TOTAL_DURATION = 38000 // 38 seconds tight video story
+const INTRO_CLIPS = {
+  skyline: './assets/audio/act1-skyline.mp3',
+  reveal:  './assets/audio/act1-reveal.mp3',
+  act2:    './assets/audio/act2.mp3',
+  act3:    './assets/audio/act3-truth.mp3',
+  act4:    './assets/audio/act4.mp3',
+}
+const TOTAL_DURATION = 42000 // 42s director's cut synced to all 5 ElevenLabs clips
 
 const ACTS = [
-  { id: 'act1', start: 0,     end: 9000 },
-  { id: 'act2', start: 9000,  end: 18500 },
-  { id: 'act3', start: 18500, end: 29500 },
-  { id: 'act4', start: 29500, end: 38000 },
+  { id: 'act1', start: 0,     end: 9800 },
+  { id: 'act2', start: 9800,  end: 21000 },
+  { id: 'act3', start: 21000, end: 33800 },
+  { id: 'act4', start: 33800, end: 42000 },
 ]
 
 // Offscreen high-detail J*B APPLICATION document texture for the chase & jumpscare
@@ -155,6 +161,7 @@ export class IntroCinematic {
     this.fired = new Set()
     this.timers = []
     this.voice = null
+    this.clips = []
     this.audioCtx = null
     this.master = null
     this.drone = null
@@ -422,16 +429,16 @@ export class IntroCinematic {
     let stamps = 0
     let jumpBurst = false
 
-    if (tLocal < 2.8) {
+    if (tLocal < 3.4) {
       // Beat 1: Dead still far down the hall, slow nervous breathing
       camX = Math.sin(tLocal * 1.4) * 12
       camY = Math.sin(tLocal * 2.1) * 7
       zoom = 1.04 + tLocal * 0.015
       docScale = 0.14 + tLocal * 0.01
       docAlpha = 0.72 + Math.sin(tLocal * 8) * 0.12
-    } else if (tLocal < 5.2) {
+    } else if (tLocal < 6.2) {
       // Beat 2: Panic whip left/right, then IT TELEPORTED halfway down the corridor
-      const u = tLocal - 2.8
+      const u = tLocal - 3.4
       const whip = u < 0.65 ? Math.sin((u / 0.65) * Math.PI) * 140 : 0
       camX = whip + Math.sin(u * 14) * 14
       camY = Math.abs(Math.sin(u * 8.5)) * 18
@@ -440,19 +447,19 @@ export class IntroCinematic {
       docJitter = 6
       redGlow = 0.26
       stamps = 1
-    } else if (tLocal < 7.6) {
+    } else if (tLocal < 9.05) {
       // Beat 3: Frantic sprint bob, IT'S RIGHT IN FRONT OF YOU
-      const u = tLocal - 5.2
+      const u = tLocal - 6.2
       camX = Math.sin(u * 22) * 24
       camY = Math.abs(Math.sin(u * 13)) * 28
-      zoom = 1.24 + u * 0.06
-      docScale = 0.66 + u * 0.11
+      zoom = 1.24 + u * 0.055
+      docScale = 0.66 + u * 0.1
       docJitter = 14 + u * 6
       redGlow = 0.52
       stamps = 2
     } else {
       // Beat 4: JUMPSCARE SLAM -> paper shatters into the lens
-      const u = tLocal - 7.6
+      const u = tLocal - 9.05
       jumpBurst = true
       zoom = 1.48
       docScale = 1.35 + u * 1.25
@@ -497,7 +504,7 @@ export class IntroCinematic {
     }
 
     // Draw the giant floating J*B APPLICATION haunting the corridor
-    if (!jumpBurst || tLocal < 8.05) {
+    if (!jumpBurst || tLocal < 9.5) {
       const dh = Math.min(h * 0.88, 760) * docScale
       const dw = dh * (520 / 680)
       const dx = w * 0.5 - camX * 0.65 + (Math.random() - 0.5) * docJitter
@@ -607,42 +614,58 @@ export class IntroCinematic {
     if (t3) { t3.textContent = ''; t3.className = 'introCaption' }
 
     this.initAudio()
-    try {
-      const v = new Audio(INTRO_AUDIO_PATH)
-      v.volume = 1.0
-      this.voice = v
-      v.play().catch(() => {})
-    } catch {}
+    this.stopVoices()
+    // Preload all 5 ElevenLabs narration clips so every beat fires with zero lag
+    const playClip = (key) => {
+      if (!this.running) return
+      try {
+        if (this.voice) {
+          this.voice.pause()
+          this.voice.currentTime = 0
+        }
+        const a = new Audio(INTRO_CLIPS[key])
+        a.volume = 1.0
+        this.voice = a
+        this.clips.push(a)
+        a.play().catch(() => {})
+      } catch {}
+    }
 
     const cues = [
-      // Act 1: "squint your eyes" calm optical illusion (0-9s)
+      // Act 1: "squint your eyes" calm optical illusion (0-9.8s)
       { t: 150,   fn: () => { this.calmChord(); this.squintImg?.classList.add('squinting') } },
-      { t: 5400,  fn: () => { this.squintBanner?.classList.add('fade'); this.squintImg?.classList.add('blurred'); this.squintGhost?.classList.add('show') } },
-      { t: 7800,  fn: () => { this.riser(1.3) } },
+      { t: 400,   fn: () => { playClip('skyline') } },
+      { t: 6000,  fn: () => { this.squintBanner?.classList.add('fade'); this.squintImg?.classList.add('blurred'); this.squintGhost?.classList.add('show') } },
+      { t: 6700,  fn: () => { playClip('reveal') } },
+      { t: 8600,  fn: () => { this.riser(1.2) } },
 
-      // Act 2: SMASH CUT into corridor chase & teleporting J*B APPLICATION (9-18.5s)
-      { t: 9000,  fn: () => { this.flash(false, 120); this.screech(0.85, 0.34); this.glitch(240); this.footstep(0.28) } },
-      { t: 11800, fn: () => { this.flash(false, 80); this.footstep(0.36); this.impact(0.45); this.glitch(180) } },
-      { t: 12250, fn: () => { this.footstep(0.38) } },
-      { t: 12650, fn: () => { this.footstep(0.4) } },
-      { t: 14200, fn: () => { this.flash(true, 110); this.impact(0.65); this.footstep(0.45); this.glitch(220) } },
-      { t: 14550, fn: () => { this.footstep(0.46) } },
-      { t: 14900, fn: () => { this.footstep(0.48) } },
-      { t: 15250, fn: () => { this.footstep(0.5) } },
-      { t: 16600, fn: () => { this.flash(true, 180); this.screech(1.15, 0.48); this.paperTear(); this.impact(1.0); this.shake(680); this.glitch(520) } },
+      // Act 2: SMASH CUT into corridor chase & teleporting J*B APPLICATION (9.8-21.0s)
+      { t: 9800,  fn: () => { this.flash(false, 120); this.screech(0.8, 0.3); this.glitch(240); this.footstep(0.24) } },
+      { t: 10100, fn: () => { playClip('act2') } },
+      { t: 13200, fn: () => { this.flash(false, 80); this.footstep(0.32); this.impact(0.42); this.glitch(180) } },
+      { t: 13650, fn: () => { this.footstep(0.34) } },
+      { t: 14100, fn: () => { this.footstep(0.36) } },
+      { t: 16000, fn: () => { this.flash(true, 110); this.impact(0.58); this.footstep(0.4); this.glitch(220) } },
+      { t: 16400, fn: () => { this.footstep(0.42) } },
+      { t: 16800, fn: () => { this.footstep(0.44) } },
+      { t: 17200, fn: () => { this.footstep(0.46) } },
+      // Right after "don't look back." lands -> FULL JUMPSCARE SLAM!
+      { t: 18850, fn: () => { this.flash(true, 180); this.screech(1.15, 0.48); this.paperTear(); this.impact(1.0); this.shake(680); this.glitch(520) } },
 
-      // Act 3: Visual Montage -> Office -> Corridor -> Hiring Manager (18.5-29.5s)
-      { t: 18500, fn: () => { this.showEl('mOffice', true); this.flicker() } },
-      { t: 22300, fn: () => { this.showEl('mOffice', false); this.showEl('mCorridor', true); this.showEl('mStrobe', true); this.glitch(220); this.impact(0.55) } },
-      { t: 23800, fn: () => { this.showEl('mCorridor', false); this.showEl('mStrobe', false); this.showEl('mBoss', true); this.riser(5.4) } },
-      { t: 27000, fn: () => {
+      // Act 3: Visual Montage -> Office -> Corridor -> Hiring Manager (21.0-33.8s)
+      { t: 21000, fn: () => { this.showEl('mOffice', true); this.flicker() } },
+      { t: 21300, fn: () => { playClip('act3') } },
+      { t: 25000, fn: () => { this.showEl('mOffice', false); this.showEl('mCorridor', true); this.showEl('mStrobe', true); this.glitch(220); this.impact(0.5) } },
+      { t: 28200, fn: () => { this.showEl('mCorridor', false); this.showEl('mStrobe', false); this.showEl('mBoss', true); this.riser(5.4) } },
+      { t: 31600, fn: () => {
         this.glitch(280); this.impact(0.7)
         if (t3) { t3.textContent = 'NO EXIT.'; t3.className = 'introCaption show' }
       }},
 
-      // Act 4: Title Slam (29.5-38s)
-      { t: 29500, fn: () => { this.flash(false, 95); this.impact(1.0); this.glitch(480); this.showEl('s4Logo', true) } },
-      { t: 32200, fn: () => { this.showEl('s4Tag', true) } },
+      // Act 4: Title Slam (33.8-42.0s)
+      { t: 33800, fn: () => { this.flash(false, 95); this.impact(1.0); this.glitch(480); this.showEl('s4Logo', true) } },
+      { t: 34000, fn: () => { playClip('act4') } },
+      { t: 36300, fn: () => { this.showEl('s4Tag', true) } },
     ]
 
     window.addEventListener('keydown', this.onKey)
@@ -657,9 +680,9 @@ export class IntroCinematic {
 
       for (const a of ACTS) this.showEl(a.id, elapsed >= a.start && elapsed < a.end)
 
-      if (elapsed >= 9000 && elapsed < 18500) this.renderAct2((elapsed - 9000) / 1000, dt)
-      if (elapsed >= 18500 && elapsed < 29500) this.drawRain(dt, elapsed < 23800 ? 0.95 : 0.4)
-      if (elapsed >= 29500) this.drawEmbers(dt)
+      if (elapsed >= 9800 && elapsed < 21000) this.renderAct2((elapsed - 9800) / 1000, dt)
+      if (elapsed >= 21000 && elapsed < 33800) this.drawRain(dt, elapsed < 28200 ? 0.95 : 0.4)
+      if (elapsed >= 33800) this.drawEmbers(dt)
 
       for (let i = 0; i < cues.length; i++) {
         if (!this.fired.has(i) && elapsed >= cues[i].t) {
@@ -677,6 +700,17 @@ export class IntroCinematic {
     this.raf = requestAnimationFrame(tick)
   }
 
+  stopVoices() {
+    for (const a of this.clips) {
+      try {
+        a.pause()
+        a.currentTime = 0
+      } catch {}
+    }
+    this.clips = []
+    this.voice = null
+  }
+
   finish() {
     if (!this.running) return
     this.running = false
@@ -685,13 +719,7 @@ export class IntroCinematic {
     for (const id of this.timers) clearTimeout(id)
     this.timers = []
 
-    if (this.voice) {
-      try {
-        this.voice.pause()
-        this.voice.currentTime = 0
-      } catch {}
-      this.voice = null
-    }
+    this.stopVoices()
     if (this.audioCtx) {
       try {
         this.drone?.osc.stop()
