@@ -60,13 +60,13 @@ function preview(parent, material, rim, id) {
     box(0xc86a1e, 0, 0.14, -0.115, 0.38, 0.24, 0.015, 0.18)
     box(0xc86a1e, 0.28, -0.05, 0, 0.16, 0.025, 0.12)
   } else if (id === 'nailgun') {
-    // Industrial yellow nailgun with glowing drum magazine
-    box(steel, 0, 0.05, 0, 0.48, 0.14, 0.11)
-    box(yellow, 0.12, 0.03, 0, 0.34, 0.11, 0.14)
-    box(yellow, -0.32, 0.04, 0, 0.24, 0.09, 0.09)
-    pin(yellow, 0.1, -0.14, 0, 0.15, 0.12)
-    pin(0xffa818, 0.1, -0.14, 0, 0.11, 0.13)
-    box(iron, -0.1, -0.1, 0, 0.075, 0.18, 0.07, -0.25)
+    // 6-barrel rotary pneumatic minigun Nailgun silhouette
+    pin(0x596066, 0.26, 0.02, 0, 0.085, 0.56, true)
+    pin(0x25292d, 0.02, 0.02, 0, 0.105, 0.26, true)
+    box(0x25292d, 0.06, 0.16, 0, 0.14, 0.11, 0.12)
+    pin(0x9aa2a8, 0.02, -0.06, -0.14, 0.12, 0.09)
+    pin(0x8f6f2e, -0.12, 0.08, 0, 0.045, 0.06)
+    box(0x171819, -0.22, 0.04, 0, 0.07, 0.18, 0.06, -0.15)
   } else {
     // Double-barrel SWINGLINE stapler coach gun silhouette
     box(0x596066, 0.14, 0.06, -0.05, 0.44, 0.075, 0.075)

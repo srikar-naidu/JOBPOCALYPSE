@@ -1516,6 +1516,10 @@ export class Arms {
       const stroke = ease(shot, 0, 0.025) * (1 - ease(shot, 0.028, 0.085))
       group.carrier.position.z = weapon === 'laptop' ? -3.2 * stroke : 3.2 * stroke
     }
+    if (group.rotor) {
+      // Spin the 6-barrel rotary Nailgun cluster rapidly while firing!
+      group.rotor.rotation.z += dt * (shot < 0.28 ? 22 : 0.6)
+    }
     const breathe = drift * sin(time * 2.26) * 0.12
     const swaySide = this.kickSide * recoil
     const seat = sin(PI * clamp((reload - 0.67) / 0.16, 0, 1))

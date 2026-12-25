@@ -161,6 +161,97 @@ function stapleStripTex() {
   })
 }
 
+/** Analog brass pressure gauge dial face for the pneumatic Nailgun */
+function pressureGaugeTex() {
+  return canvasTex(128, 128, (ctx, w, h) => {
+    const cx = w / 2, cy = h / 2, r = w * 0.46
+    ctx.fillStyle = '#e8e2d4'
+    ctx.beginPath(); ctx.arc(cx, cy, r, 0, PI * 2); ctx.fill()
+    ctx.strokeStyle = '#1e2022'; ctx.lineWidth = 4
+    ctx.beginPath(); ctx.arc(cx, cy, r - 2, 0, PI * 2); ctx.stroke()
+    // Tick marks around dial
+    for (let i = 0; i <= 10; i++) {
+      const a = PI * 0.75 + (i / 10) * PI * 1.5
+      ctx.strokeStyle = i >= 8 ? '#c4221a' : '#1b1d1f'
+      ctx.lineWidth = i % 2 === 0 ? 3 : 1.5
+      ctx.beginPath()
+      ctx.moveTo(cx + Math.cos(a) * (r * 0.68), cy + Math.sin(a) * (r * 0.68))
+      ctx.lineTo(cx + Math.cos(a) * (r * 0.88), cy + Math.sin(a) * (r * 0.88))
+      ctx.stroke()
+    }
+    // Needle pointing into high pressure
+    const na = PI * 1.85
+    ctx.strokeStyle = '#c4221a'; ctx.lineWidth = 3.5
+    ctx.beginPath()
+    ctx.moveTo(cx, cy)
+    ctx.lineTo(cx + Math.cos(na) * (r * 0.72), cy + Math.sin(na) * (r * 0.72))
+    ctx.stroke()
+    ctx.fillStyle = '#181a1c'
+    ctx.beginPath(); ctx.arc(cx, cy, 5, 0, PI * 2); ctx.fill()
+  })
+}
+
+/** Radial coiled steel framing nails visible inside the transparent drum */
+function coilNailDrumTex() {
+  return canvasTex(256, 256, (ctx, w, h) => {
+    const cx = w / 2, cy = h / 2
+    ctx.fillStyle = '#202428'
+    ctx.fillRect(0, 0, w, h)
+    // Concentric rings of tightly packed steel nail heads
+    for (let ring = 22; ring < 118; ring += 9) {
+      const count = Math.floor((2 * PI * ring) / 9)
+      for (let i = 0; i < count; i++) {
+        const a = (i / count) * PI * 2
+        const x = cx + Math.cos(a) * ring, y = cy + Math.sin(a) * ring
+        ctx.fillStyle = (i + ring) % 2 === 0 ? '#aeb6bc' : '#707880'
+        ctx.beginPath(); ctx.arc(x, y, 2.8, 0, PI * 2); ctx.fill()
+      }
+    }
+    // Outer ring of pointed nail shanks
+    ctx.strokeStyle = '#c8d0d6'; ctx.lineWidth = 2
+    for (let i = 0; i < 42; i++) {
+      const a = (i / 42) * PI * 2
+      ctx.beginPath()
+      ctx.moveTo(cx + Math.cos(a) * 102, cy + Math.sin(a) * 102)
+      ctx.lineTo(cx + Math.cos(a) * 124, cy + Math.sin(a) * 124)
+      ctx.stroke()
+    }
+    // Center steel spindle cap
+    ctx.fillStyle = '#383e42'
+    ctx.beginPath(); ctx.arc(cx, cy, 18, 0, PI * 2); ctx.fill()
+    ctx.fillStyle = '#14171a'
+    ctx.beginPath(); ctx.arc(cx, cy, 7, 0, PI * 2); ctx.fill()
+  })
+}
+
+/** Muted diagonal ochre/black industrial hazard stripe band */
+function hazardBandTex() {
+  return canvasTex(128, 64, (ctx, w, h) => {
+    ctx.fillStyle = '#9b7820'
+    ctx.fillRect(0, 0, w, h)
+    ctx.fillStyle = '#18191a'
+    for (let x = -h; x < w + h; x += 24) {
+      ctx.beginPath()
+      ctx.moveTo(x, h); ctx.lineTo(x + 12, h)
+      ctx.lineTo(x + 12 + h, 0); ctx.lineTo(x + h, 0)
+      ctx.closePath(); ctx.fill()
+    }
+  })
+}
+
+/** Red/black braided pneumatic air hose texture */
+function braidedHoseTex() {
+  return canvasTex(128, 32, (ctx, w, h) => {
+    ctx.fillStyle = '#19191b'
+    ctx.fillRect(0, 0, w, h)
+    ctx.strokeStyle = '#7f2420'; ctx.lineWidth = 4
+    for (let x = -32; x < w + 32; x += 16) {
+      ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x + 24, h); ctx.stroke()
+      ctx.beginPath(); ctx.moveTo(x + 24, 0); ctx.lineTo(x, h); ctx.stroke()
+    }
+  }, 4, 1)
+}
+
 /** Machined steel side receiver plate engraved with SWINGLINE */
 function swinglinePlateTex() {
   return canvasTex(256, 128, (ctx, w, h) => {
@@ -194,6 +285,10 @@ function createPalette() {
   const texPerf = perfHeatShieldTex()
   const texStaples = stapleStripTex()
   const texSwingline = swinglinePlateTex()
+  const texGauge = pressureGaugeTex()
+  const texCoil = coilNailDrumTex()
+  const texHazard = hazardBandTex()
+  const texHose = braidedHoseTex()
 
   return {
     ochre: new T.MeshStandardMaterial({ map: texOchre, roughness: 0.58, metalness: 0.36 }),
@@ -206,6 +301,11 @@ function createPalette() {
     perfSteel: new T.MeshStandardMaterial({ map: texPerf, roughness: 0.38, metalness: 0.84 }),
     stapleChrome: new T.MeshStandardMaterial({ map: texStaples, roughness: 0.24, metalness: 0.92 }),
     swinglinePlate: new T.MeshStandardMaterial({ map: texSwingline, roughness: 0.42, metalness: 0.78 }),
+    gaugeFace: new T.MeshBasicMaterial({ map: texGauge }),
+    coilDrum: new T.MeshStandardMaterial({ map: texCoil, roughness: 0.45, metalness: 0.75 }),
+    hazard: new T.MeshStandardMaterial({ map: texHazard, roughness: 0.62, metalness: 0.28 }),
+    hose: new T.MeshStandardMaterial({ map: texHose, roughness: 0.78, metalness: 0.16 }),
+    clearShell: new T.MeshStandardMaterial({ color: 0xc8d8e0, transparent: true, opacity: 0.28, roughness: 0.12, metalness: 0.25, side: T.DoubleSide }),
     dark: new T.MeshStandardMaterial({ color: 0x16181a, roughness: 0.62, metalness: 0.55 }),
     amberLED: new T.MeshStandardMaterial({ color: 0xc97b18, emissive: 0xff8c10, emissiveIntensity: 1.5, roughness: 0.25, metalness: 0.2 }),
     emerald: new T.MeshStandardMaterial({ color: 0x1d8a4b, emissive: 0x19d062, emissiveIntensity: 1.25, roughness: 0.18, metalness: 0.25 }),
@@ -505,7 +605,7 @@ function buildStapler() {
   }
 }
 
-// ─── 3. NAILGUN (Weathered Ochre & Gunmetal Drum-Fed Rifle) ──────────────────
+// ─── 3. NAILGUN — 6-Barrel Rotary Pneumatic Minigun Nailer ────────────────────
 function buildNailgun() {
   const P = pal()
   const group = new T.Group()
@@ -513,68 +613,124 @@ function buildNailgun() {
   group.carrier = carrier
   group.add(carrier)
 
-  // Brushed gunmetal steel upper receiver
-  group.add(box(3.3, 3.4, 15.5, P.steel, 0, 0.6, -4.5))
-  group.add(box(3.38, 1.5, 4.2, P.gunmetal, 0, 1.3, 3.2, -0.35, 0, 0))
+  // ── 6-Barrel Rotating Gatling Nail Cluster (spins live when firing!)
+  const rotor = new T.Group()
+  rotor.position.set(0, 0.2, -16.8)
+  group.rotor = rotor
+  const clusterR = 1.85
+  for (let i = 0; i < 6; i++) {
+    const a = (i / 6) * PI * 2
+    const bx = Math.cos(a) * clusterR
+    const by = Math.sin(a) * clusterR
+    // Long brushed-gunmetal steel barrel tube
+    rotor.add(cyl(0.46, 0.46, 22.4, 12, P.steel, bx, by, 0, half, 0, 0))
+    // Hollow dark muzzle bore tip
+    rotor.add(cyl(0.32, 0.32, 1.0, 10, P.dark, bx, by, -11.3, half, 0, 0))
+  }
+  // 4 machined dark-steel circular collar clamp rings holding all 6 barrels
+  for (const cz of [8.2, 2.2, -6.4, -9.8]) {
+    rotor.add(new T.Mesh(new T.TorusGeometry(clusterR + 0.05, 0.48, 8, 24), P.gunmetal).translateZ(cz))
+  }
+  // Solid inner rotor spindle shaft
+  rotor.add(cyl(0.65, 0.65, 21.8, 12, P.dark, 0, 0, 0.4, half, 0, 0))
+  group.add(rotor)
 
-  // Scratched safety-ochre side shrouds
-  group.add(box(4.2, 2.55, 11.4, P.ochre, 0, -0.3, -10.8))
-  for (let i = 0; i < 5; i++) {
-    group.add(box(4.32, 0.95, 0.30, P.dark, 0, -0.1, -13.5 + i * 1.15, 0.25, 0, 0))
+  // ── Heavy Cylindrical Pneumatic Motor Housing
+  group.add(cyl(2.65, 2.65, 9.8, 20, P.gunmetal, 0, 0.3, -1.6, half, 0, 0))
+  // Muted industrial diagonal hazard-stripe caution band
+  group.add(cyl(2.70, 2.70, 1.8, 20, P.hazard, 0, 0.3, -4.4, half, 0, 0))
+  // Lower auxiliary pneumatic pressure cylinder
+  group.add(cyl(1.35, 1.35, 7.6, 16, P.gunmetal, -1.2, -2.55, -0.8, half, 0, 0))
+  // Antique-brass quick-disconnect hydraulic/air fittings at rear
+  for (const [fx, fy] of [[-1.2, -2.55], [0.85, -1.35]]) {
+    group.add(cyl(0.45, 0.45, 2.2, 10, P.brass, fx, fy, 3.8, half, 0, 0))
+    group.add(cyl(0.56, 0.56, 0.75, 10, P.brass, fx, fy, 4.6, half, 0, 0))
   }
 
-  // Heavy steel muzzle block + pneumatic nose tip
-  group.add(box(2.55, 2.7, 3.8, P.gunmetal, 0, -0.2, -17.6))
-  group.add(cyl(0.62, 0.62, 2.4, 12, P.steel, 0, -0.2, -19.3, half, 0, 0))
-  group.add(box(0.24, 1.3, 0.36, P.dark, 0, 1.4, -18.2))
-  carrier.add(box(1.1, 0.55, 6.4, P.gunmetal, 0, 2.35, -3.5))
+  // Coiled red/black braided pneumatic air hoses curving behind motor housing
+  const hose1 = new T.TubeGeometry(
+    new T.CatmullRomCurve3([
+      new T.Vector3(-1.2, -2.55, 5.2),
+      new T.Vector3(-2.3, -2.1, 7.6),
+      new T.Vector3(-1.4, 0.2, 7.8),
+      new T.Vector3(0, 0.4, 5.2),
+    ]),
+    20, 0.34, 8, false
+  )
+  group.add(new T.Mesh(hose1, P.hose))
+  const hose2 = new T.TubeGeometry(
+    new T.CatmullRomCurve3([
+      new T.Vector3(0.85, -1.35, 5.2),
+      new T.Vector3(1.85, -2.4, 7.2),
+      new T.Vector3(1.2, 1.1, 7.6),
+      new T.Vector3(0.4, 1.2, 4.8),
+    ]),
+    20, 0.30, 8, false
+  )
+  group.add(new T.Mesh(hose2, P.hose))
 
-  // Underslung weathered steel & ochre drum magazine showing dark nails
+  // ── Analog Brass Pressure Gauge Dial on upper-left side of housing
+  const gauge = new T.Group()
+  gauge.position.set(-2.35, 2.05, 0.5)
+  gauge.rotation.set(0.15, -half + 0.35, 0)
+  gauge.add(cyl(1.18, 1.18, 0.85, 20, P.brass, 0, 0, 0, half, 0, 0))
+  const dial = new T.Mesh(new T.CircleGeometry(1.02, 20), P.gaugeFace)
+  dial.position.z = 0.45
+  gauge.add(dial)
+  group.add(gauge)
+
+  // ── Side-Mounted Transparent Coil-Nail Drum Magazine + Nail Belt Feed!
   const drum = new T.Group()
-  drum.position.set(0, -4.9, -9.8)
-  drum.add(cyl(4.1, 4.1, 3.4, 24, P.ochre, 0, 0, 0, 0, 0, half))
-  drum.add(cyl(3.86, 3.86, 2.1, 24, P.dark, 0, 0, 0, 0, 0, half))
-  for (let i = 0; i < 16; i++) {
-    const a = (i / 16) * PI * 2
-    drum.add(box(1.75, 0.14, 0.52, P.steel, 0, Math.sin(a) * 3.7, Math.cos(a) * 3.7, -a, 0, 0))
-  }
-  for (const sx of [-1.76, 1.76]) {
-    for (let i = 0; i < 10; i++) {
-      const a = (i / 10) * PI * 2
-      drum.add(new T.Mesh(new T.SphereGeometry(0.20, 8, 6), P.amberLED).translateX(sx).translateY(Math.sin(a) * 3.55).translateZ(Math.cos(a) * 3.55))
-    }
-  }
+  drum.position.set(-4.3, -1.9, -4.8)
+  // Inner solid steel coiled-nail stack face (visible through clear shell!)
+  drum.add(cyl(3.25, 3.25, 2.15, 24, P.coilDrum, 0, 0, 0, 0, 0, half))
+  // Outer transparent polycarbonate clear drum shell
+  drum.add(cyl(3.55, 3.55, 2.6, 24, P.clearShell, 0, 0, 0, 0, 0, half))
+  // Dark steel rim rings & rear latch
+  drum.add(cyl(3.58, 3.58, 0.25, 24, P.gunmetal, 1.25, 0, 0, 0, 0, half))
+  drum.add(cyl(0.65, 0.65, 2.9, 12, P.gunmetal, 0, 0, 0, 0, 0, half))
   group.add(drum)
 
-  // Vulcanized grip & skeletonized ochre/rubber buttstock
-  group.add(box(1.9, 5.2, 2.5, P.rubber, 0, -3.8, 2.2, 0.28, 0, 0))
-  group.add(box(2.5, 2.2, 10.5, P.ochre, 0, 0.2, 9.2))
-  group.add(box(2.5, 4.6, 2.0, P.gunmetal, 0, -1.6, 13.8))
-  group.add(box(2.6, 4.8, 1.0, P.rubber, 0, -1.6, 15.0))
-  group.add(box(2.3, 1.2, 8.8, P.ochre, 0, -3.6, 9.8, -0.18, 0, 0))
+  // Curved metallic belt of framing nails feeding straight up from drum into breech!
+  for (let i = 0; i < 9; i++) {
+    const t = i / 8
+    const bx = -4.0 + t * 2.2
+    const by = 0.8 + Math.sin(t * PI * 0.65) * 1.4
+    group.add(box(0.18, 0.14, 1.35, P.steel, bx, by, -5.2, 0, 0, -0.5 + t * 0.6))
+    group.add(box(0.24, 0.08, 0.22, P.brass, bx, by, -5.2))
+  }
 
-  // Firm gloved right hand gripping the nailgun handle
-  group.add(gripHand(0.45, -3.7, 2.3, 1.02, 0.24, -0.10))
+  // ── Raised Heavy Steel Carry Handle Frame + Rear Vertical Chainsaw Grip
+  // Front upright hoop carry handle with brass bolts
+  group.add(box(5.6, 0.9, 2.2, P.gunmetal, 0, 2.75, -5.6))
+  group.add(box(0.55, 3.1, 0.65, P.gunmetal, -2.0, 4.35, -5.6))
+  group.add(box(0.55, 3.1, 0.65, P.gunmetal, 2.0, 4.35, -5.6))
+  group.add(box(4.55, 0.62, 0.65, P.gunmetal, 0, 5.75, -5.6))
+  for (const bx of [-2.4, 2.4]) {
+    group.add(cyl(0.28, 0.28, 0.55, 8, P.brass, bx, 2.75, -4.4, half, 0, 0))
+  }
+  // Angled truss bridge back to rear trigger handle
+  group.add(box(0.55, 0.55, 11.4, P.gunmetal, 0, 3.15, 0.4, -0.05, 0, 0))
+  group.add(box(0.55, 3.8, 0.75, P.gunmetal, 0, 1.2, 5.8))
+  // Rear vertical ribbed vulcanized-rubber spade/chainsaw handle grip
+  group.add(box(1.9, 5.2, 2.4, P.rubber, 0, 0.5, 6.8, -0.18, 0, 0))
 
-  // Compact ruggedized holographic optic
+  // Firm gloved right hand gripping the vertical rear handle
+  group.add(gripHand(0.45, -1.6, 6.4, 1.04, 0.2, -0.12))
+
+  // Low-profile top sight marker aligned between carry handle bars
   const optic = new T.Group()
-  optic.position.set(0, 2.85, -3.8)
-  optic.add(box(2.3, 0.45, 3.6, P.gunmetal, 0, -0.2, 0))
-  optic.add(box(0.32, 1.9, 2.4, P.ochre, -1.05, 0.85, 0.1))
-  optic.add(box(0.32, 1.9, 2.4, P.ochre, 1.05, 0.85, 0.1))
-  optic.add(box(2.4, 0.3, 2.4, P.gunmetal, 0, 1.85, 0.1))
-  optic.add(box(1.8, 1.5, 0.08, new T.MeshBasicMaterial({ color: 0xcc8822, transparent: true, opacity: 0.2, side: T.DoubleSide }), 0, 0.85, -0.1))
-  optic.add(new T.Mesh(new T.SphereGeometry(0.10, 8, 6), P.amberLED).translateY(0.85).translateZ(-0.12))
+  optic.position.set(0, 3.9, -5.6)
   group.add(optic)
 
   return {
     name: 'nailgun',
     group,
-    sight: { height: 3.7, optic },
+    sight: { height: 4.1, optic },
     scope: null,
     pistol: false,
     shotgun: false,
-    muzzle: -20.0,
+    muzzle: -28.0,
     capacity: 60,
   }
 }
