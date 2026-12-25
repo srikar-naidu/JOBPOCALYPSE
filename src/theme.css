@@ -456,6 +456,137 @@ footer b {
 em {
   font-style: normal;
 }
+.panel:has(#results:not([hidden])) {
+  width: min(560px, 94vw);
+}
+#results .dossier {
+  position: relative;
+  background: linear-gradient(165deg, #f5eee0 0%, #e6dac2 100%);
+  color: #1c1916;
+  border: 2px solid #2b241d;
+  border-radius: 4px;
+  padding: 1.1em 1.25em 1.2em;
+  margin-bottom: 1em;
+  box-shadow: 0 18px 46px rgba(0, 0, 0, 0.72), inset 0 0 38px rgba(74, 58, 36, 0.14);
+  overflow: hidden;
+  text-shadow: none;
+}
+#results .dossier::before {
+  content: "";
+  position: absolute;
+  inset: 7px;
+  border: 1.5px solid rgba(43, 36, 29, 0.25);
+  pointer-events: none;
+}
+#results .dossierHead {
+  border-bottom: 2px solid rgba(28, 25, 22, 0.22);
+  padding-bottom: 0.55em;
+  margin-bottom: 0.85em;
+}
+#results .dossierHead small {
+  display: block;
+  font-size: 0.68em;
+  letter-spacing: 0.16em;
+  color: #5b4f41;
+  font-weight: 800;
+}
+#results #summary {
+  margin: 0.2em 0 0;
+  color: #241f1a;
+  font-size: 0.92em;
+  font-weight: 700;
+}
+@keyframes stampSlam {
+  0% {
+    opacity: 0;
+    transform: rotate(-16deg) scale(2.9);
+  }
+  58% {
+    opacity: 1;
+    transform: rotate(-11deg) scale(0.92);
+  }
+  78% {
+    transform: rotate(-12.5deg) scale(1.04);
+  }
+  100% {
+    opacity: 0.94;
+    transform: rotate(-12deg) scale(1);
+  }
+}
+#resultStamp {
+  position: relative;
+  display: block;
+  width: fit-content;
+  margin: 0.18em auto 0.55em;
+  padding: 0.12em 0.48em;
+  font-family: Barlow, Arial, sans-serif;
+  font-size: clamp(2.5em, 7.5vw, 4.0em);
+  font-weight: 900;
+  letter-spacing: 0.12em;
+  line-height: 1.05;
+  text-transform: uppercase;
+  border: 6px double currentColor;
+  border-radius: 6px;
+  transform: rotate(-12deg);
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.18) inset;
+  animation: stampSlam 0.48s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+#resultStamp.accepted {
+  color: #0e9e49;
+  background: rgba(14, 158, 73, 0.08);
+  text-shadow: 0 0 18px rgba(14, 158, 73, 0.28);
+}
+#resultStamp.rejected {
+  color: #d61c17;
+  background: rgba(214, 28, 23, 0.08);
+  text-shadow: 0 0 18px rgba(214, 28, 23, 0.28);
+}
+#results .statGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.55em;
+}
+#results .statGrid div {
+  background: rgba(28, 25, 22, 0.07);
+  border: 1px solid rgba(28, 25, 22, 0.16);
+  border-radius: 3px;
+  padding: 0.45em 0.65em;
+  display: flex;
+  flex-direction: column;
+  gap: 0.08em;
+}
+#results .statGrid span {
+  font-size: 0.68em;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #5b4f41;
+}
+#results .statGrid b {
+  font-size: 1.48em;
+  font-family: Barlow;
+  color: #181411;
+  line-height: 1.1;
+}
+#results .resultActions {
+  display: flex;
+  gap: 0.7em;
+  flex-wrap: wrap;
+}
+#results .resultActions button {
+  flex: 1;
+  min-width: 150px;
+  padding: 0.58em 1em;
+}
+#ivResult strong.stampMini {
+  display: inline-block;
+  padding: 0.14em 0.55em;
+  border: 3px double currentColor;
+  border-radius: 4px;
+  letter-spacing: 0.08em;
+  transform: rotate(-3deg);
+  margin-bottom: 0.45em;
+  animation: stampSlam 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
 #results b {
   font-size: 1.38em;
   font-family: Barlow;

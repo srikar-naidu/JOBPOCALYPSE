@@ -260,8 +260,9 @@ $('ivSubmit').onclick = async () => {
   $('ivResult').hidden = false
   let effectText = ''
   if (res.verdict === 'pass') {
-    $('ivVerdict').textContent = 'ACCEPTED!  ·  ' + res.score + '/100'
-    $('ivVerdict').style.color = '#63ff9c'
+    $('ivVerdict').className = 'stampMini'
+    $('ivVerdict').textContent = 'ACCEPTED  ·  ' + res.score + '/100'
+    $('ivVerdict').style.color = '#1fd66b'
     if (game) {
       game.health = game.maxHealth
       game.power = Math.min(3, game.power + 1)
@@ -277,8 +278,9 @@ $('ivSubmit').onclick = async () => {
     $('ivSkip').hidden = true
     $('ivContinue').focus()
   } else {
-    $('ivVerdict').textContent = (res.verdict === 'partial' ? 'NOT CONVINCING ENOUGH  ·  ' : 'REJECTED  ·  ') + res.score + '/100'
-    $('ivVerdict').style.color = res.verdict === 'partial' ? '#ffd36b' : '#ff5b42'
+    $('ivVerdict').className = 'stampMini'
+    $('ivVerdict').textContent = (res.verdict === 'partial' ? 'WAITLISTED  ·  ' : 'REJECTED  ·  ') + res.score + '/100'
+    $('ivVerdict').style.color = res.verdict === 'partial' ? '#ffd36b' : '#ff3d2e'
     effectText = 'You must pass the interview to unlock the rescue helicopter. Try another question!'
     $('ivSkip').textContent = 'Try Another Question'
     $('ivSkip').hidden = false
@@ -419,6 +421,13 @@ function finish({ wave, kills, heads, arena, escaped, time }) {
   audio.rotor(0)
   if (!escaped) audio.play('end')
   titles.results = escaped ? 'OFFER RECEIVED' : 'APPLICATION REJECTED'
+  const stamp = $('resultStamp')
+  stamp.textContent = escaped ? 'ACCEPTED' : 'REJECTED'
+  stamp.className = escaped ? 'accepted' : 'rejected'
+  // Retrigger stamp slam animation cleanly on every run finish
+  stamp.style.animation = 'none'
+  void stamp.offsetWidth
+  stamp.style.animation = ''
   $('restart').textContent = escaped ? 'New Application' : 'Reapply'
   $('summary').textContent =
     arenas[arena] + '  ·  ' + fa(Math.floor(time / 60)) + 'm ' + fa(Math.floor(time % 60)) + 's'

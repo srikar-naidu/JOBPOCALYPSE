@@ -425,25 +425,23 @@
           <button class="quit">Abandon Application</button>
         </div>
         <div id="results" hidden>
-          <p id="summary"></p>
-          <label>
-            Hiring Round
-            <b id="last"></b>
-          </label>
-          <label>
-            Applications Rejected
-            <b id="total"></b>
-          </label>
-          <label>
-            Headshots
-            <b id="heads"></b>
-          </label>
-          <label>
-            Best Round
-            <b id="best"></b>
-          </label>
-          <button class="primary" id="restart">Reapply</button>
-          <button class="quit">Quit Job Hunt</button>
+          <div class="dossier">
+            <div class="dossierHead">
+              <small>HUMAN RESOURCES · FINAL DECISION</small>
+              <p id="summary"></p>
+            </div>
+            <div id="resultStamp" aria-live="polite">REJECTED</div>
+            <div class="statGrid">
+              <div><span>Hiring Round</span><b id="last"></b></div>
+              <div><span>Applications Rejected</span><b id="total"></b></div>
+              <div><span>Headshots</span><b id="heads"></b></div>
+              <div><span>Best Round</span><b id="best"></b></div>
+            </div>
+          </div>
+          <div class="resultActions">
+            <button class="primary" id="restart">Reapply</button>
+            <button class="quit">Quit Job Hunt</button>
+          </div>
         </div>
         <div id="error" hidden>
           <p>To run the game, you need a browser with WebGL 2 support and hardware acceleration.</p>

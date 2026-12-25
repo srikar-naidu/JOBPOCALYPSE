@@ -469,6 +469,137 @@ footer b {
 em {
   font-style: normal;
 }
+.panel:has(#results:not([hidden])) {
+  width: min(560px, 94vw);
+}
+#results .dossier {
+  position: relative;
+  background: linear-gradient(165deg, #f5eee0 0%, #e6dac2 100%);
+  color: #1c1916;
+  border: 2px solid #2b241d;
+  border-radius: 4px;
+  padding: 1.1em 1.25em 1.2em;
+  margin-bottom: 1em;
+  box-shadow: 0 18px 46px rgba(0, 0, 0, 0.72), inset 0 0 38px rgba(74, 58, 36, 0.14);
+  overflow: hidden;
+  text-shadow: none;
+}
+#results .dossier::before {
+  content: "";
+  position: absolute;
+  inset: 7px;
+  border: 1.5px solid rgba(43, 36, 29, 0.25);
+  pointer-events: none;
+}
+#results .dossierHead {
+  border-bottom: 2px solid rgba(28, 25, 22, 0.22);
+  padding-bottom: 0.55em;
+  margin-bottom: 0.85em;
+}
+#results .dossierHead small {
+  display: block;
+  font-size: 0.68em;
+  letter-spacing: 0.16em;
+  color: #5b4f41;
+  font-weight: 800;
+}
+#results #summary {
+  margin: 0.2em 0 0;
+  color: #241f1a;
+  font-size: 0.92em;
+  font-weight: 700;
+}
+@keyframes stampSlam {
+  0% {
+    opacity: 0;
+    transform: rotate(-16deg) scale(2.9);
+  }
+  58% {
+    opacity: 1;
+    transform: rotate(-11deg) scale(0.92);
+  }
+  78% {
+    transform: rotate(-12.5deg) scale(1.04);
+  }
+  100% {
+    opacity: 0.94;
+    transform: rotate(-12deg) scale(1);
+  }
+}
+#resultStamp {
+  position: relative;
+  display: block;
+  width: fit-content;
+  margin: 0.18em auto 0.55em;
+  padding: 0.12em 0.48em;
+  font-family: Barlow, Arial, sans-serif;
+  font-size: clamp(2.5em, 7.5vw, 4.0em);
+  font-weight: 900;
+  letter-spacing: 0.12em;
+  line-height: 1.05;
+  text-transform: uppercase;
+  border: 6px double currentColor;
+  border-radius: 6px;
+  transform: rotate(-12deg);
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.18) inset;
+  animation: stampSlam 0.48s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+#resultStamp.accepted {
+  color: #0e9e49;
+  background: rgba(14, 158, 73, 0.08);
+  text-shadow: 0 0 18px rgba(14, 158, 73, 0.28);
+}
+#resultStamp.rejected {
+  color: #d61c17;
+  background: rgba(214, 28, 23, 0.08);
+  text-shadow: 0 0 18px rgba(214, 28, 23, 0.28);
+}
+#results .statGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.55em;
+}
+#results .statGrid div {
+  background: rgba(28, 25, 22, 0.07);
+  border: 1px solid rgba(28, 25, 22, 0.16);
+  border-radius: 3px;
+  padding: 0.45em 0.65em;
+  display: flex;
+  flex-direction: column;
+  gap: 0.08em;
+}
+#results .statGrid span {
+  font-size: 0.68em;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #5b4f41;
+}
+#results .statGrid b {
+  font-size: 1.48em;
+  font-family: Barlow;
+  color: #181411;
+  line-height: 1.1;
+}
+#results .resultActions {
+  display: flex;
+  gap: 0.7em;
+  flex-wrap: wrap;
+}
+#results .resultActions button {
+  flex: 1;
+  min-width: 150px;
+  padding: 0.58em 1em;
+}
+#ivResult strong.stampMini {
+  display: inline-block;
+  padding: 0.14em 0.55em;
+  border: 3px double currentColor;
+  border-radius: 4px;
+  letter-spacing: 0.08em;
+  transform: rotate(-3deg);
+  margin-bottom: 0.45em;
+  animation: stampSlam 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
 #results b {
   font-size: 1.38em;
   font-family: Barlow;
@@ -1725,25 +1856,23 @@ nav button:not(.primary) {
           <button class="quit">Abandon Application</button>
         </div>
         <div id="results" hidden>
-          <p id="summary"></p>
-          <label>
-            Hiring Round
-            <b id="last"></b>
-          </label>
-          <label>
-            Applications Rejected
-            <b id="total"></b>
-          </label>
-          <label>
-            Headshots
-            <b id="heads"></b>
-          </label>
-          <label>
-            Best Round
-            <b id="best"></b>
-          </label>
-          <button class="primary" id="restart">Reapply</button>
-          <button class="quit">Quit Job Hunt</button>
+          <div class="dossier">
+            <div class="dossierHead">
+              <small>HUMAN RESOURCES · FINAL DECISION</small>
+              <p id="summary"></p>
+            </div>
+            <div id="resultStamp" aria-live="polite">REJECTED</div>
+            <div class="statGrid">
+              <div><span>Hiring Round</span><b id="last"></b></div>
+              <div><span>Applications Rejected</span><b id="total"></b></div>
+              <div><span>Headshots</span><b id="heads"></b></div>
+              <div><span>Best Round</span><b id="best"></b></div>
+            </div>
+          </div>
+          <div class="resultActions">
+            <button class="primary" id="restart">Reapply</button>
+            <button class="quit">Quit Job Hunt</button>
+          </div>
         </div>
         <div id="error" hidden>
           <p>To run the game, you need a browser with WebGL 2 support and hardware acceleration.</p>
@@ -6063,7 +6192,7 @@ Output ONLY a single savage, devastatingly funny corporate-roast trash-talk line
 Ask ONE sharp, funny, tough corporate interview question (max 22 words, no quotes, no preamble).`,GR=`You are the sarcastic AI Hiring Manager in JOBPOCALYPSE grading the player's job interview answer.
 Respond ONLY with valid JSON: {"verdict":"pass"|"partial"|"fail","score":0-100,"reply":"max 18 words witty corporate response"}.`,HE={wave:["We reviewed your application and immediately laughed in the conference room.","Another hiring round? Even your unpaid internship just blocked your number.","Per my last email, please stop embarrassing yourself and log off.","We are going with a candidate who actually survives entry-level roles.","Your resume has more gaps than your defensive strategy."],headshot:["Cute headshot. Still rejected for lacking twelve years of entry-level experience.","Sharp aim, tragic LinkedIn profile. Do not follow up.","Impressive shot \u2014 still going with the CEO nephew instead."],lowhp:["Your health bar is collapsing faster than your career prospects.","One more hit and we archive your resume straight into the shredder.","Pathetic stamina. You would never survive a 9-to-5 with us."],pickup:["Stealing office supplies already? Classic probationary-period desperation.","Bold weapon choice for someone begging for minimum wage.","Expense report denied. That gadget costs more than your signing bonus."],boss:["Final Interview starts now. Smile \u2014 I am rejecting you in person.","Welcome to my office. Your confidence ends on this carpet."],boss_dead:["Fine, you beat me. Pass my interview or you never leave this building.","Cute tantrum. Now convince me why you deserve that helicopter."]},OR=["Why should we hire you when you just stapled half the HR department?","Explain this 5-round gap in your resume without mentioning flying rejection letters.","Where do you see yourself in five minutes? Be honest.","Describe your greatest weakness, besides dodging giant A4 paper."],zE=s=>s[Math.floor(Math.random()*s.length)];function Wu(){try{return(localStorage.getItem(Vu)||"").trim()}catch{return""}}function IE(s){try{let e=(s||"").trim();e?localStorage.setItem(Vu,e):localStorage.removeItem(Vu)}catch{}}var Bu=!1;async function wE(s,e,t=6500){let i=new AbortController,n=setTimeout(()=>i.abort(),t);try{return await fetch(s,{...e,signal:i.signal})}finally{clearTimeout(n)}}async function Zu(s){if(Bu&&location.hostname==="127.0.0.1")return null;try{let e=await wE("/api/groq",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(s)});return e.status===404||e.status===405?(Bu=!0,null):e.ok?await e.json():null}catch{return location.hostname==="127.0.0.1"&&(Bu=!0),null}}async function Du(s,e,t=70,i=.9,n=!1){let r=Wu();if(!r)return null;try{let o={model:NR,messages:[{role:"system",content:s},{role:"user",content:e}],max_tokens:t,temperature:i};n&&(o.response_format={type:"json_object"});let a=await wE(qR,{method:"POST",headers:{"Content-Type":"application/json",Authorization:`Bearer ${r}`},body:JSON.stringify(o)});return a.ok?((await a.json()).choices?.[0]?.message?.content||"").trim():null}catch{return null}}var ah=null,ju=0;function ch(s,{muted:e=!1,volume:t=.8,boss:i=!1}={}){if(!(e||t<=0||!s||typeof window>"u"||!("speechSynthesis"in window)))try{let n=window.speechSynthesis;if(!i&&n.speaking)return;clearTimeout(ju);let r=()=>{try{let o=new SpeechSynthesisUtterance(s);ah=o;let a=n.getVoices()||[],c=a.find(l=>/en/i.test(l.lang)&&/natural|neural|online/i.test(l.name))||a.find(l=>/en/i.test(l.lang)&&/google|microsoft (guy|david|mark|aria|jenny)/i.test(l.name))||a.find(l=>/en/i.test(l.lang));c&&(o.voice=c),o.rate=i?.96:1.02,o.pitch=i?.94:1,o.volume=Math.max(.2,Math.min(1,t*1.35)),o.onend=o.onerror=()=>{ah===o&&(ah=null)},n.speak(o)}catch{}};n.speaking||n.pending?(n.cancel(),ju=setTimeout(r,120)):r()}catch{}}function ME(){try{clearTimeout(ju),ah=null,typeof window<"u"&&"speechSynthesis"in window&&window.speechSynthesis.cancel()}catch{}}async function qE(s,e={}){let t=`Event: ${s}. Round: ${e.wave||1}. Weapon: ${e.weapon||"PEN PIERCER"}. Kills: ${e.kills||0}. Headshots: ${e.heads||0}. Health: ${Math.round(e.health||100)}/${e.maxHealth||100}.`,i=await Zu({mode:"taunt",context:t});if(i?.line)return{line:i.line,live:!0};let n=await Du(_R,t,48,.95,!1);return n?{line:n.replace(/^["']|["']$/g,"").trim(),live:!0}:{line:zE(HE[s]||HE.wave),live:!1}}async function NE(s={}){let e=`Round 5 Final Interview. Kills: ${s.kills||0}. Headshots: ${s.heads||0}. Weapon: ${s.weapon||"PEN PIERCER"}.`,t=await Zu({mode:"interview_question",context:e});if(t?.question)return{question:t.question,live:!0};let i=await Du(JR,e,65,.9,!1);return i?{question:i.replace(/^["']|["']$/g,"").trim(),live:!0}:{question:zE(OR),live:!1}}async function _E(s,e,t={}){let i=String(e||"").trim(),n=`Round ${t.wave||5}, Kills: ${t.kills||0}, Weapon: ${t.weapon||"PEN PIERCER"}.`,r=await Zu({mode:"interview_judge",question:s,answer:i,context:n});if(r?.verdict&&r?.reply)return{...r,live:!0};let o=await Du(GR,`Question: ${s}
 Candidate Answer: ${i}
-Run Context: ${n}`,110,.75,!0);if(o)try{let c=JSON.parse(o);return{verdict:["pass","partial","fail"].includes(c.verdict)?c.verdict:"partial",score:Math.max(0,Math.min(100,Math.round(Number(c.score)||50))),reply:String(c.reply||"Interesting answer. Noted in your file.").slice(0,160),live:!0}}catch{}let a=i.length;return a>=28?{verdict:"pass",score:84,reply:"Impressive spin. Approved for combat synergy bonus.",live:!1}:a>=10?{verdict:"partial",score:58,reply:"Acceptable corporate buzzwords. Minor stipend granted.",live:!1}:{verdict:"fail",score:22,reply:"Too brief. Confidence docked pending review.",live:!1}}var Se=s=>document.getElementById(s),on=new oh,Cr=matchMedia("(pointer:coarse)").matches,xt={keys:new Set,side:0,forward:0,dx:0,dy:0,aim:!1,fire:!1,tap:!1,touch:Cr},tt={quality:Cr?0:1,sensitivity:100,gain:70,angle:71,finish:"graphite",optic:"auto",shake:!0,ai:!0,muted:!1,best:0,arena:"office",records:{}};try{Object.assign(tt,JSON.parse(localStorage.getItem("jobpocalypse-v1")||"{}"))}catch{}Object.hasOwn(Lo,tt.arena)||(tt.arena="office");var OE;(OE=tt.records).alpine??(OE.alpine=tt.best);var CE;(CE=tt.records).office??(CE.office=0);var jo=()=>{try{localStorage.setItem("jobpocalypse-v1",JSON.stringify(tt))}catch{}},yt="menu",it=null,rn="",Rc=0,Gr=!1,gc=!1,Ds=!1,Xu={pause:"JOB HUNT PAUSED",help:"Survival Guide",settings:"Settings",results:"APPLICATION REJECTED",error:"Unable to Launch",maps:"Select Location",rewards:"Choose a Career Booster",interview:"FINAL INTERVIEW",confirm:"New Run"};function lh(){let s=V0(tt.arena);Se("start").querySelector("span").textContent=s?"Continue Round "+hi(s.wave):"Enter the Job Market",Se("mapSelect").querySelector("span").textContent=Lo[tt.arena],Se("fresh").hidden=!s,Se("freshMenu").hidden=!s;for(let e of document.querySelectorAll("[data-arena]")){let t=e.dataset.arena,i=V0(t);e.setAttribute("aria-pressed",String(tt.arena===t)),e.querySelector("small").textContent=i?"Saved: Round "+hi(i.wave):tt.records[t]?"Best: Round "+hi(tt.records[t]):t==="harbor"?"Night  /  Rain":t==="office"?"Overcast  /  Abandoned":"Day  /  Snow"}}lh();Se("mapSelect").onclick=()=>{lh(),Hi("maps")};for(let s of document.querySelectorAll("[data-arena]"))s.onclick=()=>{tt.arena=s.dataset.arena,jo(),lh(),Hi("")};Se("fresh").onclick=()=>Hi("confirm");Se("freshMenu").onclick=()=>Hi("confirm");Se("practice").onclick=()=>vc(!1,!0);Se("newRun").onclick=()=>vc(!0);var Xs=Se("view"),Ku=(s,e,t)=>{Se(s).querySelector("use").setAttribute("href","#"+e),Se(s).setAttribute("aria-label",t),Se(s).title=t};function ku(){let s=tt.muted||tt.gain===0;on.volume(s?0:tt.gain/100),Ku("volume",s?"silent":"loud",s?"Unmute Audio":"Mute Audio")}ku();Se("volume").onclick=()=>{tt.gain?tt.muted=!tt.muted:(tt.gain=65,Se("gain").value=65,tt.muted=!1),ku(),jo()};document.fullscreenEnabled||(Se("full").hidden=!0);Se("full").onclick=async()=>{try{document.fullscreenElement?await document.exitFullscreen():await document.documentElement.requestFullscreen()}catch{}};document.addEventListener("fullscreenchange",()=>document.fullscreenElement?Ku("full","shrink","Exit Fullscreen"):Ku("full","expand","Fullscreen"));for(let s of["finish","optic"])Se(s).value=tt[s],Se(s).onchange=()=>{tt[s]=Se(s).value,jo()};for(let s of["sensitivity","quality","gain","angle","shake"]){let e=s==="shake"?"checked":"value";Se(s)[e]=tt[s],Se(s).oninput=()=>{tt[s]=s==="shake"?Se(s).checked:Number(Se(s).value),s==="gain"&&(tt.muted=!1,ku()),s==="quality"&&it?.armed&&it.resize(),jo()}}Se("aiEnabled").checked=tt.ai!==!1;Se("aiEnabled").oninput=()=>{tt.ai=Se("aiEnabled").checked,jo()};Se("groqKey").value=Wu();Se("groqKey").oninput=()=>IE(Se("groqKey").value);var JE=0;function CR(s,e=!1,t=!1){!s||yt!=="playing"||(Se("hrTag").textContent=e?"HR AI \xB7 LIVE":"HR COMMS",Se("hrText").textContent=s,Se("hrComm").hidden=!1,ch(s,{muted:tt.muted||tt.gain===0,volume:(tt.gain||70)/100,boss:t}),clearTimeout(JE),JE=setTimeout(()=>{Se("hrComm").hidden=!0},5600))}async function UR(s,e){try{let{line:t,live:i}=await qE(s,e);CR(t,i,s==="boss"||s==="boss_dead")}catch{}}var UE="";function LE(s){Se("ivResult").hidden=!0,Se("ivAnswer").value="",Se("ivAnswer").disabled=!1,Se("ivSubmit").hidden=!1,Se("ivSubmit").disabled=!1,Se("ivSkip").hidden=!0,Se("ivContinue").hidden=!0,Se("ivSource").textContent="CONNECTING TO HIRING MANAGER\u2026",Se("ivQuestion").textContent="Reviewing your resume before approving extraction\u2026";let e={wave:s.wave,kills:s.kills,heads:s.heads,weapon:s.gun};NE(e).then(({question:t,live:i})=>{UE=t,Se("ivSource").textContent=i?"LIVE \xB7 GROQ AI \u2014 PASS TO CALL HELICOPTER":"FINAL INTERVIEW \u2014 PASS TO CALL HELICOPTER",Se("ivQuestion").textContent=t,ch(t,{muted:tt.muted||tt.gain===0,volume:(tt.gain||70)/100,boss:!0}),Se("ivAnswer").focus()})}function LR(s){yt==="playing"&&(yt="interview",yc(),on.pause(!0),Se("hrComm").hidden=!0,Hi("interview"),LE(s))}function BR(){yt==="interview"&&(ME(),yt="playing",on.start(),Hi(""),hh(),Rc=performance.now())}Se("ivSkip").onclick=()=>{it&&LE(it)};Se("ivContinue").onclick=BR;Se("ivSubmit").onclick=async()=>{let s=Se("ivAnswer").value.trim();if(!s){Se("ivAnswer").focus();return}Se("ivSubmit").disabled=!0,Se("ivAnswer").disabled=!0,Se("ivSkip").hidden=!0,Se("ivSource").textContent="EVALUATING ANSWER\u2026";let e=it?{wave:it.wave,kills:it.kills,heads:it.heads,weapon:it.gun}:{},t=await _E(UE,s,e);Se("ivSource").textContent=t.live?"LIVE \xB7 GROQ AI":"HR INTERVIEW",Se("ivResult").hidden=!1;let i="";t.verdict==="pass"?(Se("ivVerdict").textContent="ACCEPTED!  \xB7  "+t.score+"/100",Se("ivVerdict").style.color="#63ff9c",it&&(it.health=it.maxHealth,it.power=Math.min(3,it.power+1),it.points+=500,it.grenades=Math.min(4,it.grenades+2),it.exitOpen=!0,on.play("rescue")),i="HELICOPTER INBOUND! Board the evac ring to claim your offer.",Se("ivContinue").textContent="Board Helicopter",Se("ivContinue").hidden=!1,Se("ivSubmit").hidden=!0,Se("ivSkip").hidden=!0,Se("ivContinue").focus()):(Se("ivVerdict").textContent=(t.verdict==="partial"?"NOT CONVINCING ENOUGH  \xB7  ":"REJECTED  \xB7  ")+t.score+"/100",Se("ivVerdict").style.color=t.verdict==="partial"?"#ffd36b":"#ff5b42",i="You must pass the interview to unlock the rescue helicopter. Try another question!",Se("ivSkip").textContent="Try Another Question",Se("ivSkip").hidden=!1,Se("ivSubmit").hidden=!0,Se("ivContinue").hidden=!0,Se("ivSkip").focus()),Se("ivReply").textContent=t.reply,ch(t.reply,{muted:tt.muted||tt.gain===0,volume:(tt.gain||70)/100,boss:!0}),Se("ivEffect").textContent=i};function Hi(s){rn=s;for(let e in Xu)Se(e).hidden=e!==s;Se("overlay").hidden=!s,Se("back").hidden=["results","error","rewards","interview"].includes(s),Se("front").inert=!!s,Se("heading").textContent=Xu[s]||"",s?Se(s).querySelector("button,input,select")?.focus({preventScroll:!0}):document.activeElement?.blur(),document.querySelector(".panel").scrollTop=0}function Yu(){!rn||rn==="results"||rn==="rewards"||rn==="interview"||(rn==="pause"?dh():rn==="error"?ep():Hi(rn==="confirm"?"maps":yt==="paused"?"pause":""))}for(let s of document.querySelectorAll("[data-panel]"))s.onclick=()=>Hi(s.dataset.panel);for(let s of document.querySelectorAll(".return,#back"))s.onclick=Yu;for(let s of document.querySelectorAll(".quit"))s.onclick=ep;Se("overlay").onclick=s=>{s.target===Se("overlay")&&rn!=="pause"&&Yu()};function yc(){xt.keys.clear(),xt.fire=xt.aim=xt.tap=gc=!1,xt.dx=xt.dy=xt.forward=xt.side=0,Se("stick").firstElementChild.style.transform="",Se("zoom").style.background="",document.pointerLockElement&&document.exitPointerLock(),Xs.style.cursor="auto"}function hh(){if(!Cr){Ds=!1,Xs.style.cursor="none";try{if(!Xs.requestPointerLock){Ds=!0;return}Xs.requestPointerLock()?.catch(()=>{Ds=!0})}catch{Ds=!0}}}document.addEventListener("pointerlockerror",()=>{Ds=!0});document.addEventListener("pointerlockchange",()=>{let s=Gr;Gr=document.pointerLockElement===Xs,Gr?Ds=!1:s&&yt==="playing"&&Or(),Gr&&yt!=="playing"&&yt!=="loading"&&document.exitPointerLock()});function Or(){if(!(yt!=="playing"||it.escaped)){Se("runInfo").textContent=it.world.range?"Target Range  \xB7  "+hi(it.rangeHits)+" hits":Lo[it.arena]+"  \xB7  Hiring Round "+hi(it.wave)+(it.saved?"  \xB7  Progress saved":""),Se("owned").replaceChildren();for(let s of it.perks){let e=document.createElement("span");e.style.color=gn[s][3],e.textContent=gn[s][0],s==="revive"&&it.usedRevive&&(e.style.textDecoration="line-through"),Se("owned").append(e)}yt="paused",yc(),on.pause(!0),Hi("pause")}}function dh(){yt==="paused"&&(yt="playing",on.start(),Hi(""),hh(),Rc=performance.now())}function VR(s){yt="reward",yc(),on.pause(!0),Se("rewardLead").textContent="You survived Hiring Round "+hi(it.wave)+". Pick a Career Booster to continue.",Se("options").replaceChildren();for(let[e,t]of s.entries()){let[i,n,r,o]=gn[t],a=document.createElement("button");a.style.setProperty("--tone",o),a.innerHTML='<svg><use href="#'+r+'"/></svg><b>'+i+"</b><small>"+n+"</small><kbd>"+(e+1)+"</kbd>",a.onclick=()=>{yt==="reward"&&(yt="paused",dh(),it.pick(t))},Se("options").append(a)}Hi("rewards")}function jR({wave:s,kills:e,heads:t,arena:i,escaped:n,time:r}){yt="dead",yc(),on.rotor(0),n||on.play("end"),Xu.results=n?"OFFER RECEIVED":"APPLICATION REJECTED",Se("restart").textContent=n?"New Application":"Reapply",Se("summary").textContent=Lo[i]+"  \xB7  "+hi(Math.floor(r/60))+"m "+hi(Math.floor(r%60))+"s",tt.best=Math.max(s,tt.best),tt.records[i]=Math.max(s,tt.records[i]||0),jo(),pc(i,null);for(let[o,a]of Object.entries({last:s,total:e,heads:t,best:tt.records[i]}))Se(o).textContent=a;Hi("results")}function ep(){yt="menu",yc(),on.rotor(0),on.pause(!0),Hi(""),lh(),Se("front").hidden=!1,Se("hud").hidden=!0}async function vc(s=!1,e=!1){if(yt==="loading")return;let t=s||e?null:V0(tt.arena);Se("loading").textContent="Entering "+(e?"Target Range":Lo[tt.arena])+"\u2026",yt="loading",Hi(""),Se("hud").hidden=!0,Se("loading").hidden=!1,hh();try{on.start(),await new Promise(i=>requestAnimationFrame(()=>requestAnimationFrame(i))),it?.armed||(it=new sh(on,tt,xt,jR,VR,{onTaunt:UR,onInterview:LR}),await it.prepare()),await it.selectArena(e?"range":tt.arena),it.reset(t),it.tick(0),s&&pc(tt.arena,null),Se("front").hidden=!0,Se("hud").hidden=!1,yt="playing",Rc=performance.now(),(document.hidden||!document.hasFocus()||!Cr&&!Gr&&!Ds)&&Or()}catch(i){console.error(i),ep(),Hi("error")}finally{Se("loading").hidden=!0}}Se("start").onclick=()=>vc();Se("restart").onclick=()=>vc(!0);Se("resume").onclick=dh;Se("paws").onclick=Or;window.addEventListener("blur",Or);document.addEventListener("visibilitychange",()=>{document.hidden&&Or()});window.addEventListener("contextmenu",s=>s.preventDefault());window.addEventListener("keydown",s=>{if(!(s.ctrlKey||s.altKey||s.metaKey)&&yt!=="interview"){if(yt==="reward"&&/^Digit[123]$/.test(s.code)&&!s.repeat){Se("options").children[Number(s.code[5])-1]?.click();return}if(s.code==="Escape"){if(s.repeat)return;yt==="playing"?Or():rn!=="pause"&&Yu();return}if(s.code==="KeyP"&&!s.repeat){yt==="playing"?Or():rn==="pause"&&dh();return}if(yt!=="playing"){yt==="menu"&&!rn&&s.code==="Enter"&&document.activeElement===document.body&&vc();return}it.escaped||(s.preventDefault(),xt.keys.add(s.code),s.repeat||it.action(s.code))}});window.addEventListener("keyup",s=>xt.keys.delete(s.code));window.addEventListener("mousemove",s=>{yt==="playing"&&(Gr||Ds)&&!Cr&&(xt.dx+=s.movementX,xt.dy+=s.movementY)});Xs.addEventListener("mousedown",s=>{yt!=="playing"||Cr||(Gr||hh(),s.button===0&&(xt.fire=xt.tap=!0),s.button===2&&(xt.aim=!0))});window.addEventListener("mouseup",s=>{s.button===0&&(xt.fire=!1),s.button===2&&(xt.aim=!1)});Xs.addEventListener("wheel",s=>{yt==="playing"&&it.action("KeyQ")});function tp(s,e,t,i){let n=null,r,o;s.onpointerdown=a=>{!Cr||yt!=="playing"||n!==null||(n=a.pointerId,s.setPointerCapture(n),r=a.clientX,o=a.clientY,e(a))},s.onpointermove=a=>{a.pointerId===n&&(t(a,a.clientX-r,a.clientY-o),r=a.clientX,o=a.clientY)},s.onlostpointercapture=a=>{a.pointerId===n&&(n=null,i())}}var BE=(s,e,t)=>{xt.dx+=e*2,xt.dy+=t*2};tp(Xs,()=>{},BE,()=>{});tp(Se("fire"),()=>xt.tap=xt.fire=!0,BE,()=>xt.fire=!1);function GE(s){let e=Se("stick").getBoundingClientRect(),t=s.clientX-e.left-e.width/2,i=s.clientY-e.top-e.height/2,n=Math.max(e.width*.32,Math.hypot(t,i));xt.side=t/n,xt.forward=-i/n,Se("stick").firstElementChild.style.transform="translate("+xt.side*70+"%,"+-xt.forward*70+"%)"}tp(Se("stick"),GE,GE,()=>{xt.side=xt.forward=0,Se("stick").firstElementChild.style.transform=""});Se("zoom").onclick=()=>{gc=!gc,xt.aim=gc,Se("zoom").style.background=gc?"#d82c20ac":""};Se("load").onclick=()=>it.action("KeyR");Se("throw").onclick=()=>it.action("KeyG");Se("knife").onclick=()=>it.action("KeyV");Se("use").onclick=()=>it.action("KeyE");Se("change").onclick=()=>it.action("KeyQ");Se("inspect").onclick=()=>it.action("KeyF");var Sc=Se("wind"),Zs=Sc.getContext("2d"),WR=matchMedia("(prefers-reduced-motion:reduce)").matches,ZR=Array.from({length:104},(s,e)=>({x:Math.random(),y:Math.random(),s:Math.random(),ember:e%6===0}));function VE(){Sc.width=innerWidth,Sc.height=innerHeight,it?.armed&&it.resize()}window.addEventListener("resize",VE);VE();function DR(s){let e=Sc.width,t=Sc.height;Zs.clearRect(0,0,e,t);for(let i of ZR){let n=1+i.s*2;i.x=(i.x+s*n*.035)%1,i.y=(1+i.y+s*n*(i.ember?-.036:.048))%1;let r=i.x*e,o=i.y*t;Zs.strokeStyle=i.ember?"#ff602b":"#daedf7",Zs.lineWidth=i.ember?1.8:1.04,Zs.globalAlpha=(i.ember?.7:.33)*i.s,Zs.beginPath(),Zs.moveTo(r,o),Zs.lineTo(r+n*(i.ember?1.2:1.8),o+n*(i.ember?-1:1.8)),Zs.stroke()}}function jE(s){requestAnimationFrame(jE);let e=Math.max(0,Math.min(.083,(s-Rc)/1e3));Rc=s,yt==="playing"?it.tick(e):yt==="menu"&&!WR&&!rn&&DR(e)}requestAnimationFrame(jE);})();
+Run Context: ${n}`,110,.75,!0);if(o)try{let c=JSON.parse(o);return{verdict:["pass","partial","fail"].includes(c.verdict)?c.verdict:"partial",score:Math.max(0,Math.min(100,Math.round(Number(c.score)||50))),reply:String(c.reply||"Interesting answer. Noted in your file.").slice(0,160),live:!0}}catch{}let a=i.length;return a>=28?{verdict:"pass",score:84,reply:"Impressive spin. Approved for combat synergy bonus.",live:!1}:a>=10?{verdict:"partial",score:58,reply:"Acceptable corporate buzzwords. Minor stipend granted.",live:!1}:{verdict:"fail",score:22,reply:"Too brief. Confidence docked pending review.",live:!1}}var Se=s=>document.getElementById(s),on=new oh,Cr=matchMedia("(pointer:coarse)").matches,xt={keys:new Set,side:0,forward:0,dx:0,dy:0,aim:!1,fire:!1,tap:!1,touch:Cr},tt={quality:Cr?0:1,sensitivity:100,gain:70,angle:71,finish:"graphite",optic:"auto",shake:!0,ai:!0,muted:!1,best:0,arena:"office",records:{}};try{Object.assign(tt,JSON.parse(localStorage.getItem("jobpocalypse-v1")||"{}"))}catch{}Object.hasOwn(Lo,tt.arena)||(tt.arena="office");var OE;(OE=tt.records).alpine??(OE.alpine=tt.best);var CE;(CE=tt.records).office??(CE.office=0);var jo=()=>{try{localStorage.setItem("jobpocalypse-v1",JSON.stringify(tt))}catch{}},yt="menu",it=null,rn="",Rc=0,Gr=!1,gc=!1,Ds=!1,Xu={pause:"JOB HUNT PAUSED",help:"Survival Guide",settings:"Settings",results:"APPLICATION REJECTED",error:"Unable to Launch",maps:"Select Location",rewards:"Choose a Career Booster",interview:"FINAL INTERVIEW",confirm:"New Run"};function lh(){let s=V0(tt.arena);Se("start").querySelector("span").textContent=s?"Continue Round "+hi(s.wave):"Enter the Job Market",Se("mapSelect").querySelector("span").textContent=Lo[tt.arena],Se("fresh").hidden=!s,Se("freshMenu").hidden=!s;for(let e of document.querySelectorAll("[data-arena]")){let t=e.dataset.arena,i=V0(t);e.setAttribute("aria-pressed",String(tt.arena===t)),e.querySelector("small").textContent=i?"Saved: Round "+hi(i.wave):tt.records[t]?"Best: Round "+hi(tt.records[t]):t==="harbor"?"Night  /  Rain":t==="office"?"Overcast  /  Abandoned":"Day  /  Snow"}}lh();Se("mapSelect").onclick=()=>{lh(),Hi("maps")};for(let s of document.querySelectorAll("[data-arena]"))s.onclick=()=>{tt.arena=s.dataset.arena,jo(),lh(),Hi("")};Se("fresh").onclick=()=>Hi("confirm");Se("freshMenu").onclick=()=>Hi("confirm");Se("practice").onclick=()=>vc(!1,!0);Se("newRun").onclick=()=>vc(!0);var Xs=Se("view"),Ku=(s,e,t)=>{Se(s).querySelector("use").setAttribute("href","#"+e),Se(s).setAttribute("aria-label",t),Se(s).title=t};function ku(){let s=tt.muted||tt.gain===0;on.volume(s?0:tt.gain/100),Ku("volume",s?"silent":"loud",s?"Unmute Audio":"Mute Audio")}ku();Se("volume").onclick=()=>{tt.gain?tt.muted=!tt.muted:(tt.gain=65,Se("gain").value=65,tt.muted=!1),ku(),jo()};document.fullscreenEnabled||(Se("full").hidden=!0);Se("full").onclick=async()=>{try{document.fullscreenElement?await document.exitFullscreen():await document.documentElement.requestFullscreen()}catch{}};document.addEventListener("fullscreenchange",()=>document.fullscreenElement?Ku("full","shrink","Exit Fullscreen"):Ku("full","expand","Fullscreen"));for(let s of["finish","optic"])Se(s).value=tt[s],Se(s).onchange=()=>{tt[s]=Se(s).value,jo()};for(let s of["sensitivity","quality","gain","angle","shake"]){let e=s==="shake"?"checked":"value";Se(s)[e]=tt[s],Se(s).oninput=()=>{tt[s]=s==="shake"?Se(s).checked:Number(Se(s).value),s==="gain"&&(tt.muted=!1,ku()),s==="quality"&&it?.armed&&it.resize(),jo()}}Se("aiEnabled").checked=tt.ai!==!1;Se("aiEnabled").oninput=()=>{tt.ai=Se("aiEnabled").checked,jo()};Se("groqKey").value=Wu();Se("groqKey").oninput=()=>IE(Se("groqKey").value);var JE=0;function CR(s,e=!1,t=!1){!s||yt!=="playing"||(Se("hrTag").textContent=e?"HR AI \xB7 LIVE":"HR COMMS",Se("hrText").textContent=s,Se("hrComm").hidden=!1,ch(s,{muted:tt.muted||tt.gain===0,volume:(tt.gain||70)/100,boss:t}),clearTimeout(JE),JE=setTimeout(()=>{Se("hrComm").hidden=!0},5600))}async function UR(s,e){try{let{line:t,live:i}=await qE(s,e);CR(t,i,s==="boss"||s==="boss_dead")}catch{}}var UE="";function LE(s){Se("ivResult").hidden=!0,Se("ivAnswer").value="",Se("ivAnswer").disabled=!1,Se("ivSubmit").hidden=!1,Se("ivSubmit").disabled=!1,Se("ivSkip").hidden=!0,Se("ivContinue").hidden=!0,Se("ivSource").textContent="CONNECTING TO HIRING MANAGER\u2026",Se("ivQuestion").textContent="Reviewing your resume before approving extraction\u2026";let e={wave:s.wave,kills:s.kills,heads:s.heads,weapon:s.gun};NE(e).then(({question:t,live:i})=>{UE=t,Se("ivSource").textContent=i?"LIVE \xB7 GROQ AI \u2014 PASS TO CALL HELICOPTER":"FINAL INTERVIEW \u2014 PASS TO CALL HELICOPTER",Se("ivQuestion").textContent=t,ch(t,{muted:tt.muted||tt.gain===0,volume:(tt.gain||70)/100,boss:!0}),Se("ivAnswer").focus()})}function LR(s){yt==="playing"&&(yt="interview",yc(),on.pause(!0),Se("hrComm").hidden=!0,Hi("interview"),LE(s))}function BR(){yt==="interview"&&(ME(),yt="playing",on.start(),Hi(""),hh(),Rc=performance.now())}Se("ivSkip").onclick=()=>{it&&LE(it)};Se("ivContinue").onclick=BR;Se("ivSubmit").onclick=async()=>{let s=Se("ivAnswer").value.trim();if(!s){Se("ivAnswer").focus();return}Se("ivSubmit").disabled=!0,Se("ivAnswer").disabled=!0,Se("ivSkip").hidden=!0,Se("ivSource").textContent="EVALUATING ANSWER\u2026";let e=it?{wave:it.wave,kills:it.kills,heads:it.heads,weapon:it.gun}:{},t=await _E(UE,s,e);Se("ivSource").textContent=t.live?"LIVE \xB7 GROQ AI":"HR INTERVIEW",Se("ivResult").hidden=!1;let i="";t.verdict==="pass"?(Se("ivVerdict").className="stampMini",Se("ivVerdict").textContent="ACCEPTED  \xB7  "+t.score+"/100",Se("ivVerdict").style.color="#1fd66b",it&&(it.health=it.maxHealth,it.power=Math.min(3,it.power+1),it.points+=500,it.grenades=Math.min(4,it.grenades+2),it.exitOpen=!0,on.play("rescue")),i="HELICOPTER INBOUND! Board the evac ring to claim your offer.",Se("ivContinue").textContent="Board Helicopter",Se("ivContinue").hidden=!1,Se("ivSubmit").hidden=!0,Se("ivSkip").hidden=!0,Se("ivContinue").focus()):(Se("ivVerdict").className="stampMini",Se("ivVerdict").textContent=(t.verdict==="partial"?"WAITLISTED  \xB7  ":"REJECTED  \xB7  ")+t.score+"/100",Se("ivVerdict").style.color=t.verdict==="partial"?"#ffd36b":"#ff3d2e",i="You must pass the interview to unlock the rescue helicopter. Try another question!",Se("ivSkip").textContent="Try Another Question",Se("ivSkip").hidden=!1,Se("ivSubmit").hidden=!0,Se("ivContinue").hidden=!0,Se("ivSkip").focus()),Se("ivReply").textContent=t.reply,ch(t.reply,{muted:tt.muted||tt.gain===0,volume:(tt.gain||70)/100,boss:!0}),Se("ivEffect").textContent=i};function Hi(s){rn=s;for(let e in Xu)Se(e).hidden=e!==s;Se("overlay").hidden=!s,Se("back").hidden=["results","error","rewards","interview"].includes(s),Se("front").inert=!!s,Se("heading").textContent=Xu[s]||"",s?Se(s).querySelector("button,input,select")?.focus({preventScroll:!0}):document.activeElement?.blur(),document.querySelector(".panel").scrollTop=0}function Yu(){!rn||rn==="results"||rn==="rewards"||rn==="interview"||(rn==="pause"?dh():rn==="error"?ep():Hi(rn==="confirm"?"maps":yt==="paused"?"pause":""))}for(let s of document.querySelectorAll("[data-panel]"))s.onclick=()=>Hi(s.dataset.panel);for(let s of document.querySelectorAll(".return,#back"))s.onclick=Yu;for(let s of document.querySelectorAll(".quit"))s.onclick=ep;Se("overlay").onclick=s=>{s.target===Se("overlay")&&rn!=="pause"&&Yu()};function yc(){xt.keys.clear(),xt.fire=xt.aim=xt.tap=gc=!1,xt.dx=xt.dy=xt.forward=xt.side=0,Se("stick").firstElementChild.style.transform="",Se("zoom").style.background="",document.pointerLockElement&&document.exitPointerLock(),Xs.style.cursor="auto"}function hh(){if(!Cr){Ds=!1,Xs.style.cursor="none";try{if(!Xs.requestPointerLock){Ds=!0;return}Xs.requestPointerLock()?.catch(()=>{Ds=!0})}catch{Ds=!0}}}document.addEventListener("pointerlockerror",()=>{Ds=!0});document.addEventListener("pointerlockchange",()=>{let s=Gr;Gr=document.pointerLockElement===Xs,Gr?Ds=!1:s&&yt==="playing"&&Or(),Gr&&yt!=="playing"&&yt!=="loading"&&document.exitPointerLock()});function Or(){if(!(yt!=="playing"||it.escaped)){Se("runInfo").textContent=it.world.range?"Target Range  \xB7  "+hi(it.rangeHits)+" hits":Lo[it.arena]+"  \xB7  Hiring Round "+hi(it.wave)+(it.saved?"  \xB7  Progress saved":""),Se("owned").replaceChildren();for(let s of it.perks){let e=document.createElement("span");e.style.color=gn[s][3],e.textContent=gn[s][0],s==="revive"&&it.usedRevive&&(e.style.textDecoration="line-through"),Se("owned").append(e)}yt="paused",yc(),on.pause(!0),Hi("pause")}}function dh(){yt==="paused"&&(yt="playing",on.start(),Hi(""),hh(),Rc=performance.now())}function VR(s){yt="reward",yc(),on.pause(!0),Se("rewardLead").textContent="You survived Hiring Round "+hi(it.wave)+". Pick a Career Booster to continue.",Se("options").replaceChildren();for(let[e,t]of s.entries()){let[i,n,r,o]=gn[t],a=document.createElement("button");a.style.setProperty("--tone",o),a.innerHTML='<svg><use href="#'+r+'"/></svg><b>'+i+"</b><small>"+n+"</small><kbd>"+(e+1)+"</kbd>",a.onclick=()=>{yt==="reward"&&(yt="paused",dh(),it.pick(t))},Se("options").append(a)}Hi("rewards")}function jR({wave:s,kills:e,heads:t,arena:i,escaped:n,time:r}){yt="dead",yc(),on.rotor(0),n||on.play("end"),Xu.results=n?"OFFER RECEIVED":"APPLICATION REJECTED";let o=Se("resultStamp");o.textContent=n?"ACCEPTED":"REJECTED",o.className=n?"accepted":"rejected",o.style.animation="none",o.offsetWidth,o.style.animation="",Se("restart").textContent=n?"New Application":"Reapply",Se("summary").textContent=Lo[i]+"  \xB7  "+hi(Math.floor(r/60))+"m "+hi(Math.floor(r%60))+"s",tt.best=Math.max(s,tt.best),tt.records[i]=Math.max(s,tt.records[i]||0),jo(),pc(i,null);for(let[a,c]of Object.entries({last:s,total:e,heads:t,best:tt.records[i]}))Se(a).textContent=c;Hi("results")}function ep(){yt="menu",yc(),on.rotor(0),on.pause(!0),Hi(""),lh(),Se("front").hidden=!1,Se("hud").hidden=!0}async function vc(s=!1,e=!1){if(yt==="loading")return;let t=s||e?null:V0(tt.arena);Se("loading").textContent="Entering "+(e?"Target Range":Lo[tt.arena])+"\u2026",yt="loading",Hi(""),Se("hud").hidden=!0,Se("loading").hidden=!1,hh();try{on.start(),await new Promise(i=>requestAnimationFrame(()=>requestAnimationFrame(i))),it?.armed||(it=new sh(on,tt,xt,jR,VR,{onTaunt:UR,onInterview:LR}),await it.prepare()),await it.selectArena(e?"range":tt.arena),it.reset(t),it.tick(0),s&&pc(tt.arena,null),Se("front").hidden=!0,Se("hud").hidden=!1,yt="playing",Rc=performance.now(),(document.hidden||!document.hasFocus()||!Cr&&!Gr&&!Ds)&&Or()}catch(i){console.error(i),ep(),Hi("error")}finally{Se("loading").hidden=!0}}Se("start").onclick=()=>vc();Se("restart").onclick=()=>vc(!0);Se("resume").onclick=dh;Se("paws").onclick=Or;window.addEventListener("blur",Or);document.addEventListener("visibilitychange",()=>{document.hidden&&Or()});window.addEventListener("contextmenu",s=>s.preventDefault());window.addEventListener("keydown",s=>{if(!(s.ctrlKey||s.altKey||s.metaKey)&&yt!=="interview"){if(yt==="reward"&&/^Digit[123]$/.test(s.code)&&!s.repeat){Se("options").children[Number(s.code[5])-1]?.click();return}if(s.code==="Escape"){if(s.repeat)return;yt==="playing"?Or():rn!=="pause"&&Yu();return}if(s.code==="KeyP"&&!s.repeat){yt==="playing"?Or():rn==="pause"&&dh();return}if(yt!=="playing"){yt==="menu"&&!rn&&s.code==="Enter"&&document.activeElement===document.body&&vc();return}it.escaped||(s.preventDefault(),xt.keys.add(s.code),s.repeat||it.action(s.code))}});window.addEventListener("keyup",s=>xt.keys.delete(s.code));window.addEventListener("mousemove",s=>{yt==="playing"&&(Gr||Ds)&&!Cr&&(xt.dx+=s.movementX,xt.dy+=s.movementY)});Xs.addEventListener("mousedown",s=>{yt!=="playing"||Cr||(Gr||hh(),s.button===0&&(xt.fire=xt.tap=!0),s.button===2&&(xt.aim=!0))});window.addEventListener("mouseup",s=>{s.button===0&&(xt.fire=!1),s.button===2&&(xt.aim=!1)});Xs.addEventListener("wheel",s=>{yt==="playing"&&it.action("KeyQ")});function tp(s,e,t,i){let n=null,r,o;s.onpointerdown=a=>{!Cr||yt!=="playing"||n!==null||(n=a.pointerId,s.setPointerCapture(n),r=a.clientX,o=a.clientY,e(a))},s.onpointermove=a=>{a.pointerId===n&&(t(a,a.clientX-r,a.clientY-o),r=a.clientX,o=a.clientY)},s.onlostpointercapture=a=>{a.pointerId===n&&(n=null,i())}}var BE=(s,e,t)=>{xt.dx+=e*2,xt.dy+=t*2};tp(Xs,()=>{},BE,()=>{});tp(Se("fire"),()=>xt.tap=xt.fire=!0,BE,()=>xt.fire=!1);function GE(s){let e=Se("stick").getBoundingClientRect(),t=s.clientX-e.left-e.width/2,i=s.clientY-e.top-e.height/2,n=Math.max(e.width*.32,Math.hypot(t,i));xt.side=t/n,xt.forward=-i/n,Se("stick").firstElementChild.style.transform="translate("+xt.side*70+"%,"+-xt.forward*70+"%)"}tp(Se("stick"),GE,GE,()=>{xt.side=xt.forward=0,Se("stick").firstElementChild.style.transform=""});Se("zoom").onclick=()=>{gc=!gc,xt.aim=gc,Se("zoom").style.background=gc?"#d82c20ac":""};Se("load").onclick=()=>it.action("KeyR");Se("throw").onclick=()=>it.action("KeyG");Se("knife").onclick=()=>it.action("KeyV");Se("use").onclick=()=>it.action("KeyE");Se("change").onclick=()=>it.action("KeyQ");Se("inspect").onclick=()=>it.action("KeyF");var Sc=Se("wind"),Zs=Sc.getContext("2d"),WR=matchMedia("(prefers-reduced-motion:reduce)").matches,ZR=Array.from({length:104},(s,e)=>({x:Math.random(),y:Math.random(),s:Math.random(),ember:e%6===0}));function VE(){Sc.width=innerWidth,Sc.height=innerHeight,it?.armed&&it.resize()}window.addEventListener("resize",VE);VE();function DR(s){let e=Sc.width,t=Sc.height;Zs.clearRect(0,0,e,t);for(let i of ZR){let n=1+i.s*2;i.x=(i.x+s*n*.035)%1,i.y=(1+i.y+s*n*(i.ember?-.036:.048))%1;let r=i.x*e,o=i.y*t;Zs.strokeStyle=i.ember?"#ff602b":"#daedf7",Zs.lineWidth=i.ember?1.8:1.04,Zs.globalAlpha=(i.ember?.7:.33)*i.s,Zs.beginPath(),Zs.moveTo(r,o),Zs.lineTo(r+n*(i.ember?1.2:1.8),o+n*(i.ember?-1:1.8)),Zs.stroke()}}function jE(s){requestAnimationFrame(jE);let e=Math.max(0,Math.min(.083,(s-Rc)/1e3));Rc=s,yt==="playing"?it.tick(e):yt==="menu"&&!WR&&!rn&&DR(e)}requestAnimationFrame(jE);})();
 
     </script>
     <!--
