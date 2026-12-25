@@ -328,7 +328,7 @@ export class Game {
       this.count = this.rangeHits = this.rangeShots = 0
       this.inventory = {}
       for (const id of Object.keys(guns)) this.equip(id)
-      this.gun = 'nailgun'
+      this.gun = 'pen'
       set(
         'rangeKeys',
         this.input.touch ? 'Inspect weapon with Inspect' : 'Inspect  [ F ]    ·    Switch  [ Q ]'
