@@ -1,62 +1,154 @@
 /**
- * JOBPOCALYPSE — 60-Second 6-Scene Survival-Horror Opening Cinematic
+ * JOBPOCALYPSE — 38-Second Video-Story Opening Cinematic
  *
- * Plays BEFORE the existing main menu using real game assets, live rain/glitch
- * canvas FX, procedural Web Audio SFX (typing, email chime, error buzz, impacts,
- * horror riser), and automatically plays ./assets/audio/intro.mp3 as the
- * ElevenLabs narration voiceover (never uses robotic browser TTS).
+ * Act 1 (0–9.0s):   "squint your eyes" optical-illusion skyline that blurs into a giant J*B APPLICATION
+ * Act 2 (9.0–18.5s): First-person abandoned corridor chase + teleporting J*B APPLICATION + jumpscare burst
+ * Act 3 (18.5–29.5s): Pure visual survival-horror montage (office -> corridor -> Hiring Manager)
+ * Act 4 (29.5–38.0s): Title slam with red embers -> smooth fade into existing main menu
+ *
+ * Audio: Plays ./assets/audio/intro.mp3 (ElevenLabs voiceover, zero browser TTS fallback).
+ * Procedural Web Audio SFX (soft jazz-like lull, frantic footsteps, screech sting, paper tear, sub-bass booms)
+ * stay tucked cleanly under the voiceover.
  */
 
 const INTRO_AUDIO_PATH = './assets/audio/intro.mp3'
-const TOTAL_DURATION = 60000 // 60 seconds exact
+const TOTAL_DURATION = 38000 // 38 seconds tight video story
 
-const SCENES = [
-  { id: 'scene1', start: 0,     end: 8000 },
-  { id: 'scene2', start: 8000,  end: 17000 },
-  { id: 'scene3', start: 17000, end: 28000 },
-  { id: 'scene4', start: 28000, end: 40000 },
-  { id: 'scene5', start: 40000, end: 50000 },
-  { id: 'scene6', start: 50000, end: 60000 },
+const ACTS = [
+  { id: 'act1', start: 0,     end: 9000 },
+  { id: 'act2', start: 9000,  end: 18500 },
+  { id: 'act3', start: 18500, end: 29500 },
+  { id: 'act4', start: 29500, end: 38000 },
 ]
 
-// Exact timed text & SFX cues synced across the 60s timeline
-const CUES = [
-  // Scene 1: The Job Market (0-8s)
-  { t: 400,   fn: (c) => { c.typingBurst(24); c.showText('s1Text', 'APPLICATION SUBMITTED.') } },
-  { t: 2800,  fn: (c) => { c.errorBeep(520); c.showText('s1Text', 'APPLICATION VIEWED.') } },
-  { t: 5200,  fn: (c) => { c.errorBeep(210, 0.28); c.impact(0.45); c.glitch(220); c.showText('s1Text', 'APPLICATION REJECTED.', 'red') } },
+// Offscreen high-detail J*B APPLICATION document texture for the chase & jumpscare
+function makeApplicationCanvas() {
+  const c = document.createElement('canvas')
+  c.width = 520
+  c.height = 680
+  const ctx = c.getContext('2d')
 
-  // Scene 2: The Invitation (8-17s)
-  { t: 8200,  fn: (c) => { c.emailChime(); c.showEl('s2Email', true) } },
-  { t: 12200, fn: (c) => { c.showEl('s2Email', false); c.showEl('s2Building', true); c.impact(0.55) } },
+  // Off-white aged paper with subtle vignette
+  const bg = ctx.createLinearGradient(0, 0, 0, 680)
+  bg.addColorStop(0, '#f4f1ea')
+  bg.addColorStop(0.65, '#ece7dc')
+  bg.addColorStop(1, '#d8d0c2')
+  ctx.fillStyle = bg
+  ctx.fillRect(0, 0, 520, 680)
 
-  // Scene 3: Entering the Corporation (17-28s)
-  { t: 17400, fn: (c) => { c.flicker(); c.showText('s3Text', 'WELCOME, APPLICANT.') } },
-  { t: 22200, fn: (c) => { c.errorBeep(180, 0.22); c.glitch(180); c.showText('s3Text', 'YOUR FINAL INTERVIEW BEGINS NOW.', 'red') } },
+  // Subtle paper border & grain lines
+  ctx.strokeStyle = 'rgba(22, 20, 18, 0.22)'
+  ctx.lineWidth = 3
+  ctx.strokeRect(18, 18, 484, 644)
 
-  // Scene 4: Something Is Wrong (28-40s)
-  { t: 28300, fn: (c) => { c.impact(0.7); c.glitch(300); c.showText('s4Text', 'THERE IS NO EXIT.', 'red') } },
-  { t: 31500, fn: (c) => { c.glitch(260); c.flicker() } },
-  { t: 34200, fn: (c) => { c.impact(0.75); c.glitch(340); c.showText('s4Text', 'THERE IS NO REJECTION APPEAL.', 'red') } },
-  { t: 37500, fn: (c) => { c.glitch(280); c.flicker() } },
+  ctx.fillStyle = 'rgba(0,0,0,0.03)'
+  for (let i = 0; i < 48; i++) {
+    ctx.fillRect(0, Math.random() * 680, 520, 1.5)
+  }
 
-  // Scene 5: The Threat (40-50s)
-  { t: 40500, fn: (c) => { c.riser(9.0) } },
-  { t: 45200, fn: (c) => { c.glitch(420); c.impact(0.85); c.showText('s5Text', 'YOUR INTERVIEW STARTS NOW.', 'red') } },
+  // Header
+  ctx.fillStyle = '#141312'
+  ctx.font = 'bold 40px Georgia, serif'
+  ctx.textAlign = 'center'
+  ctx.fillText('J*B APPLICATION', 260, 82)
 
-  // Scene 6: Game Title (50-60s)
-  { t: 50000, fn: (c) => { c.impact(1.0); c.glitch(520); c.showEl('s6Logo', true) } },
-  { t: 53000, fn: (c) => { c.showEl('s6Tag', true) } },
-]
+  ctx.fillStyle = '#7d1b17'
+  ctx.font = 'bold 14px "Courier New", monospace'
+  ctx.fillText('FORM HR-404 · MANDATORY ATTENDANCE', 260, 110)
+
+  ctx.strokeStyle = '#191716'
+  ctx.lineWidth = 2.5
+  ctx.beginPath()
+  ctx.moveTo(42, 128)
+  ctx.lineTo(478, 128)
+  ctx.stroke()
+
+  // Crisp form fields
+  const fields = [
+    ['FULL NAME:', 'APPLICANT #09412'],
+    ['POSITION:', 'ENTRY-LEVEL SURVIVOR'],
+    ['EXPERIENCE REQ:', '10+ YEARS (MANDATORY)'],
+    ['COMPENSATION:', 'EXPERIENCE & EXPOSURE'],
+    ['AVAILABILITY:', '24 / 7 / NO EXIT'],
+    ['WORK-LIFE BALANCE:', 'REDACTED'],
+  ]
+  ctx.textAlign = 'left'
+  fields.forEach(([label, val], i) => {
+    const y = 178 + i * 68
+    ctx.fillStyle = '#332f2b'
+    ctx.font = 'bold 15px "Courier New", monospace'
+    ctx.fillText(label, 48, y)
+    ctx.fillStyle = '#12100f'
+    ctx.font = '18px "Courier New", monospace'
+    ctx.fillText(val, 48, y + 26)
+    ctx.strokeStyle = 'rgba(20, 18, 16, 0.35)'
+    ctx.lineWidth = 1.5
+    ctx.beginPath()
+    ctx.moveTo(48, y + 36)
+    ctx.lineTo(472, y + 36)
+    ctx.stroke()
+  })
+
+  // Signature block
+  ctx.fillStyle = '#221f1c'
+  ctx.font = 'bold 13px "Courier New", monospace'
+  ctx.fillText('SIGN BELOW TO FORFEIT APPEAL RIGHTS:', 48, 594)
+  ctx.strokeStyle = '#141210'
+  ctx.lineWidth = 2
+  ctx.beginPath()
+  ctx.moveTo(48, 628)
+  ctx.lineTo(350, 628)
+  ctx.stroke()
+  ctx.fillStyle = '#b41b16'
+  ctx.font = 'italic 26px Georgia, serif'
+  ctx.fillText('No Return', 64, 622)
+
+  return c
+}
+
+function drawStamp(ctx, text, x, y, angle, scale, alpha) {
+  ctx.save()
+  ctx.translate(x, y)
+  ctx.rotate(angle)
+  ctx.scale(scale, scale)
+  ctx.globalAlpha = alpha
+  ctx.strokeStyle = '#d41b16'
+  ctx.lineWidth = 6
+  ctx.strokeRect(-145, -36, 290, 72)
+  ctx.lineWidth = 2
+  ctx.strokeRect(-137, -28, 274, 56)
+  ctx.fillStyle = '#d41b16'
+  ctx.font = '900 42px Impact, "Arial Black", sans-serif'
+  ctx.textAlign = 'center'
+  ctx.textBaseline = 'middle'
+  ctx.fillText(text, 0, 3)
+  ctx.restore()
+}
 
 export class IntroCinematic {
   constructor(onDone) {
     this.onDone = onDone
     this.root = document.getElementById('intro')
-    this.canvas = document.getElementById('introRain')
-    this.ctx2d = this.canvas?.getContext('2d')
-    this.skipBtn = document.getElementById('skipIntro')
+    this.flashEl = document.getElementById('introFlash')
     this.bar = document.getElementById('introProgress')
+    this.skipBtn = document.getElementById('skipIntro')
+
+    this.squintImg = document.getElementById('squintImg')
+    this.squintGhost = document.getElementById('squintGhost')
+    this.squintBanner = document.getElementById('squintBanner')
+
+    this.corridorPlate = document.getElementById('corridorPlate')
+    this.canvas = document.getElementById('introCanvas')
+    this.ctx = this.canvas?.getContext('2d')
+
+    this.rainCanvas = document.getElementById('introRain')
+    this.rainCtx = this.rainCanvas?.getContext('2d')
+
+    this.emberCanvas = document.getElementById('introEmbers')
+    this.emberCtx = this.emberCanvas?.getContext('2d')
+
+    this.appDoc = makeApplicationCanvas()
+
     this.running = false
     this.startTime = 0
     this.raf = 0
@@ -66,10 +158,24 @@ export class IntroCinematic {
     this.audioCtx = null
     this.master = null
     this.drone = null
-    this.drops = Array.from({ length: 110 }, () => ({
+    this.shards = []
+    this.fog = Array.from({ length: 18 }, (_, i) => ({
+      x: Math.random(),
+      y: 0.45 + Math.random() * 0.5,
+      r: 0.14 + Math.random() * 0.22,
+      s: 0.015 + Math.random() * 0.03,
+      phase: i * 0.7,
+    }))
+    this.drops = Array.from({ length: 115 }, () => ({
       x: Math.random(),
       y: Math.random(),
       s: 0.4 + Math.random() * 0.9,
+    }))
+    this.embers = Array.from({ length: 65 }, () => ({
+      x: Math.random(),
+      y: Math.random(),
+      s: 0.4 + Math.random() * 1.1,
+      drift: (Math.random() - 0.5) * 0.04,
     }))
 
     if (this.skipBtn) this.skipBtn.onclick = () => this.finish()
@@ -88,89 +194,82 @@ export class IntroCinematic {
       const AC = window.AudioContext || window.webkitAudioContext
       this.audioCtx = new AC()
       this.master = this.audioCtx.createGain()
-      this.master.gain.value = 0.55 // Kept lower so ElevenLabs narration stays crystal clear above SFX
+      this.master.gain.value = 0.52 // Leaves headroom so ElevenLabs narration cuts clearly
       this.master.connect(this.audioCtx.destination)
 
-      // Dark low-frequency atmospheric office drone
+      // Subtle atmospheric base drone
       const osc = this.audioCtx.createOscillator()
-      const g = this.audioCtx.createGain()
-      osc.type = 'sawtooth'
-      osc.frequency.value = 46
       const filter = this.audioCtx.createBiquadFilter()
+      const g = this.audioCtx.createGain()
+      osc.type = 'triangle'
+      osc.frequency.value = 48
       filter.type = 'lowpass'
-      filter.frequency.value = 110
-      g.gain.value = 0.14
+      filter.frequency.value = 115
+      g.gain.value = 0.12
       osc.connect(filter)
       filter.connect(g)
       g.connect(this.master)
       osc.start()
-      this.drone = { osc, g }
+      this.drone = { osc, g, filter }
     } catch {}
   }
 
-  typingBurst(count = 18) {
-    if (!this.audioCtx) return
-    for (let i = 0; i < count; i++) {
-      const delay = i * (95 + Math.random() * 75)
-      this.timers.push(
-        setTimeout(() => {
-          if (!this.running || !this.audioCtx) return
-          try {
-            const ctx = this.audioCtx
-            const osc = ctx.createOscillator()
-            const g = ctx.createGain()
-            osc.type = 'square'
-            osc.frequency.value = 900 + Math.random() * 750
-            g.gain.setValueAtTime(0.06, ctx.currentTime)
-            g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.025)
-            osc.connect(g)
-            g.connect(this.master)
-            osc.start()
-            osc.stop(ctx.currentTime + 0.03)
-          } catch {}
-        }, delay)
-      )
-    }
-  }
-
-  emailChime() {
+  // Calm lull chord at the start of "squint your eyes" (echoes the reel's quiet setup)
+  calmChord() {
     if (!this.audioCtx) return
     try {
       const ctx = this.audioCtx
-      ;[660, 990].forEach((freq, idx) => {
+      ;[220, 261.63, 329.63, 392.0].forEach((freq, i) => {
         const osc = ctx.createOscillator()
+        const f = ctx.createBiquadFilter()
         const g = ctx.createGain()
         osc.type = 'sine'
         osc.frequency.value = freq
-        const t = ctx.currentTime + idx * 0.11
-        g.gain.setValueAtTime(0.22, t)
-        g.gain.exponentialRampToValueAtTime(0.001, t + 0.38)
-        osc.connect(g)
+        f.type = 'lowpass'
+        f.frequency.value = 620
+        const t = ctx.currentTime + i * 0.08
+        g.gain.setValueAtTime(0.001, t)
+        g.gain.linearRampToValueAtTime(0.055, t + 1.1)
+        g.gain.exponentialRampToValueAtTime(0.001, t + 7.5)
+        osc.connect(f)
+        f.connect(g)
         g.connect(this.master)
         osc.start(t)
-        osc.stop(t + 0.4)
+        osc.stop(t + 7.8)
       })
     } catch {}
   }
 
-  errorBeep(freq = 220, dur = 0.2) {
+  // Dissonant horror screech sting (for smash cut & jumpscare)
+  screech(dur = 0.9, power = 0.35) {
     if (!this.audioCtx) return
     try {
       const ctx = this.audioCtx
-      const osc = ctx.createOscillator()
-      const g = ctx.createGain()
-      osc.type = 'sawtooth'
-      osc.frequency.value = freq
-      g.gain.setValueAtTime(0.18, ctx.currentTime)
-      g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + dur)
-      osc.connect(g)
-      g.connect(this.master)
-      osc.start()
-      osc.stop(ctx.currentTime + dur + 0.02)
+      const t = ctx.currentTime
+      ;[880, 932.3, 1318.5, 1396.9].forEach(freq => {
+        const osc = ctx.createOscillator()
+        const g = ctx.createGain()
+        osc.type = 'sawtooth'
+        osc.frequency.setValueAtTime(freq, t)
+        osc.frequency.exponentialRampToValueAtTime(freq * 0.86, t + dur)
+        const f = ctx.createBiquadFilter()
+        f.type = 'bandpass'
+        f.frequency.value = 1800
+        f.Q.value = 3.2
+        g.gain.setValueAtTime(0.001, t)
+        g.gain.linearRampToValueAtTime(power * 0.22, t + 0.04)
+        g.gain.exponentialRampToValueAtTime(0.001, t + dur)
+        osc.connect(f)
+        f.connect(g)
+        g.connect(this.master)
+        osc.start(t)
+        osc.stop(t + dur + 0.05)
+      })
     } catch {}
   }
 
-  impact(power = 0.8) {
+  // Frantic corridor footstep thump
+  footstep(vol = 0.3) {
     if (!this.audioCtx) return
     try {
       const ctx = this.audioCtx
@@ -178,18 +277,63 @@ export class IntroCinematic {
       const osc = ctx.createOscillator()
       const g = ctx.createGain()
       osc.type = 'triangle'
-      osc.frequency.setValueAtTime(115, t)
-      osc.frequency.exponentialRampToValueAtTime(28, t + 0.9)
-      g.gain.setValueAtTime(0.65 * power, t)
-      g.gain.exponentialRampToValueAtTime(0.001, t + 1.15)
+      osc.frequency.setValueAtTime(105 + Math.random() * 25, t)
+      osc.frequency.exponentialRampToValueAtTime(38, t + 0.09)
+      g.gain.setValueAtTime(vol, t)
+      g.gain.exponentialRampToValueAtTime(0.001, t + 0.11)
       osc.connect(g)
       g.connect(this.master)
       osc.start(t)
-      osc.stop(t + 1.2)
+      osc.stop(t + 0.12)
     } catch {}
   }
 
-  riser(seconds = 8) {
+  // Torn paper burst noise for jumpscare
+  paperTear() {
+    if (!this.audioCtx) return
+    try {
+      const ctx = this.audioCtx
+      const len = Math.floor(ctx.sampleRate * 0.36)
+      const buf = ctx.createBuffer(1, len, ctx.sampleRate)
+      const data = buf.getChannelData(0)
+      for (let i = 0; i < len; i++) {
+        data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 0.7)
+      }
+      const src = ctx.createBufferSource()
+      src.buffer = buf
+      const f = ctx.createBiquadFilter()
+      f.type = 'bandpass'
+      f.frequency.setValueAtTime(1900, ctx.currentTime)
+      f.frequency.linearRampToValueAtTime(650, ctx.currentTime + 0.35)
+      const g = ctx.createGain()
+      g.gain.value = 0.42
+      src.connect(f)
+      f.connect(g)
+      g.connect(this.master)
+      src.start()
+    } catch {}
+  }
+
+  impact(power = 0.85) {
+    if (!this.audioCtx) return
+    try {
+      const ctx = this.audioCtx
+      const t = ctx.currentTime
+      const osc = ctx.createOscillator()
+      const g = ctx.createGain()
+      osc.type = 'triangle'
+      osc.frequency.setValueAtTime(118, t)
+      osc.frequency.exponentialRampToValueAtTime(26, t + 0.95)
+      g.gain.setValueAtTime(0.68 * power, t)
+      g.gain.exponentialRampToValueAtTime(0.001, t + 1.2)
+      osc.connect(g)
+      g.connect(this.master)
+      osc.start(t)
+      osc.stop(t + 1.25)
+    } catch {}
+  }
+
+  riser(seconds = 6.5) {
     if (!this.audioCtx) return
     try {
       const ctx = this.audioCtx
@@ -197,28 +341,46 @@ export class IntroCinematic {
       const osc = ctx.createOscillator()
       const g = ctx.createGain()
       osc.type = 'sawtooth'
-      osc.frequency.setValueAtTime(55, t)
-      osc.frequency.exponentialRampToValueAtTime(240, t + seconds)
+      osc.frequency.setValueAtTime(52, t)
+      osc.frequency.exponentialRampToValueAtTime(255, t + seconds)
       const f = ctx.createBiquadFilter()
       f.type = 'lowpass'
-      f.frequency.setValueAtTime(140, t)
-      f.frequency.exponentialRampToValueAtTime(1400, t + seconds)
+      f.frequency.setValueAtTime(120, t)
+      f.frequency.exponentialRampToValueAtTime(1450, t + seconds)
       g.gain.setValueAtTime(0.01, t)
-      g.gain.linearRampToValueAtTime(0.24, t + seconds - 0.15)
-      g.gain.exponentialRampToValueAtTime(0.001, t + seconds + 0.2)
+      g.gain.linearRampToValueAtTime(0.22, t + seconds - 0.15)
+      g.gain.exponentialRampToValueAtTime(0.001, t + seconds + 0.25)
       osc.connect(f)
       f.connect(g)
       g.connect(this.master)
       osc.start(t)
-      osc.stop(t + seconds + 0.25)
+      osc.stop(t + seconds + 0.3)
     } catch {}
   }
 
-  showText(id, text, cls = '') {
-    const el = document.getElementById(id)
-    if (!el) return
-    el.textContent = text
-    el.className = 'introCaption show ' + cls
+  flash(red = false, ms = 110) {
+    if (!this.flashEl) return
+    this.flashEl.classList.toggle('red', red)
+    this.flashEl.classList.add('on')
+    this.timers.push(setTimeout(() => this.flashEl?.classList.remove('on', 'red'), ms))
+  }
+
+  glitch(ms = 220) {
+    if (!this.root) return
+    this.root.classList.add('glitch')
+    this.timers.push(setTimeout(() => this.root?.classList.remove('glitch'), ms))
+  }
+
+  shake(ms = 380) {
+    if (!this.root) return
+    this.root.classList.add('shake')
+    this.timers.push(setTimeout(() => this.root?.classList.remove('shake'), ms))
+  }
+
+  flicker() {
+    if (!this.root) return
+    this.root.classList.add('flicker')
+    this.timers.push(setTimeout(() => this.root?.classList.remove('flicker'), 420))
   }
 
   showEl(id, on) {
@@ -226,30 +388,174 @@ export class IntroCinematic {
     if (el) el.hidden = !on
   }
 
-  glitch(ms = 240) {
-    if (!this.root) return
-    this.root.classList.add('glitch')
-    this.timers.push(setTimeout(() => this.root?.classList.remove('glitch'), ms))
+  spawnShards(w, h) {
+    this.shards = Array.from({ length: 46 }, () => {
+      const angle = Math.random() * Math.PI * 2
+      const speed = 220 + Math.random() * 880
+      return {
+        x: w * 0.5 + (Math.random() - 0.5) * 200,
+        y: h * 0.5 + (Math.random() - 0.5) * 240,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed - 120,
+        rot: Math.random() * Math.PI * 2,
+        vrot: (Math.random() - 0.5) * 14,
+        sz: 14 + Math.random() * 52,
+        red: Math.random() < 0.28,
+        alpha: 1,
+      }
+    })
   }
 
-  flicker() {
-    if (!this.root) return
-    this.root.classList.add('flicker')
-    this.timers.push(setTimeout(() => this.root?.classList.remove('flicker'), 480))
+  renderAct2(tLocal, dt) {
+    if (!this.ctx || !this.canvas) return
+    const w = (this.canvas.width = window.innerWidth)
+    const h = (this.canvas.height = window.innerHeight)
+    const ctx = this.ctx
+    ctx.clearRect(0, 0, w, h)
+
+    // First-person panic camera sway & look-back whips
+    let camX = 0, camY = 0, zoom = 1.04
+    let docScale = 0.08
+    let docJitter = 0
+    let docAlpha = 0.9
+    let redGlow = 0
+    let stamps = 0
+    let jumpBurst = false
+
+    if (tLocal < 2.8) {
+      // Beat 1: Dead still far down the hall, slow nervous breathing
+      camX = Math.sin(tLocal * 1.4) * 12
+      camY = Math.sin(tLocal * 2.1) * 7
+      zoom = 1.04 + tLocal * 0.015
+      docScale = 0.14 + tLocal * 0.01
+      docAlpha = 0.72 + Math.sin(tLocal * 8) * 0.12
+    } else if (tLocal < 5.2) {
+      // Beat 2: Panic whip left/right, then IT TELEPORTED halfway down the corridor
+      const u = tLocal - 2.8
+      const whip = u < 0.65 ? Math.sin((u / 0.65) * Math.PI) * 140 : 0
+      camX = whip + Math.sin(u * 14) * 14
+      camY = Math.abs(Math.sin(u * 8.5)) * 18
+      zoom = 1.12 + u * 0.04
+      docScale = 0.36 + u * 0.03
+      docJitter = 6
+      redGlow = 0.26
+      stamps = 1
+    } else if (tLocal < 7.6) {
+      // Beat 3: Frantic sprint bob, IT'S RIGHT IN FRONT OF YOU
+      const u = tLocal - 5.2
+      camX = Math.sin(u * 22) * 24
+      camY = Math.abs(Math.sin(u * 13)) * 28
+      zoom = 1.24 + u * 0.06
+      docScale = 0.66 + u * 0.11
+      docJitter = 14 + u * 6
+      redGlow = 0.52
+      stamps = 2
+    } else {
+      // Beat 4: JUMPSCARE SLAM -> paper shatters into the lens
+      const u = tLocal - 7.6
+      jumpBurst = true
+      zoom = 1.48
+      docScale = 1.35 + u * 1.25
+      docJitter = 26
+      redGlow = 0.85
+      stamps = 3
+    }
+
+    // Draw corridor background with cover framing + camera offset
+    if (this.corridorPlate?.complete && this.corridorPlate.naturalWidth > 0) {
+      const iw = this.corridorPlate.naturalWidth
+      const ih = this.corridorPlate.naturalHeight
+      const scale = Math.max(w / iw, h / ih) * zoom
+      const dw = iw * scale, dh = ih * scale
+      ctx.save()
+      ctx.filter = `contrast(${1.18 + redGlow * 0.4}) brightness(${0.78 - (Math.sin(tLocal * 27) > 0.82 ? 0.3 : 0)})`
+      ctx.drawImage(this.corridorPlate, (w - dw) / 2 - camX, (h - dh) / 2 - camY, dw, dh)
+      ctx.restore()
+    }
+
+    // Drifting low volumetric fog
+    for (const f of this.fog) {
+      f.x = (f.x + dt * f.s) % 1.4
+      const fx = (f.x - 0.2) * w
+      const fy = f.y * h + Math.sin(tLocal + f.phase) * 18
+      const grad = ctx.createRadialGradient(fx, fy, 10, fx, fy, f.r * w)
+      grad.addColorStop(0, 'rgba(182, 198, 200, 0.12)')
+      grad.addColorStop(1, 'rgba(182, 198, 200, 0)')
+      ctx.fillStyle = grad
+      ctx.beginPath()
+      ctx.arc(fx, fy, f.r * w, 0, Math.PI * 2)
+      ctx.fill()
+    }
+
+    // Red emergency rim pulse when close
+    if (redGlow > 0) {
+      const rg = ctx.createRadialGradient(w * 0.5, h * 0.48, w * 0.08, w * 0.5, h * 0.5, w * 0.65)
+      rg.addColorStop(0, `rgba(255, 40, 28, ${redGlow * 0.14})`)
+      rg.addColorStop(1, `rgba(140, 0, 0, ${redGlow * 0.55})`)
+      ctx.fillStyle = rg
+      ctx.fillRect(0, 0, w, h)
+    }
+
+    // Draw the giant floating J*B APPLICATION haunting the corridor
+    if (!jumpBurst || tLocal < 8.05) {
+      const dh = Math.min(h * 0.88, 760) * docScale
+      const dw = dh * (520 / 680)
+      const dx = w * 0.5 - camX * 0.65 + (Math.random() - 0.5) * docJitter
+      const dy = h * 0.48 - camY * 0.55 + Math.sin(tLocal * 4.5) * 10 * docScale + (Math.random() - 0.5) * docJitter
+
+      ctx.save()
+      ctx.globalAlpha = docAlpha
+      ctx.shadowColor = redGlow > 0.3 ? 'rgba(255, 44, 30, 0.9)' : 'rgba(235, 240, 232, 0.78)'
+      ctx.shadowBlur = 24 + docScale * 55
+      ctx.translate(dx, dy)
+      ctx.rotate(Math.sin(tLocal * 3.1) * 0.025 + (redGlow > 0.45 ? (Math.random() - 0.5) * 0.08 : 0))
+      ctx.drawImage(this.appDoc, -dw / 2, -dh / 2, dw, dh)
+
+      // Progressive red ink stamps slamming onto the giant document
+      if (stamps >= 1) drawStamp(ctx, 'DENIED', dw * 0.06, -dh * 0.08, -0.22, dw / 520, 0.9)
+      if (stamps >= 2) drawStamp(ctx, '10+ YRS REQ', -dw * 0.08, dh * 0.14, 0.16, dw / 520, 0.92)
+      if (stamps >= 3) drawStamp(ctx, 'REJECTED', 0, 0, -0.14, (dw / 520) * 1.25, 0.98)
+      ctx.restore()
+    }
+
+    // Jumpscare flying torn-paper shard burst
+    if (jumpBurst) {
+      if (!this.shards.length) this.spawnShards(w, h)
+      for (const s of this.shards) {
+        s.x += s.vx * dt
+        s.y += s.vy * dt
+        s.vy += 680 * dt
+        s.rot += s.vrot * dt
+        s.alpha = Math.max(0, s.alpha - dt * 0.75)
+        ctx.save()
+        ctx.globalAlpha = s.alpha
+        ctx.translate(s.x, s.y)
+        ctx.rotate(s.rot)
+        ctx.fillStyle = s.red ? '#d82018' : '#eee9df'
+        ctx.beginPath()
+        ctx.moveTo(-s.sz * 0.5, -s.sz * 0.35)
+        ctx.lineTo(s.sz * 0.45, -s.sz * 0.42)
+        ctx.lineTo(s.sz * 0.55, s.sz * 0.25)
+        ctx.lineTo(-s.sz * 0.32, s.sz * 0.44)
+        ctx.closePath()
+        ctx.fill()
+        ctx.restore()
+      }
+    }
   }
 
   drawRain(dt, intensity = 1) {
-    if (!this.ctx2d || !this.canvas) return
-    const w = (this.canvas.width = window.innerWidth)
-    const h = (this.canvas.height = window.innerHeight)
-    const ctx = this.ctx2d
+    if (!this.rainCtx || !this.rainCanvas) return
+    const w = (this.rainCanvas.width = window.innerWidth)
+    const h = (this.rainCanvas.height = window.innerHeight)
+    const ctx = this.rainCtx
     ctx.clearRect(0, 0, w, h)
     if (intensity <= 0) return
     ctx.strokeStyle = 'rgba(182, 206, 222, 0.36)'
     ctx.lineWidth = 1.2
     ctx.beginPath()
     for (const d of this.drops) {
-      d.y = (d.y + dt * (0.9 + d.s * 0.8) * intensity) % 1
+      d.y = (d.y + dt * (0.95 + d.s * 0.85) * intensity) % 1
       d.x = (d.x - dt * 0.08 + 1) % 1
       const x = d.x * w, y = d.y * h
       ctx.moveTo(x, y)
@@ -258,28 +564,48 @@ export class IntroCinematic {
     ctx.stroke()
   }
 
+  drawEmbers(dt) {
+    if (!this.emberCtx || !this.emberCanvas) return
+    const w = (this.emberCanvas.width = window.innerWidth)
+    const h = (this.emberCanvas.height = window.innerHeight)
+    const ctx = this.emberCtx
+    ctx.clearRect(0, 0, w, h)
+    for (const p of this.embers) {
+      p.y = (p.y - dt * (0.04 + p.s * 0.08) + 1) % 1
+      p.x = (p.x + dt * p.drift + 1) % 1
+      ctx.fillStyle = p.s > 1 ? '#ff4a28' : '#ff9138'
+      ctx.globalAlpha = 0.25 + p.s * 0.35
+      ctx.beginPath()
+      ctx.arc(p.x * w, p.y * h, 1.2 + p.s * 1.4, 0, Math.PI * 2)
+      ctx.fill()
+    }
+    ctx.globalAlpha = 1
+  }
+
   start() {
     if (!this.root || this.running) return
     this.running = true
     this.fired.clear()
     this.timers = []
+    this.shards = []
     this.startTime = performance.now()
     this.root.hidden = false
-    this.root.classList.remove('leaving', 'glitch', 'flicker')
+    this.root.classList.remove('leaving', 'glitch', 'flicker', 'shake')
     document.getElementById('front').hidden = true
 
-    // Reset scene cards
-    for (const s of SCENES) this.showEl(s.id, false)
-    this.showEl('s2Email', false)
-    this.showEl('s2Building', false)
-    this.showEl('s6Logo', false)
-    this.showEl('s6Tag', false)
-    for (const id of ['s1Text', 's3Text', 's4Text', 's5Text']) {
-      const el = document.getElementById(id)
-      if (el) { el.textContent = ''; el.className = 'introCaption' }
-    }
+    for (const a of ACTS) this.showEl(a.id, false)
+    this.squintImg?.classList.remove('squinting', 'blurred')
+    this.squintGhost?.classList.remove('show')
+    this.squintBanner?.classList.remove('fade')
+    this.showEl('mOffice', false)
+    this.showEl('mCorridor', false)
+    this.showEl('mBoss', false)
+    this.showEl('mStrobe', false)
+    this.showEl('s4Logo', false)
+    this.showEl('s4Tag', false)
+    const t3 = document.getElementById('act3Text')
+    if (t3) { t3.textContent = ''; t3.className = 'introCaption' }
 
-    // Attempt to play user's ElevenLabs narration file (silently skipped if not added yet!)
     this.initAudio()
     try {
       const v = new Audio(INTRO_AUDIO_PATH)
@@ -287,6 +613,37 @@ export class IntroCinematic {
       this.voice = v
       v.play().catch(() => {})
     } catch {}
+
+    const cues = [
+      // Act 1: "squint your eyes" calm optical illusion (0-9s)
+      { t: 150,   fn: () => { this.calmChord(); this.squintImg?.classList.add('squinting') } },
+      { t: 5400,  fn: () => { this.squintBanner?.classList.add('fade'); this.squintImg?.classList.add('blurred'); this.squintGhost?.classList.add('show') } },
+      { t: 7800,  fn: () => { this.riser(1.3) } },
+
+      // Act 2: SMASH CUT into corridor chase & teleporting J*B APPLICATION (9-18.5s)
+      { t: 9000,  fn: () => { this.flash(false, 120); this.screech(0.85, 0.34); this.glitch(240); this.footstep(0.28) } },
+      { t: 11800, fn: () => { this.flash(false, 80); this.footstep(0.36); this.impact(0.45); this.glitch(180) } },
+      { t: 12250, fn: () => { this.footstep(0.38) } },
+      { t: 12650, fn: () => { this.footstep(0.4) } },
+      { t: 14200, fn: () => { this.flash(true, 110); this.impact(0.65); this.footstep(0.45); this.glitch(220) } },
+      { t: 14550, fn: () => { this.footstep(0.46) } },
+      { t: 14900, fn: () => { this.footstep(0.48) } },
+      { t: 15250, fn: () => { this.footstep(0.5) } },
+      { t: 16600, fn: () => { this.flash(true, 180); this.screech(1.15, 0.48); this.paperTear(); this.impact(1.0); this.shake(680); this.glitch(520) } },
+
+      // Act 3: Visual Montage -> Office -> Corridor -> Hiring Manager (18.5-29.5s)
+      { t: 18500, fn: () => { this.showEl('mOffice', true); this.flicker() } },
+      { t: 22300, fn: () => { this.showEl('mOffice', false); this.showEl('mCorridor', true); this.showEl('mStrobe', true); this.glitch(220); this.impact(0.55) } },
+      { t: 23800, fn: () => { this.showEl('mCorridor', false); this.showEl('mStrobe', false); this.showEl('mBoss', true); this.riser(5.4) } },
+      { t: 27000, fn: () => {
+        this.glitch(280); this.impact(0.7)
+        if (t3) { t3.textContent = 'NO EXIT.'; t3.className = 'introCaption show' }
+      }},
+
+      // Act 4: Title Slam (29.5-38s)
+      { t: 29500, fn: () => { this.flash(false, 95); this.impact(1.0); this.glitch(480); this.showEl('s4Logo', true) } },
+      { t: 32200, fn: () => { this.showEl('s4Tag', true) } },
+    ]
 
     window.addEventListener('keydown', this.onKey)
     let last = this.startTime
@@ -298,19 +655,16 @@ export class IntroCinematic {
 
       if (this.bar) this.bar.style.width = Math.min(100, (elapsed / TOTAL_DURATION) * 100) + '%'
 
-      // Activate current scene
-      for (const s of SCENES) {
-        this.showEl(s.id, elapsed >= s.start && elapsed < s.end)
-      }
+      for (const a of ACTS) this.showEl(a.id, elapsed >= a.start && elapsed < a.end)
 
-      // Rain active during building & abandoned office glimpses
-      this.drawRain(dt, elapsed >= 12000 && elapsed < 28000 ? 1.0 : elapsed >= 28000 && elapsed < 40000 ? 0.45 : 0)
+      if (elapsed >= 9000 && elapsed < 18500) this.renderAct2((elapsed - 9000) / 1000, dt)
+      if (elapsed >= 18500 && elapsed < 29500) this.drawRain(dt, elapsed < 23800 ? 0.95 : 0.4)
+      if (elapsed >= 29500) this.drawEmbers(dt)
 
-      // Fire timed cues
-      for (let i = 0; i < CUES.length; i++) {
-        if (!this.fired.has(i) && elapsed >= CUES[i].t) {
+      for (let i = 0; i < cues.length; i++) {
+        if (!this.fired.has(i) && elapsed >= cues[i].t) {
           this.fired.add(i)
-          CUES[i].fn(this)
+          cues[i].fn()
         }
       }
 
@@ -348,7 +702,6 @@ export class IntroCinematic {
       this.drone = null
     }
 
-    // Smooth fade transition straight into the untouched existing main menu
     this.root?.classList.add('leaving')
     document.getElementById('front').hidden = false
     setTimeout(() => {

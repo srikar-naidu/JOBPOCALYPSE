@@ -83,64 +83,49 @@
     <canvas id="view"></canvas>
     <section id="intro" hidden aria-label="Opening Cinematic">
       <div class="introScan"></div>
-      <canvas id="introRain"></canvas>
+      <div id="introFlash" class="introFlash"></div>
 
-      <!-- Scene 1: The Job Market (0-8s) -->
-      <div id="scene1" class="introScene" hidden>
-        <div class="inboxWall">
-          <div><b>RE: Software Intern</b><span>STATUS: REJECTED</span></div>
-          <div><b>RE: Junior Developer</b><span>NO RESPONSE</span></div>
-          <div><b>RE: Graduate Role</b><span>STATUS: REJECTED</span></div>
-          <div><b>RE: Analyst Opening</b><span>POSITION CLOSED</span></div>
-          <div><b>RE: Entry-Level Dev</b><span>REQUIRES 10+ YRS</span></div>
-          <div><b>RE: Full-Stack Role</b><span>STATUS: GHOSTED</span></div>
+      <!-- Act 1: The Optical Illusion (0-9s) -->
+      <div id="act1" class="introScene introSquint" hidden>
+        <img id="squintImg" class="squintImg" src="@file(intro-squint)" alt="" />
+        <div id="squintGhost" class="squintGhost" aria-hidden="true">
+          <div class="ghostPaper">
+            <div class="ghostTitle">J*B APPLICATION</div>
+            <div class="ghostLines">
+              <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+            </div>
+          </div>
         </div>
-        <h2 id="s1Text" class="introCaption"></h2>
+        <div id="squintBanner" class="squintBanner">squint your eyes</div>
       </div>
 
-      <!-- Scene 2: The Invitation (8-17s) -->
-      <div id="scene2" class="introScene" hidden>
-        <div id="s2Email" class="inviteCard" hidden>
-          <small>NEW PRIORITY MESSAGE · HR@JOBPOCALYPSE.LIVE</small>
-          <h3>CONGRATULATIONS! YOU HAVE BEEN SELECTED.</h3>
-          <p>Report to Floor 12 tonight. Attendance is mandatory. Do not be late.</p>
-        </div>
-        <div id="s2Building" class="cinematicShot buildingShot" hidden>
-          <img src="@file(harbor-preview)" alt="" />
-        </div>
+      <!-- Act 2: First-Person Corridor Chase & Jumpscare Cutscene (9-18.5s) -->
+      <div id="act2" class="introScene" hidden>
+        <img id="corridorPlate" src="@file(intro-corridor)" alt="" hidden />
+        <canvas id="introCanvas"></canvas>
       </div>
 
-      <!-- Scene 3: Entering the Corporation (17-28s) -->
-      <div id="scene3" class="introScene" hidden>
-        <div class="cinematicShot officeZoom">
+      <!-- Act 3: Pure Visual Montage -> The Truth (18.5-29.5s) -->
+      <div id="act3" class="introScene" hidden>
+        <div id="mOffice" class="cinematicShot officeZoom" hidden>
           <img src="@file(office-preview)" alt="" />
         </div>
-        <div class="monitorFrame">
-          <h2 id="s3Text" class="introCaption"></h2>
+        <div id="mCorridor" class="cinematicShot horrorFlash" hidden>
+          <img src="@file(intro-corridor)" alt="" />
         </div>
-      </div>
-
-      <!-- Scene 4: Something Is Wrong (28-40s) -->
-      <div id="scene4" class="introScene" hidden>
-        <div class="cinematicShot horrorFlash">
-          <img src="@file(office-preview)" alt="" />
-        </div>
-        <div class="redStrobe"></div>
-        <h2 id="s4Text" class="introCaption"></h2>
-      </div>
-
-      <!-- Scene 5: The Threat (40-50s) -->
-      <div id="scene5" class="introScene" hidden>
-        <div class="cinematicShot bossZoom">
+        <div id="mBoss" class="cinematicShot bossZoom" hidden>
           <img src="@file(scene)" alt="" />
         </div>
-        <h2 id="s5Text" class="introCaption"></h2>
+        <canvas id="introRain"></canvas>
+        <div id="mStrobe" class="redStrobe" hidden></div>
+        <h2 id="act3Text" class="introCaption"></h2>
       </div>
 
-      <!-- Scene 6: Game Title (50-60s) -->
-      <div id="scene6" class="introScene introBlack" hidden>
-        <img id="s6Logo" src="@brand(jobpocalypse)" alt="JOBPOCALYPSE" hidden />
-        <p id="s6Tag" hidden>THE MARKET IS BRUTAL. SURVIVE THE HIRING PROCESS.</p>
+      <!-- Act 4: Title Slam (29.5-38s) -->
+      <div id="act4" class="introScene introBlack" hidden>
+        <canvas id="introEmbers"></canvas>
+        <img id="s4Logo" src="@brand(jobpocalypse)" alt="JOBPOCALYPSE" hidden />
+        <p id="s4Tag" hidden>THE MARKET IS BRUTAL. SURVIVE THE HIRING PROCESS.</p>
       </div>
 
       <div class="introBarWrap"><i id="introProgress"></i></div>
