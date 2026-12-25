@@ -1,8 +1,8 @@
 export const guns = {
   pen: {
     name: 'PEN PIERCER',
-    mag: 12,
-    reserve: 96,
+    mag: 10,
+    reserve: 40,
     dmg: 62,
     delay: 0.22,
     reload: 1.15,
@@ -12,7 +12,7 @@ export const guns = {
   stapler: {
     name: 'STAPLER',
     mag: 2,
-    reserve: 48,
+    reserve: 16,
     dmg: 38,
     delay: 0.36,
     reload: 1.45,
@@ -21,8 +21,8 @@ export const guns = {
   },
   nailgun: {
     name: 'NAILGUN',
-    mag: 100,
-    reserve: 400,
+    mag: 32,
+    reserve: 96,
     dmg: 22,
     delay: 0.072,
     reload: 2.75,
@@ -31,8 +31,8 @@ export const guns = {
   },
   laptop: {
     name: 'DISK SHOOTER',
-    mag: 8,
-    reserve: 48,
+    mag: 6,
+    reserve: 18,
     dmg: 145,
     delay: 0.56,
     reload: 2.25,
@@ -41,8 +41,8 @@ export const guns = {
   },
   ruler: {
     name: 'LASER RULER',
-    mag: 5,
-    reserve: 35,
+    mag: 4,
+    reserve: 16,
     dmg: 320,
     delay: 0.92,
     reload: 2.15,

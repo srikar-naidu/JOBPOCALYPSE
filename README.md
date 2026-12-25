@@ -70,11 +70,11 @@ You deploy with the **Pen Piercer** and combat knife, and receive 2 **Paper Weig
 
 | Weapon | ID | Mag / Reserve | Damage | Fire Delay | Description |
 | --- | --- | --- | --- | --- | --- |
-| **Pen Piercer** *(Starter)* | `pen` | 12 / 96 | 62 | 0.22s | Dark gunmetal dart pen with gold collar, emerald safety catch, and crisp precision fire |
-| **Stapler** *(Shotgun)* | `stapler` | 2 / 48 | 38 × 8 pellets | 0.36s | Double-barrel SWINGLINE coach gun (wide spread, short range `12.5m`, reloads after 2 shots) with perforated steel heat shields, exposed chrome staple trays, brass hinges, and walnut stock |
-| **Nailgun** *(Wall Buy / Box)* | `nailgun` | 100 / 400 | 22 | 0.072s | 6-barrel spinning rotary pneumatic minigun nailer with transparent coil-nail drum, belt feed, analog brass pressure gauge, and braided air hoses |
-| **Disk Shooter** | `laptop` | 8 / 48 | 145 × 3 burst | 0.56s | Ruggedized olive-drab cyber-deck laptop that launches glowing amber data disks |
-| **Laser Ruler** *(Sniper)* | `ruler` | 5 / 35 | 320 | 0.92s | Etched aluminum architect's ruler rail sniper with brass protractor, telescopic optic, and crimson laser beam |
+| **Pen Piercer** *(Starter)* | `pen` | 10 / 40 | 62 | 0.22s | Dark gunmetal dart pen with gold collar, emerald safety catch, and crisp precision fire |
+| **Stapler** *(Shotgun)* | `stapler` | 2 / 16 | 38 × 8 pellets | 0.36s | Double-barrel SWINGLINE coach gun (wide spread, short range `12.5m`, reloads after 2 shots) with perforated steel heat shields, exposed chrome staple trays, brass hinges, and walnut stock |
+| **Nailgun** *(Wall Buy / Box)* | `nailgun` | 32 / 96 | 22 | 0.072s | 6-barrel spinning rotary pneumatic minigun nailer with transparent coil-nail drum, belt feed, analog brass pressure gauge, and braided air hoses |
+| **Disk Shooter** | `laptop` | 6 / 18 | 145 × 3 burst | 0.56s | Ruggedized olive-drab cyber-deck laptop that launches spinning glowing amber optical data disks |
+| **Laser Ruler** *(Sniper)* | `ruler` | 4 / 16 | 320 | 0.92s | Etched aluminum architect's ruler rail sniper with brass protractor, telescopic optic, and crimson laser beam |
 | **Paper Weight** *(Grenade)* | — | 2 / round (max 4) | Blast | — | Heavy cast-iron and brass desk paperweight thrown with `G` |
 
 - **Supply Stations (Radar Squares):**

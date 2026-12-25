@@ -1567,7 +1567,7 @@ export class Game {
         .setLength(0.9)
         .add(this.camera.position)
       if (this.tracer) {
-        this.impacts.trace(this.burst.position, this.tracer, this.gun === 'laptop')
+        this.impacts.trace(this.burst.position, this.tracer, this.gun)
         this.tracer = null
       }
     }

@@ -501,7 +501,7 @@ function buildPen() {
     pistol: true,
     shotgun: false,
     muzzle: -16.8,
-    capacity: 12,
+    capacity: 10,
   }
 }
 
@@ -731,7 +731,7 @@ function buildNailgun() {
     pistol: false,
     shotgun: false,
     muzzle: -28.0,
-    capacity: 100,
+    capacity: 32,
   }
 }
 
@@ -794,7 +794,7 @@ function buildLaptop() {
     pistol: false,
     shotgun: true,
     muzzle: -13.0,
-    capacity: 8,
+    capacity: 6,
   }
 }
 
@@ -879,7 +879,7 @@ function buildRuler() {
     shotgun: false,
     sniper: true,
     muzzle: -36.2,
-    capacity: 5,
+    capacity: 4,
   }
 }
 

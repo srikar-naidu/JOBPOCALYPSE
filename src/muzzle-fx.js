@@ -54,10 +54,24 @@ function batch(scene, geometry, capacity, options) {
 // Preallocated ring buffer of bullet decals plus one shared streak mesh for debris.
 export class ShotFX {
   constructor(scene, shine) {
-    this.trail = batch(scene, new T.CylinderGeometry(0.001, 0.003, 1, 5), 1, {
+    this.trail = batch(scene, new T.CylinderGeometry(0.004, 0.009, 1, 6), 1, {
       color: 0xffc06d,
       blending: T.AdditiveBlending,
     })
+    this.trailDuration = 0.09
+    // Preallocated pool of spinning glowing 3D optical disks for the Laptop Disk Shooter
+    const diskGeo = new T.CylinderGeometry(0.16, 0.16, 0.022, 14)
+    const diskMat = new T.MeshBasicMaterial({ color: 0xff8c22, transparent: true, opacity: 0.95 })
+    const diskRingGeo = new T.TorusGeometry(0.16, 0.022, 6, 14).rotateX(PI / 2)
+    const diskRingMat = new T.MeshBasicMaterial({ color: 0xffe099 })
+    this.disks = Array.from({ length: 6 }, () => {
+      const m = new T.Mesh(diskGeo, diskMat)
+      m.add(new T.Mesh(diskRingGeo, diskRingMat))
+      m.visible = false
+      scene.add(m)
+      return { mesh: m, from: new T.Vector3(), to: new T.Vector3(), age: 0, duration: 0.18 }
+    })
+    this.diskIdx = 0
     this.marks = batch(scene, new T.PlaneGeometry(), 72, {
       map: dent(),
       polygonOffset: true,
@@ -80,6 +94,7 @@ export class ShotFX {
     this.marks.count = this.streaks.count = this.next = this.puff = 0
     this.flecks = []
     for (const { sprite } of this.clouds) sprite.visible = false
+    if (this.disks) for (const d of this.disks) d.mesh.visible = false
   }
 
   impact({ point, normal, material }, compact) {
@@ -115,29 +130,60 @@ export class ShotFX {
     }
   }
 
-  trace(muzzle, end, plasma) {
+  trace(muzzle, end, kind = false) {
     const distance = end.distanceTo(muzzle)
-    if (distance < 1) return
-    // Start the visible tracer slightly ahead so the muzzle flash hides its origin.
-    this.trail.material.color.setHex(plasma ? 0x4efcff : 0xffc06d)
-    const length = plasma ? distance - 0.13 : Math.min(3.2, distance * 0.78)
-    pose.position.lerpVectors(muzzle, end, (0.13 + length * 0.5) / distance)
+    if (distance < 0.8) return
+    const isLaptop = kind === 'laptop' || kind === true
+    const isRuler = kind === 'ruler'
+    const isStapler = kind === 'stapler'
+    const isPen = kind === 'pen'
+
+    // Color-coded high-visibility bullet trace per weapon
+    const color = isRuler ? 0xff2a20 : isLaptop ? 0xff7b1c : isPen ? 0xffe066 : isStapler ? 0xffb85c : 0xffd078
+    this.trail.material.color.setHex(color)
+    const length = isRuler || isLaptop ? distance - 0.12 : Math.min(distance * 0.92, 9.5)
+    pose.position.lerpVectors(muzzle, end, (0.12 + length * 0.5) / distance)
     pose.quaternion.setFromUnitVectors(up, pose.scale.subVectors(end, muzzle).normalize())
-    const width = plasma ? 7 : 1
+    const width = isRuler ? 2.6 : isLaptop ? 2.8 : isStapler ? 2.2 : isPen ? 1.5 : 1.7
     pose.scale.set(width, length, width)
     pose.updateMatrix()
     this.trail.setMatrixAt(0, pose.matrix)
     this.trail.count = 1
     this.trail.instanceMatrix.needsUpdate = true
-    this.trail.material.opacity = 0.54
-    this.trailTime = 0.044
+    this.trail.material.opacity = isRuler ? 0.92 : 0.78
+    this.trailDuration = this.trailTime = isRuler ? 0.18 : isLaptop ? 0.14 : isPen ? 0.10 : 0.09
+
+    // Physically launch a spinning glowing 3D optical disk out of the Laptop Disk Shooter!
+    if (isLaptop && this.disks) {
+      const d = this.disks[this.diskIdx++ % this.disks.length]
+      d.from.copy(muzzle)
+      d.to.copy(end)
+      d.age = 0
+      d.duration = Math.min(0.28, Math.max(0.08, distance / 46))
+      d.mesh.position.copy(muzzle)
+      d.mesh.visible = true
+    }
   }
 
   step(dt) {
     if (this.trailTime > 0) {
       this.trailTime -= dt
       if (this.trailTime <= 0) this.trail.count = 0
-      else this.trail.material.opacity = this.trailTime * 12
+      else this.trail.material.opacity = Math.max(0, this.trailTime / this.trailDuration) * 0.88
+    }
+    if (this.disks) {
+      for (const d of this.disks) {
+        if (!d.mesh.visible) continue
+        d.age += dt
+        const t = d.age / d.duration
+        if (t >= 1) {
+          d.mesh.visible = false
+          continue
+        }
+        d.mesh.position.lerpVectors(d.from, d.to, t)
+        d.mesh.rotation.y += dt * 36
+        d.mesh.rotation.x += dt * 4
+      }
     }
     for (const cloud of this.clouds) {
       const { sprite, velocity, duration } = cloud
