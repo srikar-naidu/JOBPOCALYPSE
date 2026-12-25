@@ -501,7 +501,7 @@ function buildStapler() {
     pistol: false,
     shotgun: true,
     muzzle: -24.6,
-    capacity: 8,
+    capacity: 2,
   }
 }
 

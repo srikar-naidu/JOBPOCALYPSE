@@ -1173,7 +1173,8 @@ export class Game {
       const [x, y] =
         pelletCount > 1 ? pelletOffset(n, rotation, radius) : [sin(rotation) * r, cos(rotation) * r]
       ray.direction.set(x, y, -1).normalize().applyQuaternion(this.camera.quaternion)
-      let best = ray.direction.y < 0 ? origin.y / -ray.direction.y : 60,
+      const maxDist = this.gun === 'stapler' ? 12.5 : 60
+      let best = min(maxDist, ray.direction.y < 0 ? origin.y / -ray.direction.y : maxDist),
         victim = null,
         head = false
       for (const hull of this.hulls) if (ray.intersectBox(hull, at)) best = min(best, at.distanceTo(origin))
