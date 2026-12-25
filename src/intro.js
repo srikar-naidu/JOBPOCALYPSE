@@ -138,6 +138,8 @@ export class IntroCinematic {
     this.flashEl = document.getElementById('introFlash')
     this.bar = document.getElementById('introProgress')
     this.skipBtn = document.getElementById('skipIntro')
+    this.gateEl = document.getElementById('introGate')
+    this.enterBtn = document.getElementById('introEnter')
 
     this.squintImg = document.getElementById('squintImg')
     this.squintGhost = document.getElementById('squintGhost')
@@ -161,7 +163,12 @@ export class IntroCinematic {
     this.fired = new Set()
     this.timers = []
     this.voice = null
+    this.voiceSource = null
+    this.voiceGain = null
+    this.buffers = {}
+    this.loadPromise = null
     this.clips = []
+    this.waitingGate = false
     this.audioCtx = null
     this.master = null
     this.drone = null
@@ -186,8 +193,15 @@ export class IntroCinematic {
     }))
 
     if (this.skipBtn) this.skipBtn.onclick = () => this.finish()
+    if (this.gateEl) this.gateEl.onclick = () => this.unlockAndRoll()
+    if (this.enterBtn) this.enterBtn.onclick = (e) => { e.stopPropagation(); this.unlockAndRoll() }
     this.onKey = e => {
-      if (!this.running) return
+      if (!this.running && !this.waitingGate) return
+      if (this.waitingGate && (e.code === 'Enter' || e.code === 'Space')) {
+        e.preventDefault()
+        this.unlockAndRoll()
+        return
+      }
       if (e.code === 'Escape' || e.code === 'Enter' || e.code === 'Space') {
         e.preventDefault()
         this.finish()
@@ -196,15 +210,25 @@ export class IntroCinematic {
   }
 
   initAudio() {
-    if (this.audioCtx) return
-    try {
-      const AC = window.AudioContext || window.webkitAudioContext
-      this.audioCtx = new AC()
-      this.master = this.audioCtx.createGain()
-      this.master.gain.value = 0.52 // Leaves headroom so ElevenLabs narration cuts clearly
-      this.master.connect(this.audioCtx.destination)
+    if (!this.audioCtx) {
+      try {
+        const AC = window.AudioContext || window.webkitAudioContext
+        this.audioCtx = new AC()
+        this.master = this.audioCtx.createGain()
+        this.master.gain.value = 0.42 // SFX headroom so voiceover is crystal clear on phone & desktop
+        this.master.connect(this.audioCtx.destination)
 
-      // Subtle atmospheric base drone
+        this.voiceGain = this.audioCtx.createGain()
+        this.voiceGain.gain.value = 1.15 // Clear, loud narration on mobile speakers
+        this.voiceGain.connect(this.audioCtx.destination)
+      } catch {}
+    }
+    this.preloadClips()
+  }
+
+  startDrone() {
+    if (!this.audioCtx || this.drone) return
+    try {
       const osc = this.audioCtx.createOscillator()
       const filter = this.audioCtx.createBiquadFilter()
       const g = this.audioCtx.createGain()
@@ -218,6 +242,46 @@ export class IntroCinematic {
       g.connect(this.master)
       osc.start()
       this.drone = { osc, g, filter }
+    } catch {}
+  }
+
+  preloadClips() {
+    if (this.loadPromise || !this.audioCtx) return this.loadPromise
+    const ctx = this.audioCtx
+    this.loadPromise = Promise.all(
+      Object.entries(INTRO_CLIPS).map(async ([key, url]) => {
+        try {
+          const res = await fetch(url)
+          if (!res.ok) return
+          const ab = await res.arrayBuffer()
+          this.buffers[key] = await ctx.decodeAudioData(ab)
+        } catch {}
+      })
+    )
+    return this.loadPromise
+  }
+
+  playVoice(key) {
+    if (!this.running) return
+    this.stopVoices()
+    const buf = this.buffers[key]
+    if (buf && this.audioCtx && this.audioCtx.state === 'running') {
+      try {
+        const src = this.audioCtx.createBufferSource()
+        src.buffer = buf
+        src.connect(this.voiceGain || this.audioCtx.destination)
+        src.start(0)
+        this.voiceSource = src
+        return
+      } catch {}
+    }
+    // Fallback to HTMLAudio only if Web Audio buffer wasn't decoded
+    try {
+      const a = new Audio(INTRO_CLIPS[key])
+      a.volume = 1.0
+      this.voice = a
+      this.clips.push(a)
+      a.play().catch(() => {})
     } catch {}
   }
 
@@ -590,17 +654,15 @@ export class IntroCinematic {
   }
 
   start() {
-    if (!this.root || this.running) return
-    this.running = true
+    if (!this.root || this.running || this.waitingGate) return
     this.fired.clear()
     this.timers = []
     this.shards = []
-    this.startTime = performance.now()
     this.root.hidden = false
     this.root.classList.remove('leaving', 'glitch', 'flicker', 'shake')
     document.getElementById('front').hidden = true
 
-    for (const a of ACTS) this.showEl(a.id, false)
+    for (const a of ACTS) this.showEl(a.id, a.id === 'act1')
     this.squintImg?.classList.remove('squinting', 'blurred')
     this.squintGhost?.classList.remove('show')
     this.squintBanner?.classList.remove('fade')
@@ -610,31 +672,59 @@ export class IntroCinematic {
     this.showEl('mStrobe', false)
     this.showEl('s4Logo', false)
     this.showEl('s4Tag', false)
+    if (this.bar) this.bar.style.width = '0%'
     const t3 = document.getElementById('act3Text')
     if (t3) { t3.textContent = ''; t3.className = 'introCaption' }
 
     this.initAudio()
     this.stopVoices()
-    // Preload all 5 ElevenLabs narration clips so every beat fires with zero lag
-    const playClip = (key) => {
-      if (!this.running) return
-      try {
-        if (this.voice) {
-          this.voice.pause()
-          this.voice.currentTime = 0
-        }
-        const a = new Audio(INTRO_CLIPS[key])
-        a.volume = 1.0
-        this.voice = a
-        this.clips.push(a)
-        a.play().catch(() => {})
-      } catch {}
+    window.addEventListener('keydown', this.onKey)
+
+    // If AudioContext is already unlocked (e.g. from Settings -> Replay Intro), roll immediately!
+    if (this.audioCtx && this.audioCtx.state === 'running') {
+      this.beginTimeline()
+      return
     }
+    // Otherwise show the subtle one-tap audio unlock gate so desktop & mobile play EVERY clip cleanly
+    this.waitingGate = true
+    this.showEl('introGate', true)
+  }
+
+  async unlockAndRoll() {
+    if (!this.waitingGate) return
+    this.waitingGate = false
+    this.showEl('introGate', false)
+    this.initAudio()
+    try {
+      if (this.audioCtx) {
+        if (this.audioCtx.state === 'suspended') await this.audioCtx.resume()
+        // Silent 1-sample unlock ping for iOS Safari
+        const silent = this.audioCtx.createBuffer(1, 1, 22050)
+        const s = this.audioCtx.createBufferSource()
+        s.buffer = silent
+        s.connect(this.audioCtx.destination)
+        s.start(0)
+      }
+    } catch {}
+    // Ensure first clip (act1-skyline) is decoded before rolling so it never drops
+    if (!this.buffers.skyline && this.loadPromise) {
+      await Promise.race([this.loadPromise, new Promise(r => setTimeout(r, 1500))])
+    }
+    if (this.root && !this.root.hidden) this.beginTimeline()
+  }
+
+  beginTimeline() {
+    if (this.running) return
+    this.running = true
+    this.startTime = performance.now()
+    this.startDrone()
+    const t3 = document.getElementById('act3Text')
+    const playClip = (key) => this.playVoice(key)
 
     const cues = [
       // Act 1: "squint your eyes" calm optical illusion (0-9.8s)
       { t: 150,   fn: () => { this.calmChord(); this.squintImg?.classList.add('squinting') } },
-      { t: 400,   fn: () => { playClip('skyline') } },
+      { t: 350,   fn: () => { playClip('skyline') } },
       { t: 6000,  fn: () => { this.squintBanner?.classList.add('fade'); this.squintImg?.classList.add('blurred'); this.squintGhost?.classList.add('show') } },
       { t: 6700,  fn: () => { playClip('reveal') } },
       { t: 8600,  fn: () => { this.riser(1.2) } },
@@ -701,6 +791,13 @@ export class IntroCinematic {
   }
 
   stopVoices() {
+    if (this.voiceSource) {
+      try {
+        this.voiceSource.stop()
+        this.voiceSource.disconnect()
+      } catch {}
+      this.voiceSource = null
+    }
     for (const a of this.clips) {
       try {
         a.pause()
@@ -712,22 +809,27 @@ export class IntroCinematic {
   }
 
   finish() {
-    if (!this.running) return
+    if (!this.running && !this.waitingGate) return
     this.running = false
+    this.waitingGate = false
+    this.showEl('introGate', false)
     cancelAnimationFrame(this.raf)
     window.removeEventListener('keydown', this.onKey)
     for (const id of this.timers) clearTimeout(id)
     this.timers = []
 
     this.stopVoices()
+    if (this.drone) {
+      try { this.drone.osc.stop() } catch {}
+      this.drone = null
+    }
     if (this.audioCtx) {
-      try {
-        this.drone?.osc.stop()
-        this.audioCtx.close()
-      } catch {}
+      try { this.audioCtx.close() } catch {}
       this.audioCtx = null
       this.master = null
-      this.drone = null
+      this.voiceGain = null
+      this.buffers = {}
+      this.loadPromise = null
     }
 
     this.root?.classList.add('leaving')
