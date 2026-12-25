@@ -813,6 +813,28 @@ input[type="range"] {
   font-size: 1.6em;
   margin-right: 0.17em;
 }
+#comboBadge {
+  display: inline-block;
+  margin-top: 0.28em;
+  padding: 0.16em 0.56em;
+  font-size: 0.8em;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  border-radius: 3px;
+  background: rgba(16, 14, 12, 0.82);
+  border: 1.5px solid #ffd36b;
+  color: #ffd36b;
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.65);
+}
+#comboBadge[data-hot="mid"] {
+  border-color: #ff7a22;
+  color: #ff9d42;
+}
+#comboBadge[data-hot="high"] {
+  border-color: #ff2f24;
+  color: #fff2d8;
+  background: rgba(190, 26, 20, 0.88);
+}
 #score small {
   font-size: 1.2em;
   display: flex;

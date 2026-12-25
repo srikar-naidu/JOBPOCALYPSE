@@ -253,12 +253,14 @@ export class Game {
     this.interviewDone = false
     this.lowHpWarned = false
     this.tauntCooldown = 0
+    this.combo = 0
+    this.comboTimer = 0
     this.exitTime = 0
     this.healDelay = 0
     this.saved = false
     this.hitBearing = 0
     this.recoil.reset()
-    this.grenades = 0
+    this.grenades = 1
     this.blast.intensity = 0
     this.throwTime = 0
     this.grenade.visible = this.flash.visible = false
@@ -1000,7 +1002,8 @@ export class Game {
     const boss = e.kind === 'boss'
     const dead = (e.hp -= this.instant > 0 && !boss ? 1e6 : amount * (1 + this.power * 0.48)) <= 0
     if (bullet && !boss && this.perks.has('frost')) e.slow = 2
-    this.debris(point, true, dead ? (chained ? 4 : 8) : 3)
+    // Paper confetti shred burst when eliminating a flying Job Application!
+    this.debris(point, e.kind !== 'application', dead ? (chained ? 4 : e.kind === 'application' ? 14 : 8) : 3)
     this.markHit(dead, head)
     if (dead && !chained) this.audio.play(head ? 'head' : 'death', 0, bullet ? 0.63 : 1)
     else if (!bullet && !chained) this.audio.play('hit', 0, 0.75)
@@ -1017,6 +1020,21 @@ export class Game {
         inv.rounds = min(guns[this.gun].mag, inv.rounds + 2)
       }
       this.scoreTimer = 0.92
+      this.combo = (this.combo || 0) + 1
+      this.comboTimer = 4.2
+      const streakTable = {
+        3: ['SYNERGY!', 75],
+        5: ['DOWNSIZING!', 150],
+        8: ['RESTRUCTURING!', 250],
+        10: ['MASS LAYOFF!', 400],
+        15: ['HOSTILE TAKEOVER!', 600],
+      }
+      const streak = streakTable[this.combo]
+      if (streak) {
+        this.points += streak[1]
+        this.tip(this.combo + '× ' + streak[0] + '  +' + streak[1], 1.65)
+        if (this.combo >= 5) this.fireTaunt('streak')
+      }
       set('bonus', (boss ? 'HIRING MANAGER DEFEATED' : head ? 'Headshot  ·  REJECTED' : knife ? 'Melee Strike  ·  REJECTED' : 'APPLICATION REJECTED') + '  +' + reward)
       if (this.kills % 9 === 0) this.drop(e.pos)
       if (boss) {
@@ -1457,6 +1475,14 @@ export class Game {
     }
     set('points', this.points.toLocaleString('en-US'))
     set('kills', this.kills)
+    const comboEl = $('comboBadge')
+    if (comboEl) {
+      comboEl.hidden = this.combo < 2
+      if (this.combo >= 2) {
+        comboEl.textContent = this.combo + '× COMBO'
+        comboEl.dataset.hot = this.combo >= 8 ? 'high' : this.combo >= 5 ? 'mid' : 'low'
+      }
+    }
     set('grenades', this.grenades)
     $('throw').hidden = $('grenades').hidden = !this.grenades
     $('fragIcon').toggleAttribute('hidden', !this.grenades)
@@ -1593,6 +1619,10 @@ export class Game {
       this[key] = max(0, (this[key] || 0) - dt)
     this.damage = max(0, this.damage - dt * 1.41)
     if (!this.healDelay) this.health = min(this.maxHealth, this.health + dt * 13)
+    if (this.comboTimer > 0) {
+      this.comboTimer = max(0, this.comboTimer - dt)
+      if (this.comboTimer === 0) this.combo = 0
+    }
     if (this.tauntCooldown > 0) this.tauntCooldown = max(0, this.tauntCooldown - dt)
     if (this.health < this.maxHealth * 0.35 && !this.lowHpWarned && !this.world.range) {
       this.lowHpWarned = true

@@ -50,6 +50,11 @@ const FALLBACK_TAUNTS = {
     'Fine, you beat me. Pass my interview or you never leave this building.',
     'Cute tantrum. Now convince me why you deserve that helicopter.',
   ],
+  streak: [
+    'Slow down, HR cannot shred applications this fast.',
+    'Look at you conducting unauthorized mass layoffs.',
+    'Impressive killstreak — still no dental coverage.',
+  ],
 }
 
 const FALLBACK_QUESTIONS = [
