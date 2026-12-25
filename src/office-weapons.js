@@ -89,6 +89,99 @@ function rulerMarkingsTex() {
   })
 }
 
+/** Rich weathered walnut wood-grain texture with subtle oil sheen */
+function walnutTex() {
+  return canvasTex(256, 256, (ctx, w, h) => {
+    ctx.fillStyle = '#5a3922'
+    ctx.fillRect(0, 0, w, h)
+    for (let i = 0; i < 240; i++) {
+      const dark = rand() > 0.45
+      ctx.fillStyle = dark ? 'rgba(28, 16, 8, 0.24)' : 'rgba(128, 86, 48, 0.16)'
+      ctx.fillRect(0, rand() * h, w, 1 + rand() * 3)
+    }
+    // Checkered diamond grain strip overlay on lower-left region
+    for (let i = 0; i < 24; i++) {
+      const x = rand() * w, y = rand() * h, r = 10 + rand() * 32
+      const g = ctx.createRadialGradient(x, y, 2, x, y, r)
+      g.addColorStop(0, 'rgba(24, 14, 7, 0.22)')
+      g.addColorStop(1, 'rgba(0,0,0,0)')
+      ctx.fillStyle = g
+      ctx.beginPath(); ctx.arc(x, y, r, 0, PI * 2); ctx.fill()
+    }
+  })
+}
+
+/** Perforated brushed-steel heat-shield shroud texture (matching Swingline blueprint) */
+function perfHeatShieldTex() {
+  return canvasTex(512, 128, (ctx, w, h) => {
+    ctx.fillStyle = '#596066'
+    ctx.fillRect(0, 0, w, h)
+    // Brushed longitudinal steel grain
+    for (let i = 0; i < 220; i++) {
+      ctx.fillStyle = rand() > 0.5 ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.08)'
+      ctx.fillRect(0, rand() * h, w, 1)
+    }
+    // Oil patina shading along edges
+    const edge = ctx.createLinearGradient(0, 0, 0, h)
+    edge.addColorStop(0, 'rgba(15, 17, 19, 0.48)')
+    edge.addColorStop(0.22, 'rgba(0, 0, 0, 0)')
+    edge.addColorStop(0.78, 'rgba(0, 0, 0, 0)')
+    edge.addColorStop(1, 'rgba(15, 17, 19, 0.48)')
+    ctx.fillStyle = edge
+    ctx.fillRect(0, 0, w, h)
+    // Rows of countersunk dark cooling perforations
+    for (let r = 0; r < 3; r++) {
+      const y = 26 + r * 38
+      const offset = r % 2 === 1 ? 19 : 0
+      for (let x = 22 + offset; x < w - 16; x += 38) {
+        // Metallic rim highlight
+        ctx.fillStyle = 'rgba(200, 210, 218, 0.25)'
+        ctx.beginPath(); ctx.arc(x, y + 1.5, 11.5, 0, PI * 2); ctx.fill()
+        // Deep dark perforation hole
+        ctx.fillStyle = '#0e1012'
+        ctx.beginPath(); ctx.arc(x, y, 10, 0, PI * 2); ctx.fill()
+      }
+    }
+  })
+}
+
+/** Tightly stacked chrome silver staple strips texture */
+function stapleStripTex() {
+  return canvasTex(256, 64, (ctx, w, h) => {
+    ctx.fillStyle = '#9aa2a8'
+    ctx.fillRect(0, 0, w, h)
+    for (let x = 0; x < w; x += 3) {
+      ctx.fillStyle = x % 6 === 0 ? '#d2d8dc' : '#586066'
+      ctx.fillRect(x, 0, 1.5, h)
+    }
+    // Subtle dark groove down the strip
+    ctx.fillStyle = 'rgba(20, 22, 24, 0.24)'
+    ctx.fillRect(0, 0, w, 5)
+    ctx.fillRect(0, h - 5, w, 5)
+  })
+}
+
+/** Machined steel side receiver plate engraved with SWINGLINE */
+function swinglinePlateTex() {
+  return canvasTex(256, 128, (ctx, w, h) => {
+    ctx.fillStyle = '#4e555b'
+    ctx.fillRect(0, 0, w, h)
+    for (let i = 0; i < 160; i++) {
+      ctx.fillStyle = rand() > 0.5 ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.07)'
+      ctx.fillRect(0, rand() * h, w, 1)
+    }
+    ctx.fillStyle = 'rgba(18, 20, 22, 0.72)'
+    ctx.font = 'bold 26px Georgia, serif'
+    ctx.textAlign = 'center'
+    ctx.fillText('SWINGLINE', w / 2, 56)
+    ctx.font = 'bold 11px monospace'
+    ctx.fillText('COACH GUN · NO. 747-DB', w / 2, 76)
+    ctx.fillStyle = 'rgba(215, 222, 228, 0.22)'
+    ctx.font = 'bold 26px Georgia, serif'
+    ctx.fillText('SWINGLINE', w / 2, 55)
+  })
+}
+
 /** Shared gritty PBR material factory */
 function createPalette() {
   const texOchre = wornMetalTex('#9c7a24', '#c9b47a', 0.34)
@@ -97,6 +190,10 @@ function createPalette() {
   const texOlive = wornMetalTex('#394037', '#6c7468', 0.32)
   const texBrass = wornMetalTex('#8f6f2e', '#d6b96a', 0.26)
   const texRubber = wornMetalTex('#171819', '#2e3133', 0.36)
+  const texWalnut = walnutTex()
+  const texPerf = perfHeatShieldTex()
+  const texStaples = stapleStripTex()
+  const texSwingline = swinglinePlateTex()
 
   return {
     ochre: new T.MeshStandardMaterial({ map: texOchre, roughness: 0.58, metalness: 0.36 }),
@@ -105,6 +202,10 @@ function createPalette() {
     olive: new T.MeshStandardMaterial({ map: texOlive, roughness: 0.64, metalness: 0.24 }),
     brass: new T.MeshStandardMaterial({ map: texBrass, roughness: 0.32, metalness: 0.86 }),
     rubber: new T.MeshStandardMaterial({ map: texRubber, roughness: 0.88, metalness: 0.08 }),
+    walnut: new T.MeshStandardMaterial({ map: texWalnut, roughness: 0.56, metalness: 0.06 }),
+    perfSteel: new T.MeshStandardMaterial({ map: texPerf, roughness: 0.38, metalness: 0.84 }),
+    stapleChrome: new T.MeshStandardMaterial({ map: texStaples, roughness: 0.24, metalness: 0.92 }),
+    swinglinePlate: new T.MeshStandardMaterial({ map: texSwingline, roughness: 0.42, metalness: 0.78 }),
     dark: new T.MeshStandardMaterial({ color: 0x16181a, roughness: 0.62, metalness: 0.55 }),
     amberLED: new T.MeshStandardMaterial({ color: 0xc97b18, emissive: 0xff8c10, emissiveIntensity: 1.5, roughness: 0.25, metalness: 0.2 }),
     emerald: new T.MeshStandardMaterial({ color: 0x1d8a4b, emissive: 0x19d062, emissiveIntensity: 1.25, roughness: 0.18, metalness: 0.25 }),
@@ -239,12 +340,12 @@ function gripHand(gx, gy, gz, scale = 1, pitch = 0.22, yaw = -0.14) {
   // Thumb resting along upper-left side of receiver/grip
   g.add(cyl(0.42, 0.36, 2.2, 8, matGlove, -0.55, 1.65, 0.35, 0.45, 0.35, 0.65))
 
-  // Wrist strap with small antique-brass clasp
-  g.add(cyl(1.48, 1.48, 0.85, 14, matCuff, 1.45, -0.95, 2.35, half + 0.2, 0.22, 0))
-  g.add(box(0.6, 0.45, 0.25, P.brass, 2.25, -0.8, 2.25))
+  // Wrist cuff sealed directly into the forearm sleeve (zero floating gap!)
+  g.add(cyl(1.62, 1.72, 2.2, 14, matCuff, 1.55, -0.95, 2.1, half + 0.2, 0.22, -0.14))
+  g.add(box(0.65, 0.48, 0.30, P.brass, 2.55, -0.78, 2.0))
 
-  // Dark matte suit/jacket forearm extending cleanly toward bottom-right edge of screen
-  const arm = cyl(1.95, 2.55, 16.5, 14, matSleeve, 3.85, -3.5, 9.6, half + 0.24, 0, -0.30)
+  // Solid matte suit/jacket forearm overlapping cleanly inside the cuff
+  const arm = cyl(1.78, 2.55, 17.5, 14, matSleeve, 3.35, -3.15, 9.2, half + 0.24, 0, -0.26)
   g.add(arm)
 
   return g
@@ -304,7 +405,7 @@ function buildPen() {
   }
 }
 
-// ─── 2. STAPLER (Heavy Industrial Staple Shotgun) ─────────────────────────────
+// ─── 2. STAPLER — SWINGLINE Double-Barrel Coach Gun Shotgun ───────────────────
 function buildStapler() {
   const P = pal()
   const group = new T.Group()
@@ -312,40 +413,82 @@ function buildStapler() {
   group.carrier = carrier
   group.add(carrier)
 
-  // Heavy worn ochre reciprocating upper slide
-  carrier.add(box(2.85, 1.85, 11.2, P.ochre, 0, 1.95, -5.0))
-  // Steel Picatinny rail blocks
-  for (let i = 0; i < 8; i++) {
-    carrier.add(box(1.55, 0.28, 0.42, P.gunmetal, 0, 2.98, -1.6 - i * 1.0))
+  // ── Side-by-side twin wide rectangular staple-chute barrels + perforated heat shields
+  for (const sx of [-1.72, 1.72]) {
+    // Solid steel inner barrel core
+    carrier.add(box(2.95, 2.35, 19.6, P.gunmetal, sx, 0.85, -14.2))
+    // Perforated brushed-steel heat shield wrapping top & outer side
+    carrier.add(box(3.05, 2.48, 15.8, P.perfSteel, sx, 0.92, -16.0))
+    // Beveled front steel muzzle frame + recessed dark rectangular chute opening
+    carrier.add(box(3.15, 2.58, 0.65, P.steel, sx, 0.92, -24.1))
+    carrier.add(box(2.38, 1.68, 0.45, P.dark, sx, 0.92, -24.38))
+    // Top front brass rivet stud matching the blueprint
+    carrier.add(cyl(0.28, 0.30, 0.28, 10, P.brass, sx * 0.42, 2.24, -22.2))
+    // Underside small brass pin near muzzle jaw
+    carrier.add(cyl(0.24, 0.24, 0.35, 10, P.brass, sx * 1.15, -0.35, -21.8, 0, 0, half))
   }
-  // Parkerized dark steel core frame & industrial side serrations
-  group.add(box(3.0, 2.45, 10.6, P.gunmetal, 0, 0.1, -5.0))
-  for (let i = 0; i < 9; i++) {
-    group.add(box(3.14, 1.15, 0.34, P.ochre, 0, 0.18, -1.2 - i * 0.88))
+
+  // Central stapler spine bridge & hinge rib running down top center between the barrels
+  carrier.add(box(0.88, 0.82, 22.8, P.steel, 0, 2.22, -12.6))
+  // Raised rear hinge knuckle bridge
+  carrier.add(box(1.35, 1.25, 4.4, P.gunmetal, 0, 2.35, -1.8))
+  carrier.add(cyl(0.45, 0.45, 1.7, 12, P.brass, 0, 2.55, -0.1, 0, 0, half))
+
+  // ── Twin underslung exposed CHROME STAPLE TRAYS (iconic Swingline jaw!)
+  for (const sx of [-1.72, 1.72]) {
+    // Lower stamped-steel U-channel tray
+    group.add(box(2.55, 0.95, 17.5, P.steel, sx, -2.55, -14.0))
+    // Tightly stacked silver chrome staple strip clearly visible on top of tray!
+    group.add(box(2.15, 0.72, 15.8, P.stapleChrome, sx, -1.92, -14.5))
+    // Front steel tray bumper cap
+    group.add(box(2.65, 1.25, 0.75, P.gunmetal, sx, -2.25, -22.7))
+    // Internal coil push spring visible near rear of staple channel
+    group.add(cyl(0.28, 0.28, 3.6, 8, P.dark, sx, -1.65, -7.2))
+    // Forged steel angled pivot linkage arm connecting lower jaw to receiver
+    group.add(box(0.38, 0.95, 4.6, P.steel, sx + (sx > 0 ? 1.42 : -1.42), -1.35, -6.2, -0.58, 0, 0))
+    // Brass pivot pins on both ends of the linkage arm
+    group.add(cyl(0.36, 0.36, 0.55, 10, P.brass, sx + (sx > 0 ? 1.45 : -1.45), -0.45, -4.6, 0, 0, half))
+    group.add(cyl(0.36, 0.36, 0.55, 10, P.brass, sx + (sx > 0 ? 1.45 : -1.45), -2.25, -7.8, 0, 0, half))
   }
 
-  // Heavy steel vertical front anvil / wide shotgun choke face
-  group.add(box(2.9, 6.4, 2.5, P.gunmetal, 0, -0.4, -10.8))
-  group.add(box(3.12, 5.5, 0.72, P.ochre, 0, -0.4, -9.5))
-  // Wide twin staple-discharge bore
-  group.add(cyl(0.55, 0.55, 1.3, 12, P.steel, -0.45, 0.9, -11.9, half, 0, 0))
-  group.add(cyl(0.55, 0.55, 1.3, 12, P.steel, 0.45, 0.9, -11.9, half, 0, 0))
-  // Lower steel anvil lip
-  group.add(box(2.1, 0.48, 1.5, P.steel, 0, -3.55, -11.1))
+  // ── Heavy break-action SWINGLINE side receiver
+  group.add(box(6.15, 3.25, 8.2, P.gunmetal, 0, 0.55, -4.2))
+  // Engraved SWINGLINE steel side plates
+  const plateGeo = new T.PlaneGeometry(7.2, 2.8)
+  const leftPlate = new T.Mesh(plateGeo, P.swinglinePlate)
+  leftPlate.rotation.y = -half
+  leftPlate.position.set(-3.10, 0.65, -4.2)
+  group.add(leftPlate)
+  const rightPlate = new T.Mesh(plateGeo, P.swinglinePlate)
+  rightPlate.rotation.y = half
+  rightPlate.position.set(3.10, 0.65, -4.2)
+  group.add(rightPlate)
+  // Large antique-brass main break-action pivot hinge & side rivets
+  group.add(cyl(0.72, 0.72, 6.55, 16, P.brass, 0, -0.45, -5.6, 0, 0, half))
+  for (const rz of [-1.2, -2.5]) {
+    group.add(cyl(0.22, 0.22, 6.45, 10, P.brass, 0, -0.15, rz, 0, 0, half))
+  }
 
-  // Dual-prong industrial steel front sight hood
-  group.add(box(0.32, 1.4, 0.65, P.gunmetal, -1.2, 3.05, -9.8))
-  group.add(box(0.32, 1.4, 0.65, P.gunmetal, 1.2, 3.05, -9.8))
-  group.add(box(2.72, 0.28, 0.48, P.ochre, 0, 3.7, -9.8))
+  // ── Rear top-lever hammer + twin curved triggers + steel trigger guard
+  group.add(box(0.72, 0.95, 2.6, P.steel, 0, 2.35, 0.8, 0.42, 0, 0))
+  group.add(box(0.36, 1.55, 0.42, P.dark, -0.55, -1.55, -1.2, 0.25, 0, 0))
+  group.add(box(0.36, 1.55, 0.42, P.dark, 0.55, -1.55, -0.7, 0.25, 0, 0))
+  // Rounded steel trigger guard loop
+  group.add(box(2.05, 0.36, 4.4, P.gunmetal, 0, -2.55, -1.2))
+  group.add(box(2.05, 1.65, 0.38, P.gunmetal, 0, -1.75, -3.3))
 
-  // Vulcanized rubberized grip + angled curved staple magazine strip
-  group.add(box(2.1, 4.7, 2.5, P.rubber, 0, -3.15, -0.4, 0.18, 0, 0))
-  group.add(box(2.35, 0.68, 9.2, P.gunmetal, 0, -5.25, -4.8))
-  group.add(box(1.65, 4.5, 1.7, P.steel, 0, -6.55, -7.4, 0.32, 0, 0))
-  group.add(box(1.75, 3.1, 0.42, P.ochre, 0, -6.4, -6.55, 0.32, 0, 0))
+  // ── Rich weathered WALNUT coach-gun pistol grip & buttstock
+  // Curved walnut grip neck
+  group.add(box(2.95, 3.85, 5.2, P.walnut, 0, -1.8, 2.1, 0.58, 0, 0))
+  // Brass bottom grip cap
+  group.add(box(3.05, 0.42, 2.55, P.brass, 0, -3.65, 3.35, 0.32, 0, 0))
+  // Classic tapered walnut coach-gun buttstock
+  group.add(box(3.15, 5.4, 12.2, P.walnut, 0, -1.35, 9.8, -0.14, 0, 0))
+  // Antique-brass curved buttplate at rear of stock
+  group.add(box(3.25, 6.0, 0.85, P.brass, 0, -1.75, 16.0, -0.14, 0, 0))
 
-  // Firm gloved right hand holding the rubberized stapler grip
-  group.add(gripHand(0.4, -3.2, -0.2, 1.0, 0.22, -0.12))
+  // Firm gloved right hand wrapped snugly around the walnut pistol grip
+  group.add(gripHand(0.65, -2.2, 2.0, 1.02, 0.34, -0.10))
 
   const optic = new T.Group()
   group.add(optic)
@@ -353,11 +496,11 @@ function buildStapler() {
   return {
     name: 'stapler',
     group,
-    sight: { height: 3.4, optic },
+    sight: { height: 2.85, optic },
     scope: null,
-    pistol: true,
+    pistol: false,
     shotgun: true,
-    muzzle: -12.6,
+    muzzle: -24.6,
     capacity: 8,
   }
 }

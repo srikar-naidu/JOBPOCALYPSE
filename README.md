@@ -71,7 +71,7 @@ You deploy with the **Pen Piercer** and combat knife, and receive 2 **Paper Weig
 | Weapon | ID | Mag / Reserve | Damage | Fire Delay | Description |
 | --- | --- | --- | --- | --- | --- |
 | **Pen Piercer** *(Starter)* | `pen` | 12 / 96 | 62 | 0.22s | Dark gunmetal dart pen with gold collar, emerald safety catch, and crisp precision fire |
-| **Stapler** *(Shotgun)* | `stapler` | 8 / 64 | 28 × 8 pellets | 0.72s | Weathered ochre & parkerized steel industrial staple shotgun |
+| **Stapler** *(Shotgun)* | `stapler` | 8 / 64 | 28 × 8 pellets | 0.72s | Double-barrel SWINGLINE coach gun with perforated steel heat shields, exposed chrome staple trays, brass hinges, and walnut stock |
 | **Nailgun** *(Wall Buy / Box)* | `nailgun` | 60 / 240 | 48 | 0.098s | Scratched safety-ochre & gunmetal drum-fed automatic rifle with amber nail coils |
 | **Disk Shooter** | `laptop` | 8 / 48 | 145 × 3 burst | 0.56s | Ruggedized olive-drab cyber-deck laptop that launches glowing amber data disks |
 | **Laser Ruler** *(Sniper)* | `ruler` | 5 / 35 | 320 | 0.92s | Etched aluminum architect's ruler rail sniper with brass protractor, telescopic optic, and crimson laser beam |

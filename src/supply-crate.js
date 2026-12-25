@@ -68,13 +68,14 @@ function preview(parent, material, rim, id) {
     pin(0xffa818, 0.1, -0.14, 0, 0.11, 0.13)
     box(iron, -0.1, -0.1, 0, 0.075, 0.18, 0.07, -0.25)
   } else {
-    // Compact industrial yellow stapler pistol
-    box(yellow, 0.04, 0.08, 0, 0.36, 0.07, 0.11)
-    box(iron, 0.04, 0, 0, 0.35, 0.09, 0.1)
-    box(iron, 0.22, -0.02, 0, 0.08, 0.24, 0.09)
-    box(iron, -0.08, -0.12, 0, 0.075, 0.16, 0.08, -0.2)
-    box(yellow, 0.04, -0.19, 0, 0.28, 0.03, 0.09)
-    box(iron, 0.12, -0.24, 0, 0.06, 0.15, 0.07, 0.3)
+    // Double-barrel SWINGLINE stapler coach gun silhouette
+    box(0x596066, 0.14, 0.06, -0.05, 0.44, 0.075, 0.075)
+    box(0x596066, 0.14, 0.06, 0.05, 0.44, 0.075, 0.075)
+    box(0x9aa2a8, 0.16, -0.04, -0.05, 0.36, 0.038, 0.055)
+    box(0x9aa2a8, 0.16, -0.04, 0.05, 0.36, 0.038, 0.055)
+    box(0x25292d, -0.08, 0.05, 0, 0.18, 0.09, 0.17)
+    box(0x5a3922, -0.28, -0.02, 0, 0.32, 0.095, 0.085, -0.18)
+    box(0x8f6f2e, -0.44, -0.05, 0, 0.03, 0.11, 0.09, -0.18)
   }
   const model = build.finish()
   model.geometry.center()
