@@ -471,6 +471,7 @@ export class Game {
       e.hp = e.max = 2600 + 380 * (this.wave - 5)
       e.speed = 2.75
       e.slamCD = 1.2
+      e.raged = false
     }
     e.shadow.scale.setScalar(scale)
     e.shadow.position.set(x, 0.023, z)
@@ -1008,6 +1009,15 @@ export class Game {
     if (dead && !chained) this.audio.play(head ? 'head' : 'death', 0, bullet ? 0.63 : 1)
     else if (!bullet && !chained) this.audio.play('hit', 0, 0.75)
     e.hit = 1
+    if (boss && !dead && !e.raged && e.hp <= e.max * 0.5) {
+      // Phase 2: Hiring Manager enters PERFORMANCE IMPROVEMENT PLAN rage!
+      e.raged = true
+      e.speed = 3.65
+      e.slamCD = min(e.slamCD, 0.5)
+      this.tip('PERFORMANCE IMPROVEMENT PLAN!', 2.5)
+      this.audio.play('boss', 0, 0.9)
+      this.fireTaunt('boss_rage')
+    }
     if (dead) {
       this.kills++
       this.count--
@@ -1492,6 +1502,17 @@ export class Game {
     set('ammo', mark2(inv.rounds))
     set('reserve', this.world.range ? '∞' : inv.stock)
     set('name', guns[this.gun].name + (this.power ? '  +' + this.power : ''))
+    const pills = $('slotPills')
+    if (pills) {
+      const ids = Object.keys(this.inventory)
+      const sig = ids.join(',') + ':' + this.gun
+      if (pills.dataset.sig !== sig) {
+        pills.dataset.sig = sig
+        pills.innerHTML = ids
+          .map((id, idx) => '<span class="' + (id === this.gun ? 'active' : '') + '">' + (idx + 1) + ' ' + guns[id].name.split(' ')[0] + '</span>')
+          .join('')
+      }
+    }
     set(
       'left',
       this.intermission

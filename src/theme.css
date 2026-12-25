@@ -594,6 +594,37 @@ em {
   color: #b91713;
   background: rgba(185, 23, 19, 0.06);
 }
+#results .dossierLetter {
+  margin: 0 0 0.72em;
+  padding: 0.45em 0.65em;
+  font-family: Georgia, "Times New Roman", serif;
+  font-style: italic;
+  font-size: 0.84em;
+  line-height: 1.42;
+  color: #2b231b;
+  background: rgba(34, 27, 20, 0.05);
+  border-left: 3px solid rgba(34, 27, 20, 0.35);
+}
+#slotPills {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.32em;
+  margin-bottom: 0.28em;
+}
+#slotPills span {
+  padding: 0.12em 0.45em;
+  font-size: 0.66em;
+  letter-spacing: 0.05em;
+  border-radius: 2px;
+  background: rgba(12, 11, 10, 0.56);
+  border: 1px solid rgba(242, 234, 220, 0.22);
+  color: rgba(242, 234, 220, 0.65);
+}
+#slotPills span.active {
+  background: rgba(220, 52, 32, 0.85);
+  border-color: #ffe28a;
+  color: #fff8ea;
+}
 #results .statGrid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

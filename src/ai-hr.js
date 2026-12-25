@@ -16,6 +16,9 @@ Output ONLY a single savage, devastatingly funny corporate-roast trash-talk line
 const SYSTEM_QUESTION = `You are the sarcastic AI Hiring Manager conducting the Final Interview in JOBPOCALYPSE.
 Ask ONE sharp, funny, tough corporate interview question (max 22 words, no quotes, no preamble).`
 
+const SYSTEM_LETTER = `You are the ruthless, witty Human Resources department of JOBPOCALYPSE.
+Write a short 2-sentence corporate letter (max 34 words, no quotes, no sign-off, no emojis) either accepting or brutally rejecting the candidate based on their run stats.`
+
 const SYSTEM_JUDGE = `You are the sarcastic AI Hiring Manager in JOBPOCALYPSE grading the player's job interview answer.
 Respond ONLY with valid JSON: {"verdict":"pass"|"partial"|"fail","score":0-100,"reply":"max 18 words witty corporate response"}.`
 
@@ -54,6 +57,10 @@ const FALLBACK_TAUNTS = {
     'Slow down, HR cannot shred applications this fast.',
     'Look at you conducting unauthorized mass layoffs.',
     'Impressive killstreak — still no dental coverage.',
+  ],
+  boss_rage: [
+    'Enough games. Putting you on a Performance Improvement Plan immediately.',
+    'Phase two starts now. Overtime is mandatory and unpaid.',
   ],
 }
 
@@ -191,6 +198,18 @@ export function stopHRSpeech() {
     activeUtter = null
     if (typeof window !== 'undefined' && 'speechSynthesis' in window) window.speechSynthesis.cancel()
   } catch {}
+}
+
+export async function generateEndingLetter(info = {}) {
+  const outcome = info.escaped ? 'ACCEPTED (escaped Round 5 and passed Final Interview)' : 'REJECTED (died in combat)'
+  const context = `Outcome: ${outcome}. Round: ${info.wave || 1}. Eliminations: ${info.kills || 0}. Headshots: ${info.heads || 0}. Arena: ${info.arena || 'Abandoned Office'}.`
+  const viaProxy = await callBackend({ mode: 'letter', context })
+  if (viaProxy?.letter) return viaProxy.letter
+  const direct = await callDirect(SYSTEM_LETTER, context, 85, 0.9, false)
+  if (direct) return direct.replace(/^["']|["']$/g, '').trim()
+  return info.escaped
+    ? `Congratulations on surviving ${info.kills || 0} rejections with ${info.heads || 0} headshots. Welcome aboard — your unpaid overtime starts Monday.`
+    : `After reviewing your performance across Round ${info.wave || 1} (${info.kills || 0} eliminations), we have decided to move forward with candidates who survived.`
 }
 
 export async function generateTaunt(event, info = {}) {

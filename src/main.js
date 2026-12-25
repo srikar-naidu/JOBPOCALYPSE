@@ -5,6 +5,7 @@ import {
   getLocalKey,
   setLocalKey,
   generateTaunt,
+  generateEndingLetter,
   generateInterviewQuestion,
   judgeInterviewAnswer,
   speakHRLine,
@@ -430,6 +431,10 @@ function finish({ wave, kills, heads, arena, escaped, time }) {
   void stamp.offsetWidth
   stamp.style.animation = ''
   $('restart').textContent = escaped ? 'New Application' : 'Reapply'
+  $('resultLetter').textContent = 'Drafting official HR correspondence…'
+  generateEndingLetter({ wave, kills, heads, arena: arenas[arena], escaped }).then(letter => {
+    if (state === 'dead') $('resultLetter').textContent = letter
+  })
   $('summary').textContent =
     arenas[arena] + '  ·  ' + fa(Math.floor(time / 60)) + 'm ' + fa(Math.floor(time % 60)) + 's'
   opts.best = Math.max(wave, opts.best)

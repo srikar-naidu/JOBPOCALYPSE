@@ -13,6 +13,9 @@ Output ONLY a single savage, devastatingly funny corporate-roast trash-talk line
 const SYSTEM_QUESTION = `You are the sarcastic AI Hiring Manager conducting the Final Interview in JOBPOCALYPSE.
 Ask ONE sharp, funny, tough corporate interview question (max 22 words, no quotes, no preamble).`
 
+const SYSTEM_LETTER = `You are the ruthless, witty Human Resources department of JOBPOCALYPSE.
+Write a short 2-sentence corporate letter (max 34 words, no quotes, no sign-off, no emojis) either accepting the survivor who beat Round 5 or brutally rejecting the one who died, referencing their stats.`
+
 const SYSTEM_JUDGE = `You are the sarcastic AI Hiring Manager in JOBPOCALYPSE grading the player's job interview answer.
 Respond ONLY with valid JSON: {"verdict":"pass"|"partial"|"fail","score":0-100,"reply":"max 18 words witty corporate response"}.
 Be fair: clever, confident, or funny answers get "pass" (70-100); mediocre answers get "partial" (40-69); blank, lazy, or terrible answers get "fail" (0-39).`
@@ -70,6 +73,12 @@ export default async function handler(req, res) {
       const prompt = String(context).slice(0, 320)
       const line = await callGroq(apiKey, SYSTEM_TAUNT, prompt, 50, 0.95, false)
       return res.status(200).json({ line: line.replace(/^["']|["']$/g, '').trim(), live: true })
+    }
+
+    if (mode === 'letter') {
+      const prompt = String(context).slice(0, 320)
+      const letter = await callGroq(apiKey, SYSTEM_LETTER, prompt, 85, 0.9, false)
+      return res.status(200).json({ letter: letter.replace(/^["']|["']$/g, '').trim(), live: true })
     }
 
     if (mode === 'interview_question') {
