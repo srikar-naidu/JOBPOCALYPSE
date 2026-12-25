@@ -425,10 +425,14 @@
           <button class="quit">Abandon Application</button>
         </div>
         <div id="results" hidden>
-          <div class="dossier">
+          <div class="dossier" id="dossierCard">
+            <div class="dossierClip" aria-hidden="true"></div>
             <div class="dossierHead">
-              <small>HUMAN RESOURCES · FINAL DECISION</small>
-              <p id="summary"></p>
+              <div>
+                <small>HUMAN RESOURCES · FINAL DECISION</small>
+                <p id="summary"></p>
+              </div>
+              <span class="dossierRef">FORM HR-404</span>
             </div>
             <div id="resultStamp" aria-live="polite">REJECTED</div>
             <div class="statGrid">
@@ -436,6 +440,10 @@
               <div><span>Applications Rejected</span><b id="total"></b></div>
               <div><span>Headshots</span><b id="heads"></b></div>
               <div><span>Best Round</span><b id="best"></b></div>
+            </div>
+            <div class="dossierFoot">
+              <span class="sigLine"><i>HR Dept.</i></span>
+              <small>This decision is final. Please do not reply.</small>
             </div>
           </div>
           <div class="resultActions">

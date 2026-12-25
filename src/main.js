@@ -421,6 +421,7 @@ function finish({ wave, kills, heads, arena, escaped, time }) {
   audio.rotor(0)
   if (!escaped) audio.play('end')
   titles.results = escaped ? 'OFFER RECEIVED' : 'APPLICATION REJECTED'
+  $('dossierCard').className = 'dossier ' + (escaped ? 'win' : 'lose')
   const stamp = $('resultStamp')
   stamp.textContent = escaped ? 'ACCEPTED' : 'REJECTED'
   stamp.className = escaped ? 'accepted' : 'rejected'
