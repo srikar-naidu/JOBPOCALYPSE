@@ -12,6 +12,7 @@ import {
   stopHRSpeech,
 } from './ai-hr.js'
 import { playEventVoice, playClipById, stopVoiceClip } from './voice-clips.js'
+import { IntroCinematic } from './intro.js'
 
 const $ = id => document.getElementById(id)
 const audio = new Sound()
@@ -92,6 +93,18 @@ function refreshMenu() {
   }
 }
 refreshMenu()
+const intro = new IntroCinematic(() => {
+  lastTime = performance.now()
+})
+$('replayIntro').onclick = () => {
+  dialog('')
+  intro.start()
+}
+// Play the 60s horror opening cinematic once on fresh launch (skip anytime with SKIP INTRO / Esc).
+if (!sessionStorage.getItem('jobpocalypse-intro-seen')) {
+  sessionStorage.setItem('jobpocalypse-intro-seen', '1')
+  intro.start()
+}
 $('mapSelect').onclick = () => {
   refreshMenu()
   dialog('maps')
