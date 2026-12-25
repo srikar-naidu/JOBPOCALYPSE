@@ -1204,8 +1204,22 @@ export class Game {
       const maxDist = this.gun === 'stapler' ? 12.5 : 60
       let best = min(maxDist, ray.direction.y < 0 ? origin.y / -ray.direction.y : maxDist),
         victim = null,
-        head = false
+        head = false,
+        hitHazard = null
       for (const hull of this.hulls) if (ray.intersectBox(hull, at)) best = min(best, at.distanceTo(origin))
+      if (this.world.hazards) {
+        for (const hz of this.world.hazards) {
+          if (hz.cooldown > 0) continue
+          if (ray.intersectBox(hz.box, at)) {
+            const hd = at.distanceTo(origin)
+            if (hd <= best + 0.15) {
+              best = hd
+              victim = null
+              hitHazard = hz
+            }
+          }
+        }
+      }
       for (const t of targets) {
         if (t.e.hp <= 0) continue
         const hs = ray.intersectSphere(t.skull, at)
@@ -1217,7 +1231,24 @@ export class Game {
         head = !!hs
       }
       ray.at(best, at)
-      if (victim) {
+      if (hitHazard) {
+        // Exploding jammed office printer — massive crowd-control blast!
+        hitHazard.cooldown = 25
+        hitHazard.group.visible = false
+        connected = true
+        const blastPos = vec(hitHazard.x, 0.9, hitHazard.z)
+        this.fx.slam(blastPos)
+        this.audio.play('shockwave', 0, 0.85)
+        this.debris(blastPos, false, 18)
+        this.blast.position.copy(blastPos)
+        this.blast.intensity = 18
+        this.tip('PRINTER JAM DETONATED!', 1.8)
+        for (const e of this.enemies) {
+          if (e.hp > 0 && dist(e.pos, blastPos) < 7.5) {
+            this.hit(e, 240, false, e.pos.clone().add(vec(0, 1, 0)), false, false, true)
+          }
+        }
+      } else if (victim) {
         connected = true
         critical ||= head
         victim.react(head, ray.direction)
@@ -1251,8 +1282,11 @@ export class Game {
     this.arms.fire()
     this.audio.play(this.gun)
     this.burst.color.setHex(this.gun === 'ruler' ? 0xff2a20 : this.gun === 'laptop' ? 0xff7a18 : this.gun === 'pen' ? 0xffe478 : 0xffaa33)
-    // Play only one hit confirmation sound per trigger pull, even with multi-pellet hits.
-    if (connected) this.audio.play(this.world.range ? 'plate' : critical ? 'critical' : 'hit')
+    // Distinct per-weapon hit confirmation feel (sniper zing, shotgun crunch, nail ping)
+    if (connected) {
+      const hitVol = this.gun === 'stapler' ? 1.0 : this.gun === 'ruler' ? 0.95 : this.gun === 'nailgun' ? 0.55 : 0.8
+      this.audio.play(this.world.range ? 'plate' : critical ? 'critical' : 'hit', 0, hitVol)
+    }
     if (this.inventory[this.gun].rounds === Math.floor(spec.mag / 4)) this.audio.play('lowAmmo')
     this.burst.intensity =
       (this.gun === 'stapler' || this.gun === 'ruler' ? 24 : this.gun === 'laptop' ? 21 : this.gun === 'pen' ? 8 : 12) * (this.opts.shake ? 1 : 0.55)

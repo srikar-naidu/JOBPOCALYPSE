@@ -934,8 +934,60 @@ export async function buildOffice(scene) {
     [0, -11.5], [-4.5, -12.0], [4.5, -12.0], [-11.0, -1.8], [11.0, -1.8],
   ]
 
-  // ── Update Loop (Subtle Fluorescent Flicker) ──────────────────────────────
-  function update(dt) {
+  // ── Interactive Shootable Jammed Office Printers (Explosive Hazards!) ────
+  const hazards = []
+  const printerBodyMat = new T.MeshStandardMaterial({ color: 0xd2cfc8, roughness: 0.65, metalness: 0.15 })
+  const printerDarkMat = new T.MeshStandardMaterial({ color: 0x24282b, roughness: 0.55, metalness: 0.5 })
+  const jamLightMat = new T.MeshBasicMaterial({ color: 0xff3b1f })
+  const printerSpots = [
+    [-7.6, -6.2],
+    [7.6, -6.2],
+    [0, 8.2],
+  ]
+  for (const [px, pz] of printerSpots) {
+    const g = new T.Group()
+    g.position.set(px, 0, pz)
+    // Copier base cabinet
+    const base = new T.Mesh(new T.BoxGeometry(0.95, 0.78, 0.72), printerDarkMat)
+    base.position.y = 0.39
+    // Upper beige office scanner/printer body
+    const body = new T.Mesh(new T.BoxGeometry(1.02, 0.42, 0.78), printerBodyMat)
+    body.position.y = 0.99
+    // Glowing red "PAPER JAM" warning beacon strip on top
+    const beacon = new T.Mesh(new T.BoxGeometry(0.38, 0.12, 0.22), jamLightMat)
+    beacon.position.set(0, 1.26, 0.12)
+    g.add(base, body, beacon)
+    scene.add(g)
+    boxes.push({ x: px, z: pz, w: 1.05, h: 1.25, d: 0.82 })
+    hazards.push({
+      x: px,
+      z: pz,
+      group: g,
+      beacon,
+      box: new T.Box3(new T.Vector3(px - 0.58, 0, pz - 0.48), new T.Vector3(px + 0.58, 1.38, pz + 0.48)),
+      cooldown: 0,
+    })
+  }
+
+  // ── Update Loop (Subtle Fluorescent Flicker + Hazard Pulse + Ambient Hum) ──
+  let humOsc = null
+  let humGain = null
+  function ensureHum(audio) {
+    if (humOsc || !audio?.ctx || audio.ctx.state !== 'running') return
+    try {
+      const ctx = audio.ctx
+      humOsc = ctx.createOscillator()
+      humGain = ctx.createGain()
+      humOsc.type = 'triangle'
+      humOsc.frequency.value = 60 // Faint 60Hz office fluorescent ballast hum
+      humGain.gain.value = 0
+      humOsc.connect(humGain)
+      humGain.connect(audio.master || ctx.destination)
+      humOsc.start()
+    } catch {}
+  }
+
+  function update(dt, _t, _camera, audio) {
     for (const fl of fluoLights) {
       fl.timer -= dt
       if (fl.timer <= 0) {
@@ -945,6 +997,19 @@ export async function buildOffice(scene) {
         fl.light.intensity += (fl.base - fl.light.intensity) * min(1, dt * 8)
       }
     }
+    for (const h of hazards) {
+      if (h.cooldown > 0) {
+        h.cooldown = max(0, h.cooldown - dt)
+        if (h.cooldown === 0) h.group.visible = true
+      } else {
+        h.beacon.visible = sin((performance.now() * 0.008)) > -0.2
+      }
+    }
+    ensureHum(audio)
+    if (humGain && audio?.ctx) {
+      const target = audio.muted ? 0 : 0.014
+      humGain.gain.setTargetAtTime(target, audio.ctx.currentTime, 0.25)
+    }
   }
 
   return {
@@ -953,6 +1018,7 @@ export async function buildOffice(scene) {
     gates,
     starts,
     spawn: [0, 0],
+    hazards,
     stations,
     surfaces,
     shade,
