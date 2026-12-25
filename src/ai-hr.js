@@ -66,12 +66,68 @@ const FALLBACK_TAUNTS = {
   ],
 }
 
+const INTERVIEW_TOPICS = [
+  'salary negotiation',
+  'toxic teamwork',
+  'unexplained resume gaps',
+  'AI replacing your job',
+  'unpaid weekend overtime',
+  'five-year career plan',
+  'culture fit',
+  'office politics and gossip',
+  'firing your best friend',
+  'answering Slack messages at 3 AM',
+  'missing a critical deadline',
+  'why you left your last job',
+  'handling an angry micromanaging boss',
+  'startup hustle culture',
+  'broken printer emergency',
+  'being massively overqualified',
+  'LinkedIn buzzword overload',
+  'convincing the CEO not to automate you',
+]
+
 const FALLBACK_QUESTIONS = [
   'Why should we hire you when you just stapled half the HR department?',
   'Explain this 5-round gap in your resume without mentioning flying rejection letters.',
-  'Where do you see yourself in five minutes? Be honest.',
+  'Where do you see yourself in five minutes? Be brutally honest.',
   'Describe your greatest weakness, besides dodging giant A4 paper.',
+  'Our salary budget is exposure and stale donuts. Do you still want the offer?',
+  'Tell me about a time you solved a crisis using only office supplies.',
+  'Why did you leave your last job, and why was it on fire?',
+  'Are you comfortable answering urgent Slack messages at 3 AM on Sundays?',
+  'If AI replaces your department tomorrow, why should we keep you tonight?',
+  'What makes you a culture fit for a floor that tried to shred you?',
+  'Give me a 10-word pitch on why we should not reject you right now.',
+  'How do you handle a coworker who throws laminated rejection letters at your head?',
+  'Sell me this Pen Piercer without threatening management.',
+  'Would you accept an unpaid 6-month trial before we even read your CV?',
+  'What is one LinkedIn buzzword that describes your combat performance?',
+  'How do you stay motivated when every email says we went with another candidate?',
+  'If I put you on a Performance Improvement Plan right now, what is your move?',
+  'Convince me the helicopter deserves to pick you up instead of my nephew.',
 ]
+
+let lastQuestionIdx = -1
+const pickQuestion = () => {
+  let i = Math.floor(Math.random() * FALLBACK_QUESTIONS.length)
+  if (i === lastQuestionIdx) i = (i + 1) % FALLBACK_QUESTIONS.length
+  lastQuestionIdx = i
+  return FALLBACK_QUESTIONS[i]
+}
+
+export const MODIFIER_LABELS = {
+  speed_surge:  'DEADLINE RUSH  ·  Enemies +12% speed',
+  tank_wave:    'HEAVY WORKLOAD  ·  Enemies +16% HP',
+  giant_bias:   'EXTRA PAPERWORK  ·  More giant letters',
+  supply_drop:  'SUPPLY DROP  ·  +1 Paper Weight',
+  bonus_payout: 'BONUS PAYOUT  ·  +200 pts & Ammo Restock',
+  coffee_break: 'COFFEE BREAK  ·  +25 Confidence',
+}
+
+const SYSTEM_REVIEW = `You are the ruthless, sarcastic HR Director in JOBPOCALYPSE reviewing the player after a wave.
+Respond ONLY with valid JSON:
+{"grade":"A+"|"A"|"B+"|"B"|"C"|"D"|"F","review":"max 16 words witty roast citing their stats","modifier":"speed_surge"|"tank_wave"|"giant_bias"|"supply_drop"|"bonus_payout"|"coffee_break"}`
 
 const pick = arr => arr[Math.floor(Math.random() * arr.length)]
 
@@ -239,13 +295,63 @@ export async function generateTaunt(event, info = {}) {
   return { line: pick(FALLBACK_TAUNTS[event] || FALLBACK_TAUNTS.wave), live: false }
 }
 
+export async function generatePerformanceReview(info = {}) {
+  const hpPct = Math.round(((info.health || 0) / Math.max(1, info.maxHealth || 100)) * 100)
+  const context = `Wave cleared: ${info.wave || 1}. Eliminations: ${info.kills || 0}. Headshots: ${info.heads || 0}. Confidence: ${hpPct}%. Weapon: ${info.weapon || 'PEN PIERCER'}.`
+  const viaProxy = await callBackend({ mode: 'review', context })
+  if (viaProxy?.review && viaProxy?.modifier) return { ...viaProxy, label: MODIFIER_LABELS[viaProxy.modifier] || MODIFIER_LABELS.speed_surge, live: true }
+  const raw = await callDirect(SYSTEM_REVIEW, context, 110, 0.85, true)
+  if (raw) {
+    try {
+      const p = JSON.parse(raw)
+      const mod = MODIFIER_LABELS[p.modifier] ? p.modifier : 'speed_surge'
+      return {
+        grade: ['A+', 'A', 'B+', 'B', 'C', 'D', 'F'].includes(p.grade) ? p.grade : 'B',
+        review: String(p.review || 'Performance noted. Raising expectations accordingly.').slice(0, 140),
+        modifier: mod,
+        label: MODIFIER_LABELS[mod],
+        live: true,
+      }
+    } catch {}
+  }
+  // Smart stat-based offline fallback review & adaptive difficulty modifier
+  if (hpPct < 40) {
+    return {
+      grade: 'D',
+      review: 'Barely survived that round. Issuing emergency coffee rations.',
+      modifier: 'coffee_break',
+      label: MODIFIER_LABELS.coffee_break,
+      live: false,
+    }
+  }
+  if ((info.heads || 0) >= 6) {
+    return {
+      grade: 'A',
+      review: 'Suspiciously accurate. Accelerating deadlines to slow you down.',
+      modifier: 'speed_surge',
+      label: MODIFIER_LABELS.speed_surge,
+      live: false,
+    }
+  }
+  const fallbackMods = ['tank_wave', 'giant_bias', 'supply_drop', 'bonus_payout']
+  const mod = fallbackMods[(info.wave || 0) % fallbackMods.length]
+  return {
+    grade: hpPct >= 80 ? 'B+' : 'C+',
+    review: 'Adequate violence for an unpaid applicant. Adjusting next wave.',
+    modifier: mod,
+    label: MODIFIER_LABELS[mod],
+    live: false,
+  }
+}
+
 export async function generateInterviewQuestion(info = {}) {
-  const context = `Round 5 Final Interview. Kills: ${info.kills || 0}. Headshots: ${info.heads || 0}. Weapon: ${info.weapon || 'PEN PIERCER'}.`
+  const topic = INTERVIEW_TOPICS[Math.floor(Math.random() * INTERVIEW_TOPICS.length)]
+  const context = `Round 5 Final Interview. Unique topic angle: ${topic}. Kills: ${info.kills || 0}. Headshots: ${info.heads || 0}. Weapon: ${info.weapon || 'PEN PIERCER'}. Do NOT repeat generic questions.`
   const viaProxy = await callBackend({ mode: 'interview_question', context })
   if (viaProxy?.question) return { question: viaProxy.question, live: true }
-  const direct = await callDirect(SYSTEM_QUESTION, context, 65, 0.9, false)
+  const direct = await callDirect(SYSTEM_QUESTION, context, 65, 1.0, false)
   if (direct) return { question: direct.replace(/^["']|["']$/g, '').trim(), live: true }
-  return { question: pick(FALLBACK_QUESTIONS), live: false }
+  return { question: pickQuestion(), live: false }
 }
 
 export async function judgeInterviewAnswer(question, answer, info = {}) {

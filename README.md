@@ -25,11 +25,14 @@
   - **Round 5 *(Final Interview)*:** **Hiring Manager** boss (`2,600` HP) + 26 giant **Job Applications** (`~2.2×` scale) + 6 **Corporate Employees** + 2 **HR Managers**
   - Flying **Job Applications** grow larger, faster, and deadlier each round.
 - **Career Boosters:** Clearing odd-numbered rounds unlocks a choice of 3 from **9 unique Career Boosters** (click or press `1`–`3`).
-- **AI Hiring Manager & Live Voice Trash-Talk:** Powered by **Groq** (`llama-3.1-8b-instant`) via `/api/groq` on Vercel, the Hiring Manager roasts your aim, health, round, and weapon choice out loud using smoothed browser speech synthesis (with automatic offline fallback lines if no API is available).
-- **Interactive Final Interview & Extraction:** Defeating Round 5 triggers the **Final Interview** **before** the helicopter arrives. Type your answer and Groq grades it live:
-  - **`ACCEPTED!` (`pass`):** Full Confidence, `+1` Weapon Power, `+500` Score, `+2` Paper Weights, and **unlocks the rescue helicopter**.
-  - **Hold the evac ring for 12 cumulative seconds** to escape and win **`OFFER RECEIVED`**.
-  - If your answer isn't convincing enough (`partial` / `fail`), the helicopter stays locked until you try another question and pass.
+- **Voice & AI Hiring Manager:**
+  - **27 Pre-recorded ElevenLabs Voice Clips** (`11` Male HR, `11` Female HR, `5` Final Boss) served from `assets/audio/` with fixed dramatic cues (Round 3 HR breach, Round 4 warning, Round 5 boss intro, Phase 2 rage, game over rejection) and randomized combat pools with a **5-clip global no-repeat cooldown** and fast `6.5s` dialogue interval.
+  - **AI Post-Round Performance Review & Adaptive Wave Modifiers (Groq `llama-3.1-8b-instant`):** After clearing each wave, Groq grades your combat performance (`A+`–`F`), writes a sarcastic 1-line review (shown on the Career Booster screen and HUD), and dynamically applies a twist for the next wave (`DEADLINE RUSH`, `HEAVY WORKLOAD`, `EXTRA PAPERWORK`, `SUPPLY DROP`, `BONUS PAYOUT`, or `COFFEE BREAK`).
+  - **Interactive Final Interview (18+ Question Archetypes):** Defeating Round 5 triggers the **Final Interview** **before** the helicopter arrives. Groq rotates across 18 distinct corporate interview topics and grades your typed answer in structured JSON mode:
+    - **`ACCEPTED!` (`pass`):** Full Confidence, `+1` Weapon Power, `+500` Score, `+2` Paper Weights, and **unlocks the rescue helicopter**.
+    - **Hold the evac ring for 12 cumulative seconds** to escape and win **`OFFER RECEIVED`**.
+    - If your answer isn't convincing enough (`partial` / `fail`), the helicopter stays locked until you try another question and pass.
+  - **AI Ending Letter on `FORM HR-404`:** Beneath the slamming **`ACCEPTED`** / **`REJECTED`** rubber stamp, Groq generates a personalized 2-sentence corporate letter citing your actual run stats.
 
 ---
 

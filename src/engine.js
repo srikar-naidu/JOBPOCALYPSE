@@ -265,6 +265,7 @@ export class Game {
     this.interviewDone = false
     this.lowHpWarned = false
     this.tauntCooldown = 0
+    this.waveMod = null
     this.combo = 0
     this.comboTimer = 0
     this.exitTime = 0
@@ -431,8 +432,9 @@ export class Game {
       scale = 1.2 + (this.wave - 1) * 0.04
     } else if (isApplication) {
       const r = random()
-      const smallCutoff = max(0.18, 0.56 - this.wave * 0.08)
-      const medCutoff = max(0.45, 0.86 - this.wave * 0.08)
+      const giantBoost = this.waveMod === 'giant_bias' ? 0.16 : 0
+      const smallCutoff = max(0.10, 0.56 - this.wave * 0.08 - giantBoost * 0.6)
+      const medCutoff = max(0.32, 0.86 - this.wave * 0.08 - giantBoost)
       if (r < smallCutoff) {
         // Small & agile
         scale = 0.82 + random() * 0.24
@@ -458,14 +460,18 @@ export class Game {
       active: true,
       scale,
       sizeMult,
-      // HP scales with wave AND individual application size tier.
-      hp: (isBoss ? 1 : isHR ? 280 : isApplication ? 54 * sizeMult : 130) * (1 + 0.26 * (this.wave - 1)),
-      // Small letters dart faster; giant letters loom slightly heavier but still relentless.
+      // HP scales with wave, individual application size tier, and AI wave modifier.
+      hp:
+        (isBoss ? 1 : isHR ? 280 : isApplication ? 54 * sizeMult : 130) *
+        (1 + 0.26 * (this.wave - 1)) *
+        (this.waveMod === 'tank_wave' ? 1.16 : 1),
+      // Small letters dart faster; giant letters loom heavier; AI speed_surge boosts all!
       speed: min(
-        4.8,
-        (isBoss ? 2.75 : isHR ? 1.38 : isApplication ? (sizeMult < 1 ? 3.2 : sizeMult > 1.3 ? 2.45 : 2.85) : 1.35) +
+        5.2,
+        ((isBoss ? 2.75 : isHR ? 1.38 : isApplication ? (sizeMult < 1 ? 3.2 : sizeMult > 1.3 ? 2.45 : 2.85) : 1.35) +
           random() * 0.42 +
-          this.wave * 0.16
+          this.wave * 0.16) *
+          (this.waveMod === 'speed_surge' ? 1.12 : 1)
       ),
       attack: 0,
       swung: false,
@@ -707,6 +713,17 @@ export class Game {
         this.audio.play('pickup')
         this.tip('Round Cleared  +200', 2.45)
         this.pickDue = this.wave % 2 === 1 && this.perks.size < Object.keys(perks).length
+        this.waveMod = null
+        if (this.wave < 5 && this.opts.ai !== false && this.hooks.onReview) {
+          this.hooks.onReview({
+            wave: this.wave,
+            kills: this.kills,
+            heads: this.heads,
+            health: this.health,
+            maxHealth: this.maxHealth,
+            weapon: guns[this.gun]?.name || 'PEN PIERCER',
+          })
+        }
         if (this.wave === 5 && !this.interviewDone) {
           this.interviewDone = true
           if (this.hooks.onInterview) {
@@ -1748,11 +1765,22 @@ export class Game {
       return true
     })
   }
+  applyModifier(mod) {
+    if (mod === 'supply_drop') this.grenades = min(4, this.grenades + 1)
+    else if (mod === 'bonus_payout') {
+      this.points += 200
+      this.restock()
+    } else if (mod === 'coffee_break') {
+      this.health = min(this.maxHealth, this.health + 25)
+    } else {
+      this.waveMod = mod
+    }
+  }
   fireTaunt(event) {
     if (!this.opts.ai || this.world?.range || !this.hooks?.onTaunt) return
-    const important = event === 'boss' || event === 'boss_dead'
+    const important = event === 'boss' || event === 'boss_dead' || event === 'boss_rage'
     if (!important && this.tauntCooldown > 0) return
-    this.tauntCooldown = 14
+    this.tauntCooldown = 6.5
     this.hooks.onTaunt(event, {
       wave: this.wave,
       weapon: guns[this.gun]?.name || 'PEN PIERCER',

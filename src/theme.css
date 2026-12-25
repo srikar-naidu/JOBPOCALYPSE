@@ -605,6 +605,37 @@ em {
   background: rgba(34, 27, 20, 0.05);
   border-left: 3px solid rgba(34, 27, 20, 0.35);
 }
+#perfReview {
+  display: flex;
+  align-items: center;
+  gap: 0.75em;
+  background: rgba(14, 12, 11, 0.84);
+  border: 1px solid rgba(242, 234, 220, 0.22);
+  border-left: 4px solid #f0422b;
+  border-radius: 3px;
+  padding: 0.55em 0.8em;
+  margin-bottom: 0.75em;
+}
+#perfReview b {
+  font-family: Impact, "Arial Black", Barlow, sans-serif;
+  font-size: 1.85em;
+  line-height: 1;
+  color: #ffe28a;
+  min-width: 1.6em;
+  text-align: center;
+}
+#perfReview span {
+  display: block;
+  font-size: 0.88em;
+  color: #f2eadc;
+}
+#perfReview small {
+  display: block;
+  font-size: 0.72em;
+  letter-spacing: 0.06em;
+  color: #ff7a5e;
+  margin-top: 0.15em;
+}
 #slotPills {
   display: flex;
   justify-content: flex-end;

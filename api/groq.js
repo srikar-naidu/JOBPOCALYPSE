@@ -16,6 +16,11 @@ Ask ONE sharp, funny, tough corporate interview question (max 22 words, no quote
 const SYSTEM_LETTER = `You are the ruthless, witty Human Resources department of JOBPOCALYPSE.
 Write a short 2-sentence corporate letter (max 34 words, no quotes, no sign-off, no emojis) either accepting the survivor who beat Round 5 or brutally rejecting the one who died, referencing their stats.`
 
+const SYSTEM_REVIEW = `You are the ruthless, sarcastic HR Director in JOBPOCALYPSE reviewing the player after a wave.
+Respond ONLY with valid JSON:
+{"grade":"A+"|"A"|"B+"|"B"|"C"|"D"|"F","review":"max 16 words witty roast citing their stats","modifier":"speed_surge"|"tank_wave"|"giant_bias"|"supply_drop"|"bonus_payout"|"coffee_break"}
+Pick difficulty modifiers (speed_surge, tank_wave, giant_bias) when the player is doing well, and relief modifiers (supply_drop, bonus_payout, coffee_break) when low on health.`
+
 const SYSTEM_JUDGE = `You are the sarcastic AI Hiring Manager in JOBPOCALYPSE grading the player's job interview answer.
 Respond ONLY with valid JSON: {"verdict":"pass"|"partial"|"fail","score":0-100,"reply":"max 18 words witty corporate response"}.
 Be fair: clever, confident, or funny answers get "pass" (70-100); mediocre answers get "partial" (40-69); blank, lazy, or terrible answers get "fail" (0-39).`
@@ -79,6 +84,17 @@ export default async function handler(req, res) {
       const prompt = String(context).slice(0, 320)
       const letter = await callGroq(apiKey, SYSTEM_LETTER, prompt, 85, 0.9, false)
       return res.status(200).json({ letter: letter.replace(/^["']|["']$/g, '').trim(), live: true })
+    }
+
+    if (mode === 'review') {
+      const prompt = String(context).slice(0, 320)
+      const raw = await callGroq(apiKey, SYSTEM_REVIEW, prompt, 110, 0.85, true)
+      const parsed = JSON.parse(raw)
+      const validMods = ['speed_surge', 'tank_wave', 'giant_bias', 'supply_drop', 'bonus_payout', 'coffee_break']
+      const grade = ['A+', 'A', 'B+', 'B', 'C', 'D', 'F'].includes(parsed.grade) ? parsed.grade : 'B'
+      const modifier = validMods.includes(parsed.modifier) ? parsed.modifier : 'speed_surge'
+      const review = String(parsed.review || 'Performance noted. Raising expectations accordingly.').slice(0, 140)
+      return res.status(200).json({ grade, review, modifier, live: true })
     }
 
     if (mode === 'interview_question') {

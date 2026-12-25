@@ -5,6 +5,7 @@ import {
   getLocalKey,
   setLocalKey,
   generateEndingLetter,
+  generatePerformanceReview,
   generateInterviewQuestion,
   judgeInterviewAnswer,
   speakHRLine,
@@ -188,6 +189,27 @@ function handleTaunt(event, info) {
     volume: 1.0,
     onLine: (line, tag) => showHRComm(line, tag),
   })
+}
+let pendingReview = null
+async function handleReview(info) {
+  if (opts.ai === false) return
+  pendingReview = null
+  const pr = $('perfReview')
+  if (pr) pr.hidden = true
+  try {
+    const res = await generatePerformanceReview(info)
+    pendingReview = res
+    if (game) game.applyModifier(res.modifier)
+    if (pr) {
+      $('prGrade').textContent = res.grade
+      $('prText').textContent = res.review
+      $('prMod').textContent = res.label
+      pr.hidden = false
+    }
+    if (state === 'playing') {
+      showHRComm('[' + res.grade + '] ' + res.review + ' — ' + res.label, 'HR REVIEW')
+    }
+  } catch {}
 }
 
 let activeQuestion = ''
@@ -389,6 +411,13 @@ function reward(keys) {
   audio.pause(true)
   $('rewardLead').textContent =
     'You survived Hiring Round ' + fa(game.wave) + '. Pick a Career Booster to continue.'
+  const pr = $('perfReview')
+  if (pr && pendingReview) {
+    $('prGrade').textContent = pendingReview.grade
+    $('prText').textContent = pendingReview.review
+    $('prMod').textContent = pendingReview.label
+    pr.hidden = false
+  }
   $('options').replaceChildren()
   for (const [i, key] of keys.entries()) {
     const [label, body, icon, color] = perks[key]
@@ -478,6 +507,7 @@ async function start(fresh = false, practice = false) {
     if (!game?.armed) {
       game = new Game(audio, opts, input, finish, reward, {
         onTaunt: handleTaunt,
+        onReview: handleReview,
         onInterview: openInterview,
       })
       await game.prepare()
