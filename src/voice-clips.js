@@ -15,10 +15,10 @@ export const CLIPS = {
   mHR5:  { file: 'mHR5.mp3',  tag: 'HR · MALE',        line: 'YOUR RESUME IS USELESS! GET OUT OF MY SIGHT!' },
   mHR6:  { file: 'mHR6.mp3',  tag: 'HR · MALE',        line: "HE'S INSIDE THE HR DEPARTMENT! SOMEBODY STOP HIM!" },
   mHR7:  { file: 'mHR7.mp3',  tag: 'HR · FINAL ROUND', line: 'Hehehehehe... Welcome to your final round.' },
-  mHR8:  { file: 'mHR8.mp3',  tag: 'HR · MALE',        line: 'Your application is under permanent review!' },
-  mHR9:  { file: 'mHR9.mp3',  tag: 'HR · MALE',        line: 'Do not expect a callback from this department!' },
-  mHR10: { file: 'mHR10.mp3', tag: 'HR · MALE',        line: 'Security has been notified of your resume!' },
-  mHR12: { file: 'mHR12.mp3', tag: 'HR · MALE',        line: 'We are moving forward with another survivor!' },
+  mHR8:  { file: 'mHR8.mp3',  tag: 'HR · MALE',        line: 'Your interview started... the moment you walked in.' },
+  mHR9:  { file: 'mHR9.mp3',  tag: 'HR · MALE',        line: 'HAHAHA! Is THIS your resume?! Did you make it in five minutes?!' },
+  mHR10: { file: 'mHR10.mp3', tag: 'HR · MALE',        line: 'You entered our office... NOW YOU BELONG TO US!' },
+  mHR12: { file: 'mHR12.mp3', tag: 'HR · MALE',        line: 'HAHAHAHAHA! Another rejection... another victim.' },
 
   // ── Female HR (11) ────────────────────────────────────────────────────────
   fHR1:  { file: 'fHR1.mp3',  tag: 'HR · FEMALE',      line: "Ohhh, you poor thing! You actually thought we'd hire you?!" },
@@ -28,10 +28,10 @@ export const CLIPS = {
   fHR5:  { file: 'fHR5.mp3',  tag: 'HR · FEMALE',      line: 'WHO APPROVED YOUR APPLICATION?! SECURITY! GET HIM!' },
   fHR6:  { file: 'fHR6.mp3',  tag: 'HR · ALERT',       line: 'APPLICANT BREACH! LOCK DOWN THE FLOOR!' },
   fHR7:  { file: 'fHR7.mp3',  tag: 'HR · FEMALE',      line: 'Hehehe... another rejection! Better luck next lifetime!' },
-  fHR9:  { file: 'fHR9.mp3',  tag: 'HR · FEMALE',      line: 'Please hold while we terminate your confidence!' },
-  fHR10: { file: 'fHR10.mp3', tag: 'HR · FEMALE',      line: 'No experience, no offer, no mercy!' },
-  fHR11: { file: 'fHR11.mp3', tag: 'HR · FEMALE',      line: 'We appreciate your interest... now get out!' },
-  fHR12: { file: 'fHR12.mp3', tag: 'HR · FEMALE',      line: 'Your interview has been cancelled permanently!' },
+  fHR9:  { file: 'fHR9.mp3',  tag: 'HR · FEMALE',      line: 'I can hear your footsteps... And I know exactly where you are.' },
+  fHR10: { file: 'fHR10.mp3', tag: 'HR · FEMALE',      line: "HAHAHA! You want work-life balance?! That's adorable!" },
+  fHR11: { file: 'fHR11.mp3', tag: 'HR · FEMALE',      line: "STOP RUNNING! YOUR INTERVIEW ISN'T OVER!" },
+  fHR12: { file: 'fHR12.mp3', tag: 'HR · FEMALE',      line: 'Hehehe... another applicant... I LOVE REJECTING PEOPLE!' },
 
   // ── Final Boss / Hiring Manager (5) ───────────────────────────────────────
   boss_final:  { file: 'finalinterview.mp3',             tag: 'HIRING MANAGER', line: 'FINAL INTERVIEW!' },
@@ -41,13 +41,13 @@ export const CLIPS = {
   boss_reject: { file: 'youarerejected.mp3',             tag: 'HIRING MANAGER', line: 'YOU ARE REJECTED!' },
 }
 
-// Randomized pools spanning all 22 HR clips + boss reactions
+// Randomized pools matched to each clip's exact tone & transcript
 const POOLS = {
-  wave:      ['mHR1', 'fHR1', 'mHR2', 'fHR3', 'mHR4', 'fHR7', 'mHR8', 'fHR9', 'mHR9', 'fHR10'],
-  headshot:  ['mHR5', 'fHR2', 'fHR7', 'mHR3', 'mHR12', 'fHR11', 'fHR12'],
-  lowhp:     ['mHR3', 'fHR4', 'mHR1', 'fHR2', 'mHR9', 'fHR9', 'fHR12'],
-  pickup:    ['mHR4', 'mHR2', 'fHR3', 'fHR1', 'mHR8', 'fHR10', 'fHR11'],
-  streak:    ['fHR5', 'mHR5', 'mHR6', 'fHR6', 'mHR10', 'mHR12', 'fHR11'],
+  wave:      ['mHR1', 'fHR1', 'mHR2', 'fHR3', 'mHR4', 'fHR7', 'fHR10', 'mHR9', 'mHR10'],
+  headshot:  ['fHR12', 'mHR12', 'mHR5', 'fHR2', 'fHR7', 'mHR9'],
+  lowhp:     ['fHR9', 'fHR4', 'mHR3', 'mHR1', 'fHR2', 'mHR8'],
+  pickup:    ['fHR10', 'mHR9', 'mHR4', 'mHR2', 'fHR3', 'fHR1'],
+  streak:    ['fHR11', 'fHR5', 'mHR5', 'mHR6', 'fHR6', 'mHR12'],
   boss_rage: ['boss_enough', 'boss_getout'],
   boss_dead: ['boss_getout', 'boss_enough'],
 }
@@ -83,6 +83,8 @@ export function selectClip(event, wave = 1) {
   if (event === 'rejected') return { id: 'boss_reject', follow: null }
   if (event === 'boss') return { id: 'boss_final', follow: 'boss_nobody' }
   if (event === 'wave') {
+    if (wave === 1) return { id: 'mHR8', follow: null }
+    if (wave === 2) return { id: 'mHR10', follow: null }
     if (wave === 3) return { id: 'fHR6', follow: null }
     if (wave === 4) return { id: 'mHR6', follow: 'mHR7' }
     if (wave === 5) return { id: 'boss_final', follow: 'boss_nobody' }
