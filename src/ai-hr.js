@@ -46,12 +46,13 @@ const FALLBACK_TAUNTS = {
     'Expense report denied. That gadget costs more than your signing bonus.',
   ],
   boss: [
-    'Final Interview starts now. Smile — I am rejecting you in person.',
-    'Welcome to my office. Your confidence ends on this carpet.',
+    'ENOUGH! GET OUT OF MY OFFICE! YOU ARE REJECTED!',
+    'WHO LET THIS APPLICANT IN?! SECURITY! SHRED THEM!',
+    'FINAL INTERVIEW! NOBODY LEAVES THIS FLOOR ALIVE!',
   ],
   boss_dead: [
-    'Fine, you beat me. Pass my interview or you never leave this building.',
-    'Cute tantrum. Now convince me why you deserve that helicopter.',
+    'NOOO! MY QUARTER! CALL LEGAL! CALL EVERYONE!',
+    'IMPOSSIBLE! PASS MY INTERVIEW OR YOU NEVER LEAVE!',
   ],
   streak: [
     'Slow down, HR cannot shred applications this fast.',
@@ -59,8 +60,9 @@ const FALLBACK_TAUNTS = {
     'Impressive killstreak — still no dental coverage.',
   ],
   boss_rage: [
-    'Enough games. Putting you on a Performance Improvement Plan immediately.',
-    'Phase two starts now. Overtime is mandatory and unpaid.',
+    'PERFORMANCE IMPROVEMENT PLAN! NO MERCY! NO BENEFITS!',
+    'STOP RESISTING! I AM TERMINATING YOUR APPLICATION NOW!',
+    'OVERTIME IS MANDATORY! PREPARE TO BE LAID OFF!',
   ],
 }
 
@@ -166,16 +168,28 @@ export function speakHRLine(text, { muted = false, volume = 0.8, boss = false } 
         const utter = new SpeechSynthesisUtterance(text)
         activeUtter = utter // Prevent Chrome GC from clipping speech mid-sentence
         const voices = synth.getVoices() || []
-        const preferred =
-          voices.find(v => /en/i.test(v.lang) && /natural|neural|online/i.test(v.name)) ||
-          voices.find(v => /en/i.test(v.lang) && /google|microsoft (guy|david|mark|aria|jenny)/i.test(v.name)) ||
-          voices.find(v => /en/i.test(v.lang))
-        if (preferred) utter.voice = preferred
-        // Keep pitch near 1.0 to avoid Windows SAPI/Edge digital static distortion.
-        utter.rate = boss ? 0.96 : 1.02
-        utter.pitch = boss ? 0.94 : 1.0
-        // Full clear volume so HR/boss mocking cuts cleanly through gunfire.
-        utter.volume = Math.max(0.2, Math.min(1.0, volume * 1.35))
+        const enVoices = voices.filter(v => /en/i.test(v.lang))
+        if (boss) {
+          // Deep, booming, intimidating male voice for the roaring Juggernaut Hiring Manager!
+          const bossVoice =
+            enVoices.find(v => /daniel|george|mark|david|guy|christopher|ryan|male/i.test(v.name)) ||
+            enVoices[0]
+          if (bossVoice) utter.voice = bossVoice
+          utter.rate = 0.84
+          utter.pitch = 0.72
+          utter.volume = 1.0
+        } else {
+          // Alternate evenly between an intense angry female HR voice and a stern deep male HR voice!
+          window._hrToggle = (window._hrToggle || 0) + 1
+          const useFemale = window._hrToggle % 2 === 1
+          const femaleVoice = enVoices.find(v => /aria|zira|jenny|samantha|victoria|karen|hazel|susan|female|libby|sonia/i.test(v.name))
+          const maleVoice = enVoices.find(v => /david|mark|george|daniel|guy|christopher|ryan|male/i.test(v.name))
+          const picked = useFemale ? (femaleVoice || enVoices[0]) : (maleVoice || enVoices[1] || enVoices[0])
+          if (picked) utter.voice = picked
+          utter.rate = useFemale ? 1.06 : 0.96
+          utter.pitch = useFemale ? 0.90 : 0.80
+          utter.volume = 1.0
+        }
         utter.onend = utter.onerror = () => {
           if (activeUtter === utter) activeUtter = null
         }
@@ -213,6 +227,10 @@ export async function generateEndingLetter(info = {}) {
 }
 
 export async function generateTaunt(event, info = {}) {
+  // Fire screaming boss presets instantaneously so the Juggernaut roar hits with zero lag!
+  if (event === 'boss' || event === 'boss_rage' || event === 'boss_dead') {
+    return { line: pick(FALLBACK_TAUNTS[event]), live: false }
+  }
   const context = `Event: ${event}. Round: ${info.wave || 1}. Weapon: ${info.weapon || 'PEN PIERCER'}. Kills: ${info.kills || 0}. Headshots: ${info.heads || 0}. Health: ${Math.round(info.health || 100)}/${info.maxHealth || 100}.`
   const viaProxy = await callBackend({ mode: 'taunt', context })
   if (viaProxy?.line) return { line: viaProxy.line, live: true }

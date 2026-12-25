@@ -171,6 +171,14 @@ export class Game {
       emissive: new T.Color(0xc01010),
       emissiveIntensity: 0.22,
     })
+    // Preallocated pool of fluttering torn white & crimson-ink paper scraps for shattering application deaths!
+    this.paperScraps = []
+    this.paperScrapGeo = new T.PlaneGeometry(0.26, 0.34)
+    this.paperScrapMats = [
+      new T.MeshBasicMaterial({ color: 0xf5efe2, side: T.DoubleSide }),
+      new T.MeshBasicMaterial({ color: 0xe6d9c2, side: T.DoubleSide }),
+      new T.MeshBasicMaterial({ color: 0xd9382c, side: T.DoubleSide }),
+    ]
     this.armed = true
   }
   async selectArena(arena) {
@@ -229,6 +237,10 @@ export class Game {
     for (const d of this.drops) {
       this.scene.remove(d.mesh)
       d.mesh.children[0].material.dispose()
+    }
+    if (this.paperScraps) {
+      for (const s of this.paperScraps) this.scene.remove(s.mesh)
+      this.paperScraps = []
     }
     this.drops = []
     this.enemies = []
@@ -358,6 +370,7 @@ export class Game {
     const initial = min(this.waiting, min(4 + Math.floor(this.wave / 2), 6))
     for (let i = 0; i < initial; i++) this.spawn()
     this.audio.play(this.wave % 5 === 0 ? 'boss' : 'wave', 0, 0.76)
+    if (this.wave % 5 === 0) this.audio.play('bossRoar', 0, 1.0)
     this.fireTaunt(this.wave % 5 === 0 ? 'boss' : 'wave')
   }
   spawn() {
@@ -1003,8 +1016,13 @@ export class Game {
     const boss = e.kind === 'boss'
     const dead = (e.hp -= this.instant > 0 && !boss ? 1e6 : amount * (1 + this.power * 0.48)) <= 0
     if (bullet && !boss && this.perks.has('frost')) e.slow = 2
-    // Paper confetti shred burst when eliminating a flying Job Application!
-    this.debris(point, e.kind !== 'application', dead ? (chained ? 4 : e.kind === 'application' ? 14 : 8) : 3)
+    // Dramatic fluttering torn-paper SHATTER burst + rip sound when eliminating a Job Application!
+    if (e.kind === 'application' && dead && !chained) {
+      this.spawnPaperBurst(point, e.scale || 1)
+      this.audio.play('paperTear', 0, 0.95)
+    } else {
+      this.debris(point, e.kind !== 'application', dead ? (chained ? 4 : 8) : 3)
+    }
     this.markHit(dead, head)
     if (dead && !chained) this.audio.play(head ? 'head' : 'death', 0, bullet ? 0.63 : 1)
     else if (!bullet && !chained) this.audio.play('hit', 0, 0.75)
@@ -1015,7 +1033,7 @@ export class Game {
       e.speed = 3.65
       e.slamCD = min(e.slamCD, 0.5)
       this.tip('PERFORMANCE IMPROVEMENT PLAN!', 2.5)
-      this.audio.play('boss', 0, 0.9)
+      this.audio.play('bossRoar', 0, 1.0)
       this.fireTaunt('boss_rage')
     }
     if (dead) {
@@ -1044,6 +1062,12 @@ export class Game {
         this.points += streak[1]
         this.tip(this.combo + '× ' + streak[0] + '  +' + streak[1], 1.65)
         if (this.combo >= 5) this.fireTaunt('streak')
+      }
+      const comboEl = $('comboBadge')
+      if (comboEl && this.combo >= 2) {
+        comboEl.style.animation = 'none'
+        void comboEl.offsetWidth
+        comboEl.style.animation = ''
       }
       set('bonus', (boss ? 'HIRING MANAGER DEFEATED' : head ? 'Headshot  ·  REJECTED' : knife ? 'Melee Strike  ·  REJECTED' : 'APPLICATION REJECTED') + '  +' + reward)
       if (this.kills % 9 === 0) this.drop(e.pos)
@@ -1204,22 +1228,8 @@ export class Game {
       const maxDist = this.gun === 'stapler' ? 12.5 : 60
       let best = min(maxDist, ray.direction.y < 0 ? origin.y / -ray.direction.y : maxDist),
         victim = null,
-        head = false,
-        hitHazard = null
+        head = false
       for (const hull of this.hulls) if (ray.intersectBox(hull, at)) best = min(best, at.distanceTo(origin))
-      if (this.world.hazards) {
-        for (const hz of this.world.hazards) {
-          if (hz.cooldown > 0) continue
-          if (ray.intersectBox(hz.box, at)) {
-            const hd = at.distanceTo(origin)
-            if (hd <= best + 0.15) {
-              best = hd
-              victim = null
-              hitHazard = hz
-            }
-          }
-        }
-      }
       for (const t of targets) {
         if (t.e.hp <= 0) continue
         const hs = ray.intersectSphere(t.skull, at)
@@ -1231,24 +1241,7 @@ export class Game {
         head = !!hs
       }
       ray.at(best, at)
-      if (hitHazard) {
-        // Exploding jammed office printer — massive crowd-control blast!
-        hitHazard.cooldown = 25
-        hitHazard.group.visible = false
-        connected = true
-        const blastPos = vec(hitHazard.x, 0.9, hitHazard.z)
-        this.fx.slam(blastPos)
-        this.audio.play('shockwave', 0, 0.85)
-        this.debris(blastPos, false, 18)
-        this.blast.position.copy(blastPos)
-        this.blast.intensity = 18
-        this.tip('PRINTER JAM DETONATED!', 1.8)
-        for (const e of this.enemies) {
-          if (e.hp > 0 && dist(e.pos, blastPos) < 7.5) {
-            this.hit(e, 240, false, e.pos.clone().add(vec(0, 1, 0)), false, false, true)
-          }
-        }
-      } else if (victim) {
+      if (victim) {
         connected = true
         critical ||= head
         victim.react(head, ray.direction)
@@ -1693,6 +1686,7 @@ export class Game {
     this.ordnance(dt)
     this.supplies(dt)
     this.particlesStep(dt)
+    this.stepPaperBurst(dt)
     this.stepDocProjectiles(dt)
     this.fx.step(dt, this.time, this.boss)
     this.rescueStep(dt)
@@ -1700,6 +1694,59 @@ export class Game {
     this.hud()
     this.render(dt)
     if (this.ending) this.end(this)
+  }
+  spawnPaperBurst(pos, scale = 1) {
+    // Wide explosive shower of fluttering torn paper sheets & red stamp scraps!
+    const count = min(22, Math.round(14 * scale))
+    for (let i = 0; i < count; i++) {
+      if (this.paperScraps.length > 140) {
+        const old = this.paperScraps.shift()
+        this.scene.remove(old.mesh)
+      }
+      const mat = this.paperScrapMats[i % 5 === 0 ? 2 : i % 2]
+      const mesh = new T.Mesh(this.paperScrapGeo, mat)
+      mesh.position.copy(pos)
+      const s = (0.55 + random() * 0.95) * min(1.8, scale * 0.85)
+      mesh.scale.set(s, s * (0.55 + random() * 0.65), 1)
+      mesh.rotation.set(random() * PI, random() * PI, random() * PI)
+      this.scene.add(mesh)
+      const angle = random() * PI * 2
+      const speed = 3.2 + random() * 5.8
+      this.paperScraps.push({
+        mesh,
+        vx: cos(angle) * speed,
+        vy: 1.8 + random() * 4.4,
+        vz: sin(angle) * speed,
+        rx: (random() - 0.5) * 14,
+        ry: (random() - 0.5) * 14,
+        rz: (random() - 0.5) * 12,
+        life: 1.35 + random() * 0.9,
+      })
+    }
+  }
+  stepPaperBurst(dt) {
+    if (!this.paperScraps?.length) return
+    this.paperScraps = this.paperScraps.filter(s => {
+      s.life -= dt
+      if (s.life <= 0) {
+        this.scene.remove(s.mesh)
+        return false
+      }
+      // Air drag & fluttering paper drift
+      s.vx *= 1 - min(0.9, dt * 2.2)
+      s.vz *= 1 - min(0.9, dt * 2.2)
+      s.vy = max(-2.2, s.vy - dt * 5.2)
+      const m = s.mesh
+      m.position.x += s.vx * dt
+      m.position.y = max(0.03, m.position.y + s.vy * dt)
+      m.position.z += s.vz * dt
+      if (m.position.y > 0.04) {
+        m.rotation.x += s.rx * dt
+        m.rotation.y += s.ry * dt
+        m.rotation.z += s.rz * dt
+      }
+      return true
+    })
   }
   fireTaunt(event) {
     if (!this.opts.ai || this.world?.range || !this.hooks?.onTaunt) return

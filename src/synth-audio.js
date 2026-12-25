@@ -339,6 +339,21 @@ function* buildBank(ctx, bank) {
     s.noise(0.065, 0.18, 2200, 11600, 0.48, 0.024)
     s.tone(0.069, 0.25, 340, 65, 0.41)
   })
+  // Crisp tearing/ripping paper shatter when a flying Job Application dies!
+  add('paperTear', 0.42, 0.88, s => {
+    s.noise(0.0, 0.14, 1800, 9200, 1.55, 0.004)
+    s.noise(0.04, 0.18, 1200, 7400, 1.35, 0.008)
+    s.noise(0.09, 0.22, 900, 6200, 1.05, 0.012)
+    s.noise(0.02, 0.08, 2600, 11500, 0.85, 0.002)
+  })
+  // Deep booming Juggernaut Hiring Manager ROAR when spawning or entering Phase 2!
+  add('bossRoar', 1.35, 1.0, s => {
+    s.tone(0.0, 1.15, 118, 42, 1.35)
+    s.tone(0.04, 1.08, 175, 58, 0.95)
+    s.tone(0.08, 0.95, 84, 34, 1.15)
+    s.noise(0.02, 1.12, 160, 1450, 1.45, 0.08, 3.2)
+    s.noise(0.08, 0.85, 420, 2600, 0.92, 0.12, 2.4)
+  })
   // Wait 36 ms so the gunshot transient stays clear, and keep hitmarkers dry
   // so reverb never blurs rapid consecutive hits.
   for (const name of ['hit', 'critical']) {
