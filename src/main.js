@@ -4,13 +4,13 @@ import { arenas, checkpoint, readCheckpoint, perks, fa } from './checkpoints.js'
 import {
   getLocalKey,
   setLocalKey,
-  generateTaunt,
   generateEndingLetter,
   generateInterviewQuestion,
   judgeInterviewAnswer,
   speakHRLine,
   stopHRSpeech,
 } from './ai-hr.js'
+import { playEventVoice, playClipById, stopVoiceClip } from './voice-clips.js'
 
 const $ = id => document.getElementById(id)
 const audio = new Sound()
@@ -170,26 +170,24 @@ $('groqKey').value = getLocalKey()
 $('groqKey').oninput = () => setLocalKey($('groqKey').value)
 
 let commTimer = 0
-function showHRComm(line, live = false, boss = false) {
+function showHRComm(line, tag = 'HR COMMS') {
   if (!line || state !== 'playing') return
-  $('hrTag').textContent = live ? 'HR AI · LIVE' : 'HR COMMS'
+  $('hrTag').textContent = tag
   $('hrText').textContent = line
   $('hrComm').hidden = false
-  speakHRLine(line, {
-    muted: opts.muted || opts.gain === 0,
-    volume: (opts.gain || 70) / 100,
-    boss,
-  })
   clearTimeout(commTimer)
   commTimer = setTimeout(() => {
     $('hrComm').hidden = true
   }, 5600)
 }
-async function handleTaunt(event, info) {
-  try {
-    const { line, live } = await generateTaunt(event, info)
-    showHRComm(line, live, event === 'boss' || event === 'boss_dead')
-  } catch {}
+function handleTaunt(event, info) {
+  if (opts.ai === false) return
+  playEventVoice(event, {
+    wave: info?.wave || 1,
+    muted: opts.muted || opts.gain === 0,
+    volume: 1.0,
+    onLine: (line, tag) => showHRComm(line, tag),
+  })
 }
 
 let activeQuestion = ''
@@ -419,8 +417,16 @@ function reward(keys) {
 function finish({ wave, kills, heads, arena, escaped, time }) {
   state = 'dead'
   release()
+  stopVoiceClip()
+  stopHRSpeech()
   audio.rotor(0)
-  if (!escaped) audio.play('end')
+  if (!escaped) {
+    audio.play('end')
+    playClipById('boss_reject', {
+      muted: opts.muted || opts.gain === 0,
+      volume: 1.0,
+    })
+  }
   titles.results = escaped ? 'OFFER RECEIVED' : 'APPLICATION REJECTED'
   $('dossierCard').className = 'dossier ' + (escaped ? 'win' : 'lose')
   const stamp = $('resultStamp')
@@ -448,6 +454,8 @@ function finish({ wave, kills, heads, arena, escaped, time }) {
 function quit() {
   state = 'menu'
   release()
+  stopVoiceClip()
+  stopHRSpeech()
   audio.rotor(0)
   audio.pause(true)
   dialog('')
