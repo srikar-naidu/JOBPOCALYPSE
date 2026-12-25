@@ -731,7 +731,7 @@ function buildNailgun() {
     pistol: false,
     shotgun: false,
     muzzle: -28.0,
-    capacity: 60,
+    capacity: 100,
   }
 }
 
